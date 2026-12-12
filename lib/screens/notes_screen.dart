@@ -28,10 +28,13 @@ class _NotesScreenState extends State<NotesScreen> {
       ),
       body: StreamListView<Note>(
         stream: _notes,
+        padding: const EdgeInsets.all(16),
         emptyMessage: 'No notes yet. Tap "New note" to write sermon notes or reflections.',
         itemBuilder: (context, n) => Card(
           child: ListTile(
-            title: Text(n.title.isEmpty ? 'Untitled' : n.title),
+            contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            leading: const Icon(Icons.sticky_note_2_rounded, color: Color(0xFFC98A12)),
+            title: Text(n.title.isEmpty ? 'Untitled' : n.title, style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: Text(
               '${dateFormat.format(n.updatedAt)} · ${n.body}',
               maxLines: 2,

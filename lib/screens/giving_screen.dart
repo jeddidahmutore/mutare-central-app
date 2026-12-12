@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/church_repository.dart';
 import '../data/models.dart';
+import '../theme.dart';
 
 /// Records a giving intent in Firestore and shows payment instructions.
 ///
@@ -91,12 +92,27 @@ class _GivingScreenState extends State<GivingScreen> {
           return Form(
             key: _form,
             child: ListView(padding: const EdgeInsets.all(16), children: [
-              Text('"Each of you should give what you have decided in your heart to give." 2 Corinthians 9:7',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
-              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(gradient: Brand.headerGradient, borderRadius: BorderRadius.circular(22)),
+                child: const Row(children: [
+                  Icon(Icons.volunteer_activism_rounded, color: Brand.gold, size: 40),
+                  SizedBox(width: 16),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Return your tithe and offerings',
+                          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                      SizedBox(height: 6),
+                      Text('"God loveth a cheerful giver." 2 Corinthians 9:7',
+                          style: TextStyle(color: Colors.white70, fontStyle: FontStyle.italic)),
+                    ]),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 20),
               DropdownButtonFormField<String>(
                 initialValue: _fund ?? info.funds.first,
-                decoration: const InputDecoration(labelText: 'Fund', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Fund'),
                 items: [for (final f in info.funds) DropdownMenuItem(value: f, child: Text(f))],
                 onChanged: (v) => setState(() => _fund = v),
               ),
@@ -106,7 +122,7 @@ class _GivingScreenState extends State<GivingScreen> {
                   width: 110,
                   child: DropdownButtonFormField<String>(
                     initialValue: _currency,
-                    decoration: const InputDecoration(labelText: 'Currency', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(labelText: 'Currency'),
                     items: const [
                       DropdownMenuItem(value: 'USD', child: Text('USD')),
                       DropdownMenuItem(value: 'ZWG', child: Text('ZWG')),
@@ -119,7 +135,7 @@ class _GivingScreenState extends State<GivingScreen> {
                   child: TextFormField(
                     controller: _amount,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Amount', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(labelText: 'Amount'),
                     validator: (v) {
                       final n = double.tryParse(v ?? '');
                       return n == null || n <= 0 ? 'Enter an amount' : null;
@@ -130,28 +146,27 @@ class _GivingScreenState extends State<GivingScreen> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _method,
-                decoration: const InputDecoration(labelText: 'Payment method', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Payment method'),
                 items: [for (final m in _methods) DropdownMenuItem(value: m, child: Text(m))],
                 onChanged: (v) => setState(() => _method = v!),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _name,
-                decoration: const InputDecoration(labelText: 'Full name', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Full name'),
                 validator: (v) => (v ?? '').trim().isEmpty ? 'Enter your name' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Phone number', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Phone number'),
                 validator: (v) => (v ?? '').trim().length < 9 ? 'Enter a valid phone number' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _church,
-                decoration: const InputDecoration(
-                    labelText: 'Local church (optional)', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Local church (optional)'),
               ),
               const SizedBox(height: 20),
               FilledButton.icon(

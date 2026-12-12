@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/church_repository.dart';
 import '../data/models.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
 
 class JobsScreen extends StatelessWidget {
@@ -13,10 +14,18 @@ class JobsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Jobs & volunteering')),
       body: StreamListView<Job>(
         stream: context.repo.jobs(),
+        padding: const EdgeInsets.all(16),
         emptyMessage: 'There are no open positions right now.',
         itemBuilder: (context, j) => Card(
           child: ListTile(
-            title: Text(j.title),
+            contentPadding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            leading: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(gradient: Brand.headerGradient, borderRadius: BorderRadius.circular(14)),
+              child: const Icon(Icons.work_rounded, color: Brand.gold),
+            ),
+            title: Text(j.title, style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: Text([j.department, j.location, j.type].where((s) => s.isNotEmpty).join(' · ')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () =>
@@ -115,7 +124,7 @@ class _JobApplicationScreenState extends State<JobApplicationScreen> {
     super.dispose();
   }
 
-  InputDecoration _dec(String label) => InputDecoration(labelText: label, border: const OutlineInputBorder());
+  InputDecoration _dec(String label) => InputDecoration(labelText: label);
   String? _required(String? v) => (v ?? '').trim().isEmpty ? 'Required' : null;
 
   @override

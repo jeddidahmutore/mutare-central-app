@@ -24,16 +24,21 @@ class _VideosScreenState extends State<VideosScreen> {
       length: _tabs.length,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Videos'),
-          bottom: TabBar(isScrollable: true, tabs: [for (final t in _tabs.values) Tab(text: t)]),
+          title: const Text('Sermons & videos'),
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [for (final t in _tabs.values) Tab(text: t)],
+          ),
         ),
         body: TabBarView(children: [
           for (final key in _tabs.keys)
             StreamListView<ChurchVideo>(
               stream: _videos,
+              padding: const EdgeInsets.all(16),
               filter: key == 'all' ? null : (v) => v.category == key,
               emptyMessage: 'No videos in this section yet.',
-              itemBuilder: (context, v) => _VideoCard(video: v),
+              itemBuilder: (context, v) => VideoCard(video: v),
             ),
         ]),
       ),
@@ -41,32 +46,34 @@ class _VideosScreenState extends State<VideosScreen> {
   }
 }
 
-class _VideoCard extends StatelessWidget {
-  const _VideoCard({required this.video});
+class VideoCard extends StatelessWidget {
+  const VideoCard({super.key, required this.video});
   final ChurchVideo video;
+
+  static const _labels = {'sermon': 'Sermon', 'news': 'Church news', 'live': 'Live'};
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => VideoPlayerScreen(video: video))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: Stack(fit: StackFit.expand, children: [
-              Image.network(video.thumbnailUrl, fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const ColoredBox(color: Colors.black12)),
-              const Center(child: Icon(Icons.play_circle_fill, size: 64, color: Colors.white70)),
+          VideoThumb(url: video.thumbnailUrl),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Pill(_labels[video.category] ?? video.category),
+              const SizedBox(height: 8),
+              Text(video.title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text(
+                [if (video.speaker.isNotEmpty) video.speaker, dateFormat.format(video.publishedAt)].join(' · '),
+                style: t.bodySmall,
+              ),
             ]),
-          ),
-          ListTile(
-            title: Text(video.title),
-            subtitle: Text([
-              if (video.speaker.isNotEmpty) video.speaker,
-              dateFormat.format(video.publishedAt),
-            ].join(' · ')),
           ),
         ]),
       ),
@@ -102,13 +109,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       body: ListView(children: [
         YoutubePlayer(controller: _controller),
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(v.title, style: Theme.of(context).textTheme.titleLarge),
+            Text(v.title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text([if (v.speaker.isNotEmpty) v.speaker, dateFormat.format(v.publishedAt)].join(' · ')),
             if (v.description.isNotEmpty) ...[const SizedBox(height: 12), Text(v.description)],
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: () => launchUrl(Uri.parse('https://www.youtube.com/watch?v=${v.youtubeId}'),
                   mode: LaunchMode.externalApplication),

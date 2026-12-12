@@ -65,7 +65,7 @@ const sampleHymns = <Hymn>[
 final sampleAnnouncements = <Announcement>[
   Announcement(
     id: 'a1',
-    title: 'Welcome to the conference app',
+    title: 'Welcome to the Mutare Central app',
     body:
         'This is sample content. Once Firebase is connected, announcements added to the "announcements" collection appear here instantly.',
     date: _now,

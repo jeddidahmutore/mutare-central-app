@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/church_repository.dart';
 import '../data/models.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
 
 class HymnsScreen extends StatefulWidget {
@@ -29,8 +30,10 @@ class _HymnsScreenState extends State<HymnsScreen> {
       appBar: AppBar(title: const Text('Hymnal')),
       body: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
           child: SearchBar(
+            elevation: const WidgetStatePropertyAll(1),
+            backgroundColor: WidgetStatePropertyAll(Theme.of(context).colorScheme.surface),
             hintText: 'Search by number, title or words',
             leading: const Icon(Icons.search),
             onChanged: (v) => setState(() => _query = v),
@@ -43,8 +46,17 @@ class _HymnsScreenState extends State<HymnsScreen> {
             emptyMessage: 'No hymns found.',
             itemBuilder: (context, h) => Card(
               child: ListTile(
-                leading: CircleAvatar(child: Text('${h.number}')),
-                title: Text(h.title),
+                contentPadding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                leading: Container(
+                  width: 46,
+                  height: 46,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(gradient: Brand.headerGradient, borderRadius: BorderRadius.circular(14)),
+                  child: Text('${h.number}',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                ),
+                title: Text(h.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                trailing: const Icon(Icons.chevron_right_rounded),
                 subtitle: h.category.isEmpty ? null : Text(h.category),
                 onTap: () => Navigator.of(context)
                     .push(MaterialPageRoute(builder: (_) => HymnDetailScreen(hymn: h))),
@@ -92,13 +104,29 @@ class _HymnDetailScreenState extends State<HymnDetailScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           for (var i = 0; i < h.verses.length; i++) ...[
-            Text('${i + 1}', style: Theme.of(context).textTheme.labelLarge),
-            Text(h.verses[i], style: style),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 30,
+                height: 30,
+                margin: const EdgeInsets.only(right: 14, top: 2),
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(color: Brand.gold, shape: BoxShape.circle),
+                child: Text('${i + 1}',
+                    style: const TextStyle(color: Brand.navy, fontWeight: FontWeight.w800)),
+              ),
+              Expanded(child: Text(h.verses[i], style: style)),
+            ]),
             if (h.chorus != null) ...[
               const SizedBox(height: 12),
               Padding(
-                padding: const EdgeInsets.only(left: 24),
-                child: Text(h.chorus!, style: style.copyWith(fontStyle: FontStyle.italic)),
+                padding: const EdgeInsets.only(left: 44),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                  decoration: const BoxDecoration(
+                    border: Border(left: BorderSide(color: Brand.royal, width: 3)),
+                  ),
+                  child: Text(h.chorus!, style: style.copyWith(fontStyle: FontStyle.italic)),
+                ),
               ),
             ],
             const SizedBox(height: 24),

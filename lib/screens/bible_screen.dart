@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/bible_service.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
 
 class BibleScreen extends StatefulWidget {
@@ -40,8 +41,20 @@ class _BibleScreenState extends State<BibleScreen> {
             ListView(children: [
               for (final b in books.where((b) => b.oldTestament == ot))
                 ListTile(
-                  title: Text(b.name),
-                  trailing: Text('${b.chapters}'),
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Brand.royal.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(b.name.replaceAll(' ', '').substring(0, 2).toUpperCase(),
+                        style: const TextStyle(color: Brand.royal, fontWeight: FontWeight.w800, fontSize: 13)),
+                  ),
+                  title: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text('${b.chapters} chapter${b.chapters == 1 ? '' : 's'}'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => _pickChapter(b),
                 ),
             ]),

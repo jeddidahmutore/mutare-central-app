@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/church_repository.dart';
 import '../data/models.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
 import 'giving_screen.dart';
 
@@ -14,25 +15,48 @@ class ProjectsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Church projects')),
       body: StreamListView<ChurchProject>(
         stream: context.repo.projects(),
+        padding: const EdgeInsets.all(16),
         emptyMessage: 'No projects listed yet.',
-        itemBuilder: (context, p) => Card(
-          child: InkWell(
-            onTap: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => ProjectDetailScreen(project: p))),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text(p.title, style: Theme.of(context).textTheme.titleMedium)),
-                  _StatusChip(p.status),
-                ]),
-                const SizedBox(height: 4),
-                Text(p.description, maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 12),
-                _ProgressRow(p),
-              ]),
-            ),
-          ),
+        itemBuilder: (context, p) => ProjectCard(project: p),
+      ),
+    );
+  }
+}
+
+class ProjectCard extends StatelessWidget {
+  const ProjectCard({super.key, required this.project});
+  final ChurchProject project;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = project;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => ProjectDetailScreen(project: p))),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(gradient: Brand.headerGradient, borderRadius: BorderRadius.circular(14)),
+                child: const Icon(Icons.church_rounded, color: Brand.gold),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(p.title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              _StatusChip(p.status),
+            ]),
+            const SizedBox(height: 10),
+            Text(p.description, maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 14),
+            _ProgressRow(p),
+          ]),
         ),
       ),
     );
@@ -44,12 +68,36 @@ class _ProgressRow extends StatelessWidget {
   final ChurchProject p;
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        LinearProgressIndicator(value: p.progress, minHeight: 8, borderRadius: BorderRadius.circular(4)),
-        const SizedBox(height: 4),
-        Text('${moneyFormat.format(p.raised)} raised of ${moneyFormat.format(p.goal)} '
-            '(${(p.progress * 100).round()}%)'),
-      ]);
+  Widget build(BuildContext context) {
+    final done = p.progress >= 1;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(
+          child: Text.rich(
+            TextSpan(children: [
+              TextSpan(
+                  text: moneyFormat.format(p.raised),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+              TextSpan(text: '  of ${moneyFormat.format(p.goal)}', style: Theme.of(context).textTheme.bodySmall),
+            ]),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        Text('${(p.progress * 100).round()}%',
+            style: TextStyle(fontWeight: FontWeight.w800, color: done ? const Color(0xFF2F7D32) : Brand.blue)),
+      ]),
+      const SizedBox(height: 8),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: LinearProgressIndicator(
+          value: p.progress,
+          minHeight: 10,
+          backgroundColor: const Color(0xFFE3E9F3),
+          color: done ? const Color(0xFF2F7D32) : Brand.gold,
+        ),
+      ),
+    ]);
+  }
 }
 
 class _StatusChip extends StatelessWidget {
@@ -57,9 +105,9 @@ class _StatusChip extends StatelessWidget {
   final String status;
 
   @override
-  Widget build(BuildContext context) => Chip(
-        label: Text(status[0].toUpperCase() + status.substring(1)),
-        visualDensity: VisualDensity.compact,
+  Widget build(BuildContext context) => Pill(
+        status[0].toUpperCase() + status.substring(1),
+        color: status == 'completed' ? const Color(0xFF2F7D32) : Brand.blue,
       );
 }
 
