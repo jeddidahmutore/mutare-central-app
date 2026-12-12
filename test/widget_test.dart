@@ -26,7 +26,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('home shows header, quick links and bottom navigation', (tester) async {
+  testWidgets('home shows header, quick links and bottom navigation', (
+    tester,
+  ) async {
     await pumpApp(tester);
     expect(find.text('Mutare Central'), findsOneWidget);
     expect(find.text('VERSE OF THE DAY'), findsOneWidget);
@@ -40,7 +42,12 @@ void main() {
 
   testWidgets('bottom navigation switches to the hymnal', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Hymnal')));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Hymnal'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.textContaining('Search 282 hymns'), findsOneWidget);
   });
@@ -82,7 +89,10 @@ void main() {
     await open(tester, '/notes');
     await tester.tap(find.text('New note').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(find.byType(TextField).evaluate().length - 2), 'Sabbath sermon');
+    await tester.enterText(
+      find.byType(TextField).at(find.byType(TextField).evaluate().length - 2),
+      'Sabbath sermon',
+    );
     await tester.enterText(find.byType(TextField).last, 'Psalm 23 reflections');
     await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
@@ -91,7 +101,20 @@ void main() {
 
   testWidgets('every section screen opens without errors', (tester) async {
     await pumpApp(tester);
-    for (final route in ['/bible', '/announcements', '/giving', '/projects', '/jobs', '/videos', '/quarterly', '/hymns', '/notes', '/shop', '/pathfinders', '/egw']) {
+    for (final route in [
+      '/bible',
+      '/announcements',
+      '/giving',
+      '/projects',
+      '/jobs',
+      '/videos',
+      '/quarterly',
+      '/hymns',
+      '/notes',
+      '/shop',
+      '/pathfinders',
+      '/egw',
+    ]) {
       await open(tester, route);
       expect(tester.takeException(), isNull, reason: route);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
@@ -131,8 +154,17 @@ void main() {
   });
 
   test('next Sabbath is always a future Saturday', () {
-    expect(nextSabbath(DateTime(2026, 12, 12)), DateTime(2026, 12, 19)); // Saturday -> next week
-    expect(nextSabbath(DateTime(2026, 12, 13)), DateTime(2026, 12, 19)); // Sunday
-    expect(nextSabbath(DateTime(2026, 12, 18)), DateTime(2026, 12, 19)); // Friday
+    expect(
+      nextSabbath(DateTime(2026, 12, 12)),
+      DateTime(2026, 12, 19),
+    ); // Saturday -> next week
+    expect(
+      nextSabbath(DateTime(2026, 12, 13)),
+      DateTime(2026, 12, 19),
+    ); // Sunday
+    expect(
+      nextSabbath(DateTime(2026, 12, 18)),
+      DateTime(2026, 12, 19),
+    ); // Friday
   });
 }

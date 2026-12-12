@@ -28,6 +28,30 @@ abstract class ChurchRepository {
 
   /// Records a giving intent and returns its reference number.
   Future<String> recordOffering(Offering offering);
+
+  // ---- Church admin (treasurer, shop and media team) ----
+
+  /// Whether the person on this phone is signed in as a church admin.
+  Stream<bool> isAdmin();
+
+  /// Signs in an admin. Returns an error message, or null on success.
+  Future<String?> adminSignIn(String email, String password);
+  Future<void> adminSignOut();
+
+  /// Every shop item, including ones marked out of stock.
+  Stream<List<ShopItem>> allShopItems();
+
+  /// Adds the item when its id is empty, otherwise updates it.
+  Future<void> saveShopItem(ShopItem item);
+  Future<void> deleteShopItem(String id);
+
+  /// All orders, newest first.
+  Stream<List<PlacedOrder>> orders();
+  Future<void> setOrderStatus(String orderId, String status);
+
+  /// Adds the video when its id is empty, otherwise updates it.
+  Future<void> saveVideo(ChurchVideo video);
+  Future<void> deleteVideo(String id);
 }
 
 class RepositoryScope extends InheritedWidget {

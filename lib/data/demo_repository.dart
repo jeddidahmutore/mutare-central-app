@@ -9,9 +9,42 @@ import 'church_repository.dart';
 import 'models.dart';
 import 'sample_data.dart';
 
+/// A list that every listener sees, and sees again after each change.
+class _LiveList<T> {
+  _LiveList(List<T> initial) : items = [...initial];
+  List<T> items;
+  final _changes = StreamController<List<T>>.broadcast();
+
+  Stream<List<T>> get stream => Stream.multi((c) {
+    c.add(List.unmodifiable(items));
+    final sub = _changes.stream.listen(c.add);
+    c.onCancel = sub.cancel;
+  });
+
+  void set(List<T> next) {
+    items = next;
+    _changes.add(List.unmodifiable(next));
+  }
+}
+
 /// Offline repository with built-in sample content. Notes are kept on the
 /// device with shared_preferences; applications and offerings are not sent.
+/// Admin changes (shop items, videos, orders) live in memory until the app
+/// closes, so the admin screens can be tried without Firebase.
 class DemoRepository implements ChurchRepository {
+  /// Demo admin sign-in. Shown on the sign-in screen in demo mode only.
+  static const demoAdminEmail = 'admin@demo';
+  static const demoAdminPassword = 'sabbath';
+
+  final _shop = _LiveList<ShopItem>(sampleShopItems);
+  final _videos = _LiveList<ChurchVideo>(sampleVideos);
+  final _orders = _LiveList<PlacedOrder>(const []);
+  final _admin = _LiveList<bool>(const [false]);
+  int _seq = 0;
+
+  String _newId(String prefix) =>
+      '$prefix${DateTime.now().millisecondsSinceEpoch}${_seq++}';
+
   static const _notesKey = 'demo_notes';
   final _notesController = StreamController<List<Note>>.broadcast();
   List<Note>? _cache;
@@ -36,7 +69,9 @@ class DemoRepository implements ChurchRepository {
   Stream<List<Job>> jobs() => Stream.value(sampleJobs);
 
   @override
-  Stream<List<ChurchVideo>> videos() => Stream.value(sampleVideos);
+  Stream<List<ChurchVideo>> videos() => _videos.stream.map(
+    (l) => [...l]..sort((a, b) => b.publishedAt.compareTo(a.publishedAt)),
+  );
 
   @override
   Future<GivingInfo> givingInfo() async => sampleGivingInfo;
@@ -89,13 +124,84 @@ class DemoRepository implements ChurchRepository {
       Future.delayed(const Duration(milliseconds: 400));
 
   @override
-  Stream<List<ShopItem>> shopItems() => Stream.value(sampleShopItems);
+  Stream<List<ShopItem>> shopItems() =>
+      _shop.stream.map((l) => l.where((i) => i.inStock).toList());
 
   @override
   Future<String> placeOrder(ShopOrder order) async {
     await Future.delayed(const Duration(milliseconds: 400));
-    return 'DEMO${Random().nextInt(99999).toString().padLeft(5, '0')}';
+    final id = 'DEMO${Random().nextInt(9999).toString().padLeft(4, '0')}';
+    _orders.set([PlacedOrder.fromMap(id, order.toMap()), ..._orders.items]);
+    return id;
   }
+
+  // ---- Admin ----
+
+  @override
+  Stream<bool> isAdmin() => _admin.stream.map((l) => l.first);
+
+  @override
+  Future<String?> adminSignIn(String email, String password) async {
+    if (email.trim().toLowerCase() == demoAdminEmail &&
+        password == demoAdminPassword) {
+      _admin.set(const [true]);
+      return null;
+    }
+    return 'Wrong email or password.';
+  }
+
+  @override
+  Future<void> adminSignOut() async => _admin.set(const [false]);
+
+  @override
+  Stream<List<ShopItem>> allShopItems() => _shop.stream;
+
+  @override
+  Future<void> saveShopItem(ShopItem item) async {
+    if (item.id.isEmpty) {
+      _shop.set([..._shop.items, item.copyWith(id: _newId('item'))]);
+    } else {
+      _shop.set([for (final i in _shop.items) i.id == item.id ? item : i]);
+    }
+  }
+
+  @override
+  Future<void> deleteShopItem(String id) async =>
+      _shop.set(_shop.items.where((i) => i.id != id).toList());
+
+  @override
+  Stream<List<PlacedOrder>> orders() => _orders.stream;
+
+  @override
+  Future<void> setOrderStatus(String orderId, String status) async =>
+      _orders.set([
+        for (final o in _orders.items)
+          o.id == orderId ? o.withStatus(status) : o,
+      ]);
+
+  @override
+  Future<void> saveVideo(ChurchVideo video) async {
+    if (video.id.isEmpty) {
+      final added = ChurchVideo(
+        id: _newId('video'),
+        title: video.title,
+        youtubeId: video.youtubeId,
+        category: video.category,
+        publishedAt: video.publishedAt,
+        speaker: video.speaker,
+        description: video.description,
+      );
+      _videos.set([added, ..._videos.items]);
+    } else {
+      _videos.set([
+        for (final v in _videos.items) v.id == video.id ? video : v,
+      ]);
+    }
+  }
+
+  @override
+  Future<void> deleteVideo(String id) async =>
+      _videos.set(_videos.items.where((v) => v.id != id).toList());
 
   @override
   Future<String> recordOffering(Offering offering) async {

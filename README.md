@@ -83,3 +83,28 @@ tool/seed_firestore.js      sample data + admin claim helper
   Update `settings/quarterly` each quarter.
 - **Videos:** sample entries use a placeholder YouTube ID; add real sermon IDs
   in the `videos` collection.
+
+## Church admin (selling and videos)
+
+Open **Church admin sign in** at the bottom of the home screen. Admins can:
+
+- **Orders**: see every shop order, call the member, and move it New → Paid → Ready → Collected.
+- **Shop items**: add, edit, hide (sold out) or delete books, Pathfinder badges and uniforms, with prices and sizes.
+- **Videos**: paste any YouTube link (youtu.be, watch?v=, shorts, live). The title fills itself in from YouTube.
+
+Demo mode login: `admin@demo` / `sabbath` (changes are kept until the app closes).
+
+With Firebase, give someone admin access with:
+
+```
+cd tool && npm install
+GOOGLE_APPLICATION_CREDENTIALS=service-account.json node make_admin.js treasurer@example.com "strong-password"
+```
+
+Enable **Email/Password** sign-in in Firebase Authentication, and deploy `firestore.rules`.
+
+## Building the Android app
+
+`.github/workflows/build-app.yml` runs the tests and builds `app-release.apk` on every push to GitHub
+(Actions tab → latest run → Artifacts). Locally: install Flutter and Android Studio, then `flutter build apk --release`.
+Before the Play Store, replace the debug signing in `android/app/build.gradle.kts` with the church's own upload key.

@@ -20,9 +20,15 @@ class FirestoreRepository implements ChurchRepository {
   Stream<List<T>> _list<T>(
     Query<Map<String, dynamic>> query,
     T Function(String id, Map<String, dynamic> data) parse,
-  ) => query.snapshots().map(
-    (s) => s.docs.map((d) => parse(d.id, d.data())).toList(),
-  );
+  ) => Stream.multi((c) {
+    // A fresh Firestore listener per subscriber, so one stream can feed
+    // several tabs at once.
+    final sub = query.snapshots().listen(
+      (s) => c.add(s.docs.map((d) => parse(d.id, d.data())).toList()),
+      onError: c.addError,
+    );
+    c.onCancel = sub.cancel;
+  });
 
   @override
   Stream<List<Hymn>> hymns() => HymnalService.stream();
@@ -108,6 +114,94 @@ class FirestoreRepository implements ChurchRepository {
     });
     return ref.id.substring(0, 8).toUpperCase();
   }
+
+  // ---- Admin ----
+  // Admins sign in with email and password (Firebase Authentication) and
+  // carry the custom claim {admin: true}. See tool/make_admin.js.
+
+  @override
+  Stream<bool> isAdmin() => _auth.idTokenChanges().asyncMap((user) async {
+    if (user == null || user.isAnonymous) return false;
+    final token = await user.getIdTokenResult();
+    return token.claims?['admin'] == true;
+  });
+
+  @override
+  Future<String?> adminSignIn(String email, String password) async {
+    try {
+      final cred = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final token = await cred.user!.getIdTokenResult(true);
+      if (token.claims?['admin'] != true) {
+        await adminSignOut();
+        return 'This account is not a church admin yet. Ask the app '
+            'administrator to give it admin access.';
+      }
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return switch (e.code) {
+        'invalid-credential' ||
+        'wrong-password' ||
+        'user-not-found' => 'Wrong email or password.',
+        'too-many-requests' => 'Too many tries. Wait a few minutes.',
+        'network-request-failed' => 'No internet connection.',
+        _ => e.message ?? 'Could not sign in.',
+      };
+    }
+  }
+
+  @override
+  Future<void> adminSignOut() async {
+    await _auth.signOut();
+    await _auth.signInAnonymously(); // members keep using the app
+  }
+
+  CollectionReference<Map<String, dynamic>> get _shop =>
+      _db.collection('shop_items');
+
+  @override
+  Stream<List<ShopItem>> allShopItems() =>
+      _list(_shop.orderBy('name'), ShopItem.fromMap);
+
+  @override
+  Future<void> saveShopItem(ShopItem item) => item.id.isEmpty
+      ? _shop.add(item.toMap())
+      : _shop.doc(item.id).set(item.toMap());
+
+  @override
+  Future<void> deleteShopItem(String id) => _shop.doc(id).delete();
+
+  @override
+  Stream<List<PlacedOrder>> orders() => _list(
+    _db.collection('orders').orderBy('createdAt', descending: true).limit(300),
+    PlacedOrder.fromMap,
+  );
+
+  @override
+  Future<void> setOrderStatus(String orderId, String status) => _db
+      .collection('orders')
+      .doc(orderId)
+      .update({'status': status, 'updatedAt': FieldValue.serverTimestamp()});
+
+  CollectionReference<Map<String, dynamic>> get _videos =>
+      _db.collection('videos');
+
+  @override
+  Future<void> saveVideo(ChurchVideo video) {
+    final data = {
+      ...video.toMap(),
+      // Store a real timestamp so ordering works in the console too.
+      'publishedAt': Timestamp.fromDate(video.publishedAt),
+    };
+    return video.id.isEmpty
+        ? _videos.add(data)
+        : _videos.doc(video.id).set(data);
+  }
+
+  @override
+  Future<void> deleteVideo(String id) => _videos.doc(id).delete();
 
   @override
   Future<String> recordOffering(Offering offering) async {

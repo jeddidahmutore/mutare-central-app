@@ -6,6 +6,7 @@ import '../data/church_repository.dart';
 import '../data/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'admin_screen.dart';
 import 'announcements_screen.dart';
 import 'bible_screen.dart';
 import 'egw_screen.dart';
@@ -63,14 +64,24 @@ final _sections = <_Section>[
     Icons.volunteer_activism_rounded,
     (_) => const GivingScreen(),
   ),
-  _Section('/shop', 'Shop', Icons.shopping_bag_rounded, (_) => const ShopScreen()),
+  _Section(
+    '/shop',
+    'Shop',
+    Icons.shopping_bag_rounded,
+    (_) => const ShopScreen(),
+  ),
   _Section(
     '/pathfinders',
     'Pathfinders',
     Icons.military_tech_rounded,
     (_) => const ShopScreen(initialCategory: 'Pathfinder badges'),
   ),
-  _Section('/egw', 'Ellen G. White', Icons.history_edu_rounded, (_) => const EgwScreen()),
+  _Section(
+    '/egw',
+    'Ellen G. White',
+    Icons.history_edu_rounded,
+    (_) => const EgwScreen(),
+  ),
   _Section(
     '/projects',
     'Projects',
@@ -89,6 +100,7 @@ final _sections = <_Section>[
 /// Named routes, so each section has its own link on the web build.
 final Map<String, WidgetBuilder> sectionRoutes = {
   '/giving/bank': (_) => const GivingScreen(initialMethod: 'Bank transfer'),
+  '/admin': (_) => const AdminScreen(),
   for (final s in _sections) s.route: s.builder,
 };
 
@@ -353,7 +365,18 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 32)),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+            child: Center(
+              child: TextButton.icon(
+                onPressed: () => open('/admin'),
+                icon: const Icon(Icons.admin_panel_settings_rounded),
+                label: const Text('Church admin sign in'),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

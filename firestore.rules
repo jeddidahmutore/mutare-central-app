@@ -9,8 +9,8 @@ service cloud.firestore {
     // Public content: anyone signed in (including anonymous) can read,
     // only admins can write.
     match /{col}/{id} {
-      allow read: if signedIn() && col in ['hymns', 'announcements', 'projects', 'jobs', 'videos', 'settings'];
-      allow write: if isAdmin() && col in ['hymns', 'announcements', 'projects', 'jobs', 'videos', 'settings'];
+      allow read: if signedIn() && col in ['hymns', 'announcements', 'projects', 'jobs', 'videos', 'settings', 'shop_items'];
+      allow write: if isAdmin() && col in ['hymns', 'announcements', 'projects', 'jobs', 'videos', 'settings', 'shop_items'];
     }
 
     // Personal notes: only the owner.
@@ -28,6 +28,15 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
                     && request.resource.data.status == 'pending'
                     && request.resource.data.amount is number && request.resource.data.amount > 0;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+  
+    // Shop orders: members place them, only admins see and update them.
+    match /orders/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'received'
+                    && request.resource.data.total is number && request.resource.data.total >= 0;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }

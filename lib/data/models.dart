@@ -203,6 +203,45 @@ class ChurchVideo {
     speaker: m['speaker'] as String? ?? '',
     description: m['description'] as String? ?? '',
   );
+
+  Map<String, dynamic> toMap() => {
+    'title': title,
+    'youtubeId': youtubeId,
+    'category': category,
+    'publishedAt': publishedAt.toIso8601String(),
+    'speaker': speaker,
+    'description': description,
+  };
+}
+
+final _ytId = RegExp(r'^[A-Za-z0-9_-]{11}$');
+
+/// Pulls the 11-character video id out of any YouTube link people paste:
+/// youtu.be/ID, youtube.com/watch?v=ID, /shorts/ID, /live/ID, /embed/ID,
+/// m.youtube.com and music.youtube.com links, or a bare id. Returns null
+/// when the text is not a YouTube video.
+String? youtubeIdFrom(String input) {
+  final text = input.trim();
+  if (_ytId.hasMatch(text)) return text;
+  final uri = Uri.tryParse(text.contains('://') ? text : 'https://$text');
+  if (uri == null) return null;
+  final host = uri.host.toLowerCase().replaceFirst(
+    RegExp(r'^(www|m|music)\.'),
+    '',
+  );
+  String? id;
+  if (host == 'youtu.be') {
+    id = uri.pathSegments.isEmpty ? null : uri.pathSegments.first;
+  } else if (host == 'youtube.com' || host == 'youtube-nocookie.com') {
+    final seg = uri.pathSegments;
+    if (seg.isNotEmpty && seg.first == 'watch') {
+      id = uri.queryParameters['v'];
+    } else if (seg.length >= 2 &&
+        const ['shorts', 'live', 'embed', 'v'].contains(seg.first)) {
+      id = seg[1];
+    }
+  }
+  return id != null && _ytId.hasMatch(id) ? id : null;
 }
 
 class Note {
@@ -348,6 +387,27 @@ class ShopItem {
     sizes: List<String>.from(m['sizes'] as List? ?? const []),
     inStock: m['inStock'] as bool? ?? true,
   );
+
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'category': category,
+    'price': price,
+    'description': description,
+    'sizes': sizes,
+    'inStock': inStock,
+  };
+
+  ShopItem copyWith({String? id, bool? inStock}) => ShopItem(
+    id: id ?? this.id,
+    name: name,
+    category: category,
+    price: price,
+    description: description,
+    sizes: sizes,
+    inStock: inStock ?? this.inStock,
+  );
+
+  static const categories = ['Books', 'Pathfinder badges', 'Uniforms'];
 }
 
 /// One line of an order.
@@ -395,6 +455,86 @@ class ShopOrder {
     'collectOn': collectOn.toIso8601String(),
     'status': 'received',
   };
+}
+
+/// An order as the church admin sees it (read back from Firestore: orders).
+class PlacedOrder {
+  const PlacedOrder({
+    required this.id,
+    required this.name,
+    required this.phone,
+    required this.payment,
+    required this.total,
+    required this.collectOn,
+    required this.status,
+    required this.lines,
+  });
+
+  final String id;
+  final String name;
+  final String phone;
+  final String payment;
+  final double total;
+  final DateTime collectOn;
+  final String status;
+  final List<({String name, String? size, int quantity, double price})> lines;
+
+  /// Order of the steps an order goes through.
+  static const statuses = [
+    'received',
+    'paid',
+    'ready',
+    'collected',
+    'cancelled',
+  ];
+  static const statusLabels = {
+    'received': 'New',
+    'paid': 'Paid',
+    'ready': 'Ready',
+    'collected': 'Collected',
+    'cancelled': 'Cancelled',
+  };
+
+  String get reference => id.length > 8 ? id.substring(0, 8).toUpperCase() : id;
+  bool get isOpen => status != 'collected' && status != 'cancelled';
+
+  /// The next step for the main action button, or null when finished.
+  String? get nextStatus => switch (status) {
+    'received' => 'paid',
+    'paid' => 'ready',
+    'ready' => 'collected',
+    _ => null,
+  };
+
+  factory PlacedOrder.fromMap(String id, Map<String, dynamic> m) => PlacedOrder(
+    id: id,
+    name: m['name'] as String? ?? '',
+    phone: m['phone'] as String? ?? '',
+    payment: m['payment'] as String? ?? '',
+    total: _num(m['total']),
+    collectOn: _date(m['collectOn']),
+    status: m['status'] as String? ?? 'received',
+    lines: [
+      for (final l in (m['lines'] as List? ?? const []).cast<Map>())
+        (
+          name: l['name'] as String? ?? '',
+          size: l['size'] as String?,
+          quantity: (l['quantity'] as num?)?.toInt() ?? 1,
+          price: _num(l['price']),
+        ),
+    ],
+  );
+
+  PlacedOrder withStatus(String s) => PlacedOrder(
+    id: id,
+    name: name,
+    phone: phone,
+    payment: payment,
+    total: total,
+    collectOn: collectOn,
+    status: s,
+    lines: lines,
+  );
 }
 
 /// The next Sabbath (Saturday) after [from], at least one day away.

@@ -1,11 +1,11 @@
 {
-    "name": "ezc_app",
-    "short_name": "ezc_app",
+    "name": "Mutare Central SDA",
+    "short_name": "Mutare Central",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B2A6F",
+    "theme_color": "#0B2A6F",
+    "description": "Mutare Central Seventh-day Adventist Church: hymns, Bible, lesson, sermons, giving and church shop.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
