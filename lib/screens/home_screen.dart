@@ -11,22 +11,26 @@ import 'projects_screen.dart';
 import 'videos_screen.dart';
 
 class _Section {
-  const _Section(this.label, this.icon, this.builder);
+  const _Section(this.route, this.label, this.icon, this.builder);
+  final String route;
   final String label;
   final IconData icon;
   final WidgetBuilder builder;
 }
 
 final _sections = <_Section>[
-  _Section('Hymnal', Icons.music_note, (_) => const HymnsScreen()),
-  _Section('Bible', Icons.menu_book, (_) => const BibleScreen()),
-  _Section('Notes', Icons.edit_note, (_) => const NotesScreen()),
-  _Section('Announcements', Icons.campaign, (_) => const AnnouncementsScreen()),
-  _Section('Giving', Icons.volunteer_activism, (_) => const GivingScreen()),
-  _Section('Projects', Icons.construction, (_) => const ProjectsScreen()),
-  _Section('Jobs', Icons.work_outline, (_) => const JobsScreen()),
-  _Section('Videos', Icons.play_circle_outline, (_) => const VideosScreen()),
+  _Section('/hymns', 'Hymnal', Icons.music_note, (_) => const HymnsScreen()),
+  _Section('/bible', 'Bible', Icons.menu_book, (_) => const BibleScreen()),
+  _Section('/notes', 'Notes', Icons.edit_note, (_) => const NotesScreen()),
+  _Section('/announcements', 'Announcements', Icons.campaign, (_) => const AnnouncementsScreen()),
+  _Section('/giving', 'Giving', Icons.volunteer_activism, (_) => const GivingScreen()),
+  _Section('/projects', 'Projects', Icons.construction, (_) => const ProjectsScreen()),
+  _Section('/jobs', 'Jobs', Icons.work_outline, (_) => const JobsScreen()),
+  _Section('/videos', 'Videos', Icons.play_circle_outline, (_) => const VideosScreen()),
 ];
+
+/// Named routes, so each section has its own link on the web build.
+final Map<String, WidgetBuilder> sectionRoutes = {for (final s in _sections) s.route: s.builder};
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -62,7 +66,7 @@ class HomeScreen extends StatelessWidget {
                   clipBehavior: Clip.antiAlias,
                   color: scheme.primaryContainer,
                   child: InkWell(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: s.builder)),
+                    onTap: () => Navigator.of(context).pushNamed(s.route),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

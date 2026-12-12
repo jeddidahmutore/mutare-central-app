@@ -19,13 +19,15 @@ class EzcApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: brand),
+          fontFamily: 'Roboto',
           useMaterial3: true,
         ),
         darkTheme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: brand, brightness: Brightness.dark),
+          fontFamily: 'Roboto',
           useMaterial3: true,
         ),
-        home: const HomeScreen(),
+        routes: {'/': (_) => const HomeScreen(), ...sectionRoutes},
       ),
     );
   }
