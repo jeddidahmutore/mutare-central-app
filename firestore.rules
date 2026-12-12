@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Admins are users with the custom claim {admin: true}
+    // (set with the Admin SDK, see README.md).
+    function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
+    function signedIn() { return request.auth != null; }
+
+    // Public content: anyone signed in (including anonymous) can read,
+    // only admins can write.
+    match /{col}/{id} {
+      allow read: if signedIn() && col in ['hymns', 'announcements', 'projects', 'jobs', 'videos', 'settings'];
+      allow write: if isAdmin() && col in ['hymns', 'announcements', 'projects', 'jobs', 'videos', 'settings'];
+    }
+
+    // Personal notes: only the owner.
+    match /users/{uid}/notes/{noteId} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Members can create applications and giving records but not read others'.
+    match /job_applications/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'received';
+      allow read, update, delete: if isAdmin();
+    }
+    match /offerings/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.amount is number && request.resource.data.amount > 0;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+  }
+}
