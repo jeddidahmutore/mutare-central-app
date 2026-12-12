@@ -14,13 +14,16 @@ class HymnsScreen extends StatefulWidget {
 
 class _HymnsScreenState extends State<HymnsScreen> {
   String _query = '';
+  String? _category;
   late final Stream<List<Hymn>> _hymns = context.repo.hymns();
 
   bool _matches(Hymn h) {
+    if (_category != null && h.category != _category) return false;
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return true;
     return h.number.toString() == q ||
         h.title.toLowerCase().contains(q) ||
+        h.author.toLowerCase().contains(q) ||
         h.verses.any((v) => v.toLowerCase().contains(q));
   }
 
@@ -28,111 +31,345 @@ class _HymnsScreenState extends State<HymnsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Hymnal')),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: SearchBar(
-            elevation: const WidgetStatePropertyAll(1),
-            backgroundColor: WidgetStatePropertyAll(Theme.of(context).colorScheme.surface),
-            hintText: 'Search by number, title or words',
-            leading: const Icon(Icons.search),
-            onChanged: (v) => setState(() => _query = v),
-          ),
-        ),
-        Expanded(
-          child: StreamListView<Hymn>(
-            stream: _hymns,
-            filter: _matches,
-            emptyMessage: 'No hymns found.',
-            itemBuilder: (context, h) => Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-                leading: Container(
-                  width: 46,
-                  height: 46,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(gradient: Brand.headerGradient, borderRadius: BorderRadius.circular(14)),
-                  child: Text('${h.number}',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+      body: StreamBuilder<List<Hymn>>(
+        stream: _hymns,
+        builder: (context, snap) {
+          if (!snap.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final all = snap.data!;
+          final categories = {
+            for (final h in all)
+              if (h.category.isNotEmpty) h.category,
+          }.toList()..sort();
+          final hymns = all.where(_matches).toList();
+          return Column(
+            children: [
+              Container(
+                color: Brand.blue,
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: TextField(
+                  onChanged: (v) => setState(() => _query = v),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  decoration: InputDecoration(
+                    hintText: 'Search ${all.length} hymns',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
                 ),
-                title: Text(h.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                subtitle: h.category.isEmpty ? null : Text(h.category),
-                onTap: () => Navigator.of(context)
-                    .push(MaterialPageRoute(builder: (_) => HymnDetailScreen(hymn: h))),
               ),
-            ),
-          ),
-        ),
-      ]),
+              SizedBox(
+                height: 56,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  children: [
+                    for (final c in [null, ...categories])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(c ?? 'All'),
+                          selected: _category == c,
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() => _category = c),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: hymns.isEmpty
+                    ? const MessageView(
+                        icon: Icons.music_off_rounded,
+                        text: 'No hymns match your search.',
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
+                        itemCount: hymns.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, i) => _HymnTile(
+                          hymn: hymns[i],
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => HymnDetailScreen(
+                                hymns: hymns,
+                                initialIndex: i,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
-class HymnDetailScreen extends StatefulWidget {
-  const HymnDetailScreen({super.key, required this.hymn});
+class _HymnTile extends StatelessWidget {
+  const _HymnTile({required this.hymn, required this.onTap});
   final Hymn hymn;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: onTap,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              IconBadge(label: '${hymn.number}', size: 48),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(hymn.title, style: t.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        if (hymn.author.isNotEmpty) hymn.author,
+                        '${hymn.verses.length} verses',
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Swipe left and right to move between hymns.
+class HymnDetailScreen extends StatefulWidget {
+  const HymnDetailScreen({
+    super.key,
+    required this.hymns,
+    required this.initialIndex,
+  });
+  final List<Hymn> hymns;
+  final int initialIndex;
 
   @override
   State<HymnDetailScreen> createState() => _HymnDetailScreenState();
 }
 
 class _HymnDetailScreenState extends State<HymnDetailScreen> {
-  double _fontSize = 20;
+  late final PageController _pages = PageController(
+    initialPage: widget.initialIndex,
+  );
+  late int _index = widget.initialIndex;
+  double _fontSize = 18;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _step(int delta) => _pages.animateToPage(
+    _index + delta,
+    duration: const Duration(milliseconds: 320),
+    curve: Curves.easeOutCubic,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final h = widget.hymn;
-    final style = TextStyle(fontSize: _fontSize, height: 1.5);
+    final h = widget.hymns[_index];
     return Scaffold(
       appBar: AppBar(
-        title: Text('${h.number}. ${h.title}'),
+        title: Text('Hymn ${h.number}'),
         actions: [
           IconButton(
             tooltip: 'Smaller text',
-            icon: const Icon(Icons.text_decrease),
-            onPressed: () => setState(() => _fontSize = (_fontSize - 2).clamp(14, 36)),
+            icon: const Icon(Icons.text_decrease_rounded),
+            onPressed: () =>
+                setState(() => _fontSize = (_fontSize - 2).clamp(14, 34)),
           ),
           IconButton(
             tooltip: 'Larger text',
-            icon: const Icon(Icons.text_increase),
-            onPressed: () => setState(() => _fontSize = (_fontSize + 2).clamp(14, 36)),
+            icon: const Icon(Icons.text_increase_rounded),
+            onPressed: () =>
+                setState(() => _fontSize = (_fontSize + 2).clamp(14, 34)),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          for (var i = 0; i < h.verses.length; i++) ...[
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 30,
-                height: 30,
-                margin: const EdgeInsets.only(right: 14, top: 2),
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(color: Brand.gold, shape: BoxShape.circle),
-                child: Text('${i + 1}',
-                    style: const TextStyle(color: Brand.navy, fontWeight: FontWeight.w800)),
+      body: PageView.builder(
+        controller: _pages,
+        itemCount: widget.hymns.length,
+        onPageChanged: (i) => setState(() => _index = i),
+        itemBuilder: (context, i) =>
+            _HymnPage(hymn: widget.hymns[i], fontSize: _fontSize),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _index > 0 ? () => _step(-1) : null,
+                  icon: const Icon(Icons.chevron_left_rounded),
+                  label: const Text('Previous'),
+                ),
               ),
-              Expanded(child: Text(h.verses[i], style: style)),
-            ]),
-            if (h.chorus != null) ...[
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.only(left: 44),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                  decoration: const BoxDecoration(
-                    border: Border(left: BorderSide(color: Brand.royal, width: 3)),
-                  ),
-                  child: Text(h.chorus!, style: style.copyWith(fontStyle: FontStyle.italic)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _index < widget.hymns.length - 1
+                      ? () => _step(1)
+                      : null,
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.chevron_right_rounded),
+                  label: const Text('Next'),
                 ),
               ),
             ],
-            const SizedBox(height: 24),
-          ],
-        ],
+          ),
+        ),
       ),
+    );
+  }
+}
+
+class _HymnPage extends StatelessWidget {
+  const _HymnPage({required this.hymn, required this.fontSize});
+  final Hymn hymn;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = hymn;
+    final fg = Theme.of(context).colorScheme.onSurface;
+    final style = TextStyle(
+      fontFamily: Brand.lineFont,
+      fontSize: fontSize,
+      height: 1.6,
+      color: fg,
+    );
+    return ListView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
+      children: [
+        Text(
+          h.title,
+          style: TextStyle(
+            fontFamily: Brand.lineFont,
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            color: fg,
+            height: 1.2,
+          ),
+        ),
+        if (h.author.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            h.author,
+            style: TextStyle(
+              color: fg.withValues(alpha: 0.6),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            if (h.category.isNotEmpty) Pill(h.category),
+            Pill('${h.verses.length} verses'),
+          ],
+        ),
+        const SizedBox(height: 24),
+        for (var i = 0; i < h.verses.length; i++) ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                margin: const EdgeInsets.only(right: 14, top: 4),
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: Brand.gold,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '${i + 1}',
+                  style: const TextStyle(
+                    color: Brand.blue,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Expanded(child: Text(h.verses[i], style: style)),
+            ],
+          ),
+          if (h.chorus != null && i == 0) ...[
+            const SizedBox(height: 14),
+            Container(
+              margin: const EdgeInsets.only(left: 44),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              decoration: BoxDecoration(
+                color: Brand.gold.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'REFRAIN',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.2,
+                      color: Brand.blue,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    h.chorus!,
+                    style: style.copyWith(fontStyle: FontStyle.italic),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 22),
+        ],
+        Center(
+          child: Text(
+            'Swipe for the next hymn',
+            style: TextStyle(
+              color: fg.withValues(alpha: 0.4),
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

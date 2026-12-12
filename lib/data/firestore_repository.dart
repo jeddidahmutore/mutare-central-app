@@ -2,12 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'church_repository.dart';
+import '../services/hymnal_service.dart';
 import 'models.dart';
+import 'sample_data.dart';
 
 class FirestoreRepository implements ChurchRepository {
   FirestoreRepository({FirebaseFirestore? db, FirebaseAuth? auth})
-      : _db = db ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _db = db ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
@@ -18,17 +20,34 @@ class FirestoreRepository implements ChurchRepository {
   Stream<List<T>> _list<T>(
     Query<Map<String, dynamic>> query,
     T Function(String id, Map<String, dynamic> data) parse,
-  ) =>
-      query.snapshots().map((s) => s.docs.map((d) => parse(d.id, d.data())).toList());
+  ) => query.snapshots().map(
+    (s) => s.docs.map((d) => parse(d.id, d.data())).toList(),
+  );
 
   @override
-  Stream<List<Hymn>> hymns() => _list(_db.collection('hymns').orderBy('number'), Hymn.fromMap);
+  Stream<List<Hymn>> hymns() => HymnalService.stream();
 
   @override
-  Stream<List<Announcement>> announcements() => _list(
-        _db.collection('announcements').orderBy('date', descending: true).limit(100),
+  Future<Quarterly> quarterly() async {
+    final doc = await _db.collection('settings').doc('quarterly').get();
+    final data = doc.data();
+    return data == null ? sampleQuarterly : Quarterly.fromMap(data);
+  }
+
+  @override
+  Stream<List<Announcement>> announcements() =>
+      _list(
+        _db
+            .collection('announcements')
+            .orderBy('date', descending: true)
+            .limit(100),
         Announcement.fromMap,
-      ).map((list) => [...list.where((a) => a.pinned), ...list.where((a) => !a.pinned)]);
+      ).map(
+        (list) => [
+          ...list.where((a) => a.pinned),
+          ...list.where((a) => !a.pinned),
+        ],
+      );
 
   @override
   Stream<List<ChurchProject>> projects() =>
@@ -40,9 +59,12 @@ class FirestoreRepository implements ChurchRepository {
 
   @override
   Stream<List<ChurchVideo>> videos() => _list(
-        _db.collection('videos').orderBy('publishedAt', descending: true).limit(100),
-        ChurchVideo.fromMap,
-      );
+    _db
+        .collection('videos')
+        .orderBy('publishedAt', descending: true)
+        .limit(100),
+    ChurchVideo.fromMap,
+  );
 
   @override
   Future<GivingInfo> givingInfo() async {

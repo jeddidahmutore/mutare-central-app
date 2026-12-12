@@ -30,43 +30,61 @@ class _GivingScreenState extends State<GivingScreen> {
   String _method = 'EcoCash';
   bool _busy = false;
 
-  static const _methods = ['EcoCash', 'OneMoney', 'InnBucks', 'Bank transfer', 'Card'];
+  static const _methods = [
+    'EcoCash',
+    'OneMoney',
+    'InnBucks',
+    'Bank transfer',
+    'Card',
+  ];
 
   Future<void> _submit(GivingInfo info) async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      final ref = await context.repo.recordOffering(Offering(
-        fund: _fund ?? info.funds.first,
-        amount: double.parse(_amount.text),
-        currency: _currency,
-        method: _method,
-        name: _name.text.trim(),
-        phone: _phone.text.trim(),
-        church: _church.text.trim(),
-      ));
+      final ref = await context.repo.recordOffering(
+        Offering(
+          fund: _fund ?? info.funds.first,
+          amount: double.parse(_amount.text),
+          currency: _currency,
+          method: _method,
+          name: _name.text.trim(),
+          phone: _phone.text.trim(),
+          church: _church.text.trim(),
+        ),
+      );
       if (!mounted) return;
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('Thank you'),
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Your reference number is $ref.'),
-            const SizedBox(height: 12),
-            Text(info.instructions),
-          ]),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Your reference number is $ref.'),
+              const SizedBox(height: 12),
+              Text(info.instructions),
+            ],
+          ),
           actions: [
             TextButton(
               onPressed: () => Clipboard.setData(ClipboardData(text: ref)),
               child: const Text('Copy reference'),
             ),
-            FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Done'),
+            ),
           ],
         ),
       );
       _amount.clear();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not submit: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Could not submit: $e')));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -80,6 +98,28 @@ class _GivingScreenState extends State<GivingScreen> {
     super.dispose();
   }
 
+  Widget _label(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.only(left: 4, bottom: 10),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+  );
+
+  Widget _chips(
+    List<String> options,
+    String selected,
+    ValueChanged<String> onSelect,
+  ) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final o in options)
+        ChoiceChip(
+          label: Text(o),
+          selected: o == selected,
+          onSelected: (_) => onSelect(o),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -87,96 +127,158 @@ class _GivingScreenState extends State<GivingScreen> {
       body: FutureBuilder<GivingInfo>(
         future: _info,
         builder: (context, snap) {
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
           final info = snap.data!;
           return Form(
             key: _form,
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(gradient: Brand.headerGradient, borderRadius: BorderRadius.circular(22)),
-                child: const Row(children: [
-                  Icon(Icons.volunteer_activism_rounded, color: Brand.gold, size: 40),
-                  SizedBox(width: 16),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Return your tithe and offerings',
-                          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                      SizedBox(height: 6),
-                      Text('"God loveth a cheerful giver." 2 Corinthians 9:7',
-                          style: TextStyle(color: Colors.white70, fontStyle: FontStyle.italic)),
-                    ]),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Brand.blue,
+                    borderRadius: BorderRadius.circular(24),
                   ),
-                ]),
-              ),
-              const SizedBox(height: 20),
-              DropdownButtonFormField<String>(
-                initialValue: _fund ?? info.funds.first,
-                decoration: const InputDecoration(labelText: 'Fund'),
-                items: [for (final f in info.funds) DropdownMenuItem(value: f, child: Text(f))],
-                onChanged: (v) => setState(() => _fund = v),
-              ),
-              const SizedBox(height: 12),
-              Row(children: [
-                SizedBox(
-                  width: 110,
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _currency,
-                    decoration: const InputDecoration(labelText: 'Currency'),
-                    items: const [
-                      DropdownMenuItem(value: 'USD', child: Text('USD')),
-                      DropdownMenuItem(value: 'ZWG', child: Text('ZWG')),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.volunteer_activism_rounded,
+                        color: Brand.gold,
+                        size: 40,
+                      ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Return your tithe and offerings',
+                              style: TextStyle(
+                                color: Brand.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            SizedBox(height: 6),
+                            Text(
+                              '"God loveth a cheerful giver." 2 Corinthians 9:7',
+                              style: TextStyle(
+                                color: Color(0xCCFFFFFF),
+                                fontFamily: Brand.lineFont,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
-                    onChanged: (v) => setState(() => _currency = v!),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    controller: _amount,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Amount'),
-                    validator: (v) {
-                      final n = double.tryParse(v ?? '');
-                      return n == null || n <= 0 ? 'Enter an amount' : null;
-                    },
+                const SizedBox(height: 20),
+                _label(context, 'Fund'),
+                _chips(
+                  info.funds,
+                  _fund ?? info.funds.first,
+                  (v) => setState(() => _fund = v),
+                ),
+                const SizedBox(height: 18),
+                _label(context, 'Amount'),
+                Row(
+                  children: [
+                    SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'USD', label: Text('USD')),
+                        ButtonSegment(value: 'ZWG', label: Text('ZWG')),
+                      ],
+                      selected: {_currency},
+                      showSelectedIcon: false,
+                      style: SegmentedButton.styleFrom(
+                        selectedBackgroundColor: Brand.blue,
+                        selectedForegroundColor: Brand.gold,
+                        minimumSize: const Size(0, 54),
+                        textStyle: const TextStyle(
+                          fontFamily: 'Jakarta',
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      onSelectionChanged: (v) =>
+                          setState(() => _currency = v.first),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _amount,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        decoration: const InputDecoration(hintText: '0.00'),
+                        validator: (v) {
+                          final n = double.tryParse(v ?? '');
+                          return n == null || n <= 0 ? 'Enter an amount' : null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final a in const [5, 10, 20, 50, 100])
+                      ActionChip(
+                        label: Text('${_currency == 'USD' ? r'$' : ''}$a'),
+                        onPressed: () => setState(() => _amount.text = '$a'),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                _label(context, 'Pay with'),
+                _chips(_methods, _method, (v) => setState(() => _method = v)),
+                const SizedBox(height: 18),
+                _label(context, 'Your details'),
+                TextFormField(
+                  controller: _name,
+                  decoration: const InputDecoration(labelText: 'Full name'),
+                  validator: (v) =>
+                      (v ?? '').trim().isEmpty ? 'Enter your name' : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(labelText: 'Phone number'),
+                  validator: (v) => (v ?? '').trim().length < 9
+                      ? 'Enter a valid phone number'
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _church,
+                  decoration: const InputDecoration(
+                    labelText: 'Local church (optional)',
                   ),
                 ),
-              ]),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: _method,
-                decoration: const InputDecoration(labelText: 'Payment method'),
-                items: [for (final m in _methods) DropdownMenuItem(value: m, child: Text(m))],
-                onChanged: (v) => setState(() => _method = v!),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _name,
-                decoration: const InputDecoration(labelText: 'Full name'),
-                validator: (v) => (v ?? '').trim().isEmpty ? 'Enter your name' : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Phone number'),
-                validator: (v) => (v ?? '').trim().length < 9 ? 'Enter a valid phone number' : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _church,
-                decoration: const InputDecoration(labelText: 'Local church (optional)'),
-              ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: _busy ? null : () => _submit(info),
-                icon: _busy
-                    ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.volunteer_activism),
-                label: const Text('Give'),
-              ),
-            ]),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: _busy ? null : () => _submit(info),
+                  icon: _busy
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.volunteer_activism),
+                  label: const Text('Continue to give'),
+                ),
+              ],
+            ),
           );
         },
       ),

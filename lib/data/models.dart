@@ -22,6 +22,7 @@ class Hymn {
     required this.verses,
     this.chorus,
     this.category = '',
+    this.author = '',
   });
 
   final String id;
@@ -30,15 +31,17 @@ class Hymn {
   final List<String> verses;
   final String? chorus;
   final String category;
+  final String author;
 
   factory Hymn.fromMap(String id, Map<String, dynamic> m) => Hymn(
-        id: id,
-        number: (m['number'] as num?)?.toInt() ?? 0,
-        title: m['title'] as String? ?? '',
-        verses: List<String>.from(m['verses'] as List? ?? const []),
-        chorus: m['chorus'] as String?,
-        category: m['category'] as String? ?? '',
-      );
+    id: id,
+    number: (m['number'] as num?)?.toInt() ?? 0,
+    title: m['title'] as String? ?? '',
+    verses: List<String>.from(m['verses'] as List? ?? const []),
+    chorus: m['chorus'] as String?,
+    category: m['category'] as String? ?? '',
+    author: m['author'] as String? ?? '',
+  );
 }
 
 class Announcement {
@@ -58,7 +61,8 @@ class Announcement {
   final String? imageUrl;
   final bool pinned;
 
-  factory Announcement.fromMap(String id, Map<String, dynamic> m) => Announcement(
+  factory Announcement.fromMap(String id, Map<String, dynamic> m) =>
+      Announcement(
         id: id,
         title: m['title'] as String? ?? '',
         body: m['body'] as String? ?? '',
@@ -91,7 +95,8 @@ class ChurchProject {
 
   double get progress => goal <= 0 ? 0 : (raised / goal).clamp(0, 1);
 
-  factory ChurchProject.fromMap(String id, Map<String, dynamic> m) => ChurchProject(
+  factory ChurchProject.fromMap(String id, Map<String, dynamic> m) =>
+      ChurchProject(
         id: id,
         title: m['title'] as String? ?? '',
         description: m['description'] as String? ?? '',
@@ -125,15 +130,15 @@ class Job {
   final DateTime? deadline;
 
   factory Job.fromMap(String id, Map<String, dynamic> m) => Job(
-        id: id,
-        title: m['title'] as String? ?? '',
-        department: m['department'] as String? ?? '',
-        location: m['location'] as String? ?? '',
-        type: m['type'] as String? ?? '',
-        description: m['description'] as String? ?? '',
-        requirements: List<String>.from(m['requirements'] as List? ?? const []),
-        deadline: m['deadline'] == null ? null : _date(m['deadline']),
-      );
+    id: id,
+    title: m['title'] as String? ?? '',
+    department: m['department'] as String? ?? '',
+    location: m['location'] as String? ?? '',
+    type: m['type'] as String? ?? '',
+    description: m['description'] as String? ?? '',
+    requirements: List<String>.from(m['requirements'] as List? ?? const []),
+    deadline: m['deadline'] == null ? null : _date(m['deadline']),
+  );
 }
 
 class JobApplication {
@@ -156,15 +161,15 @@ class JobApplication {
   final String cvLink;
 
   Map<String, dynamic> toMap() => {
-        'jobId': jobId,
-        'jobTitle': jobTitle,
-        'fullName': fullName,
-        'email': email,
-        'phone': phone,
-        'coverLetter': coverLetter,
-        'cvLink': cvLink,
-        'status': 'received',
-      };
+    'jobId': jobId,
+    'jobTitle': jobTitle,
+    'fullName': fullName,
+    'email': email,
+    'phone': phone,
+    'coverLetter': coverLetter,
+    'cvLink': cvLink,
+    'status': 'received',
+  };
 }
 
 class ChurchVideo {
@@ -186,17 +191,18 @@ class ChurchVideo {
   final String speaker;
   final String description;
 
-  String get thumbnailUrl => 'https://img.youtube.com/vi/$youtubeId/hqdefault.jpg';
+  String get thumbnailUrl =>
+      'https://img.youtube.com/vi/$youtubeId/hqdefault.jpg';
 
   factory ChurchVideo.fromMap(String id, Map<String, dynamic> m) => ChurchVideo(
-        id: id,
-        title: m['title'] as String? ?? '',
-        youtubeId: m['youtubeId'] as String? ?? '',
-        category: m['category'] as String? ?? 'sermon',
-        publishedAt: _date(m['publishedAt']),
-        speaker: m['speaker'] as String? ?? '',
-        description: m['description'] as String? ?? '',
-      );
+    id: id,
+    title: m['title'] as String? ?? '',
+    youtubeId: m['youtubeId'] as String? ?? '',
+    category: m['category'] as String? ?? 'sermon',
+    publishedAt: _date(m['publishedAt']),
+    speaker: m['speaker'] as String? ?? '',
+    description: m['description'] as String? ?? '',
+  );
 }
 
 class Note {
@@ -212,15 +218,18 @@ class Note {
   final String body;
   final DateTime updatedAt;
 
-  Map<String, dynamic> toMap() =>
-      {'title': title, 'body': body, 'updatedAt': updatedAt.toIso8601String()};
+  Map<String, dynamic> toMap() => {
+    'title': title,
+    'body': body,
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory Note.fromMap(String id, Map<String, dynamic> m) => Note(
-        id: id,
-        title: m['title'] as String? ?? '',
-        body: m['body'] as String? ?? '',
-        updatedAt: _date(m['updatedAt']),
-      );
+    id: id,
+    title: m['title'] as String? ?? '',
+    body: m['body'] as String? ?? '',
+    updatedAt: _date(m['updatedAt']),
+  );
 }
 
 class Offering {
@@ -243,15 +252,15 @@ class Offering {
   final String church; // local church / district
 
   Map<String, dynamic> toMap() => {
-        'fund': fund,
-        'amount': amount,
-        'currency': currency,
-        'method': method,
-        'name': name,
-        'phone': phone,
-        'church': church,
-        'status': 'pending',
-      };
+    'fund': fund,
+    'amount': amount,
+    'currency': currency,
+    'method': method,
+    'name': name,
+    'phone': phone,
+    'church': church,
+    'status': 'pending',
+  };
 }
 
 /// Payment instructions shown on the giving screen (Firestore: settings/giving).
@@ -262,7 +271,67 @@ class GivingInfo {
   final String instructions;
 
   factory GivingInfo.fromMap(Map<String, dynamic> m) => GivingInfo(
-        funds: List<String>.from(m['funds'] as List? ?? const ['Tithe', 'Offering']),
-        instructions: m['instructions'] as String? ?? '',
-      );
+    funds: List<String>.from(
+      m['funds'] as List? ?? const ['Tithe', 'Offering'],
+    ),
+    instructions: m['instructions'] as String? ?? '',
+  );
+}
+
+/// One week of the Sabbath School quarterly.
+class LessonWeek {
+  const LessonWeek({
+    required this.number,
+    required this.title,
+    required this.start,
+    required this.url,
+  });
+
+  final int number;
+  final String title;
+  final DateTime start; // the Sabbath the week begins
+  final String url; // where to read the official lesson
+
+  DateTime get end => start.add(const Duration(days: 6));
+
+  factory LessonWeek.fromMap(Map<String, dynamic> m) => LessonWeek(
+    number: (m['number'] as num).toInt(),
+    title: m['title'] as String? ?? '',
+    start: _date(m['start']),
+    url: m['url'] as String? ?? '',
+  );
+}
+
+/// The current Sabbath School quarterly (Firestore: settings/quarterly).
+class Quarterly {
+  const Quarterly({
+    required this.title,
+    required this.period,
+    required this.weeks,
+  });
+
+  final String title;
+  final String period; // e.g. "Oct · Nov · Dec 2026"
+  final List<LessonWeek> weeks;
+
+  /// Index of the week that contains [day], or the nearest one.
+  int weekIndexFor(DateTime day) {
+    for (var i = 0; i < weeks.length; i++) {
+      final w = weeks[i];
+      if (!day.isBefore(w.start) &&
+          day.isBefore(w.end.add(const Duration(days: 1)))) {
+        return i;
+      }
+    }
+    return day.isBefore(weeks.first.start) ? 0 : weeks.length - 1;
+  }
+
+  factory Quarterly.fromMap(Map<String, dynamic> m) => Quarterly(
+    title: m['title'] as String? ?? '',
+    period: m['period'] as String? ?? '',
+    weeks: [
+      for (final w in m['weeks'] as List? ?? const [])
+        LessonWeek.fromMap(Map<String, dynamic>.from(w as Map)),
+    ],
+  );
 }

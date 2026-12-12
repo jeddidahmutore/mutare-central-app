@@ -1,7 +1,13 @@
 # East Zimbabwe Conference app
 
-Flutter + Firebase app with eight sections: Hymnal, Bible, Notes,
-Announcements, Giving, Projects, Jobs and Videos.
+Flutter + Firebase app for Mutare Central church with nine sections: Hymnal,
+Bible, Sabbath School quarterly, Announcements, Sermons & videos, Giving,
+Projects, Notes and Jobs.
+
+Design: three colours only (deep blue #0B2A6F, gold #E8B04A, white), Plus
+Jakarta Sans for the interface and Lora for hymns and scripture
+(`lib/theme.dart`). Swipe between hymns, Bible chapters and quarterly weeks;
+swipe a note left to delete it.
 
 ## Run it now (demo mode)
 
@@ -33,12 +39,12 @@ with built-in sample content, and notes are saved on the device.
 
 | Collection | Fields |
 |---|---|
-| `hymns` | number, title, verses[], chorus?, category |
 | `announcements` | title, body, date (timestamp), imageUrl?, pinned |
 | `projects` | title, description, goal, raised, status (active/completed/planned), imageUrl?, updates[] |
 | `jobs` | title, department, location, type, description, requirements[], deadline?, **open: true** |
 | `videos` | title, youtubeId, category (sermon/news/live), speaker, description, publishedAt |
 | `settings/giving` | funds[], instructions |
+| `settings/quarterly` | title, period, weeks[] {number, title, start (timestamp), url} |
 | `users/{uid}/notes` | title, body, updatedAt (private to each user) |
 | `job_applications` | written by the app; only admins can read |
 | `offerings` | written by the app with status `pending`; only admins and the giver can read |
@@ -67,7 +73,13 @@ tool/seed_firestore.js      sample data + admin claim helper
   (e.g. Paynow) called from a Cloud Function so keys never ship in the app.
 - **Bible translations:** KJV and WEB are public domain. Shona/Ndebele
   translations need permission from the Bible Society of Zimbabwe.
-- **Hymnal:** sample hymns are public-domain texts. The conference's own
-  hymnal (and any translated hymnals) may be under copyright.
+- **Hymnal:** `assets/data/hymns.json` holds 282 public-domain hymns from the
+  Open Hymnal Project, numbered alphabetically (regenerate with
+  `tool/abc2hymns.py`). The Seventh-day Adventist Hymnal and Shona/Ndebele
+  hymnals are copyrighted; add them in the same JSON format once the church has
+  permission, and the numbers will match the printed book.
+- **Quarterly:** lesson titles and dates are shown in the app; the lesson text
+  opens on ssnet.org because it is copyrighted by the General Conference.
+  Update `settings/quarterly` each quarter.
 - **Videos:** sample entries use a placeholder YouTube ID; add real sermon IDs
   in the `videos` collection.

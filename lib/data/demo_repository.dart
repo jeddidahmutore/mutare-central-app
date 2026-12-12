@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/hymnal_service.dart';
 import 'church_repository.dart';
 import 'models.dart';
 import 'sample_data.dart';
@@ -19,10 +20,14 @@ class DemoRepository implements ChurchRepository {
   bool get isDemo => true;
 
   @override
-  Stream<List<Hymn>> hymns() => Stream.value(sampleHymns);
+  Stream<List<Hymn>> hymns() => HymnalService.stream();
 
   @override
-  Stream<List<Announcement>> announcements() => Stream.value(sampleAnnouncements);
+  Future<Quarterly> quarterly() async => sampleQuarterly;
+
+  @override
+  Stream<List<Announcement>> announcements() =>
+      Stream.value(sampleAnnouncements);
 
   @override
   Stream<List<ChurchProject>> projects() => Stream.value(sampleProjects);
@@ -40,9 +45,14 @@ class DemoRepository implements ChurchRepository {
     if (_cache != null) return _cache!;
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_notesKey);
-    final map = raw == null ? <String, dynamic>{} : jsonDecode(raw) as Map<String, dynamic>;
-    _cache = map.entries.map((e) => Note.fromMap(e.key, e.value as Map<String, dynamic>)).toList()
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final map = raw == null
+        ? <String, dynamic>{}
+        : jsonDecode(raw) as Map<String, dynamic>;
+    _cache =
+        map.entries
+            .map((e) => Note.fromMap(e.key, e.value as Map<String, dynamic>))
+            .toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return _cache!;
   }
 
@@ -50,7 +60,10 @@ class DemoRepository implements ChurchRepository {
     notes.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     _cache = notes;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_notesKey, jsonEncode({for (final n in notes) n.id: n.toMap()}));
+    await prefs.setString(
+      _notesKey,
+      jsonEncode({for (final n in notes) n.id: n.toMap()}),
+    );
     _notesController.add(List.unmodifiable(notes));
   }
 

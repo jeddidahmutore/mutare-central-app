@@ -18,7 +18,9 @@ Future<void> main() async {
 Future<ChurchRepository> _createRepository() async {
   if (DefaultFirebaseOptions.isPlaceholder) return DemoRepository();
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     final auth = FirebaseAuth.instance;
     // Anonymous sign-in gives each device a private space for notes.
     if (auth.currentUser == null) await auth.signInAnonymously();

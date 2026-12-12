@@ -1,73 +1,14 @@
 // Sample content used in demo mode and by tool/seed_firestore.js.
-// Hymns here are public-domain texts; replace with the conference's own hymnal.
+// The hymnal itself is in assets/data/hymns.json (public-domain hymns).
 import 'models.dart';
 
 final _now = DateTime.now();
-
-const sampleHymns = <Hymn>[
-  Hymn(
-    id: 'h1',
-    number: 1,
-    title: 'Holy, Holy, Holy',
-    category: 'Worship',
-    verses: [
-      'Holy, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to Thee;\nHoly, holy, holy, merciful and mighty!\nGod in three Persons, blessed Trinity!',
-      'Holy, holy, holy! All the saints adore Thee,\nCasting down their golden crowns around the glassy sea;\nCherubim and seraphim falling down before Thee,\nWho wert, and art, and evermore shalt be.',
-    ],
-  ),
-  Hymn(
-    id: 'h2',
-    number: 2,
-    title: 'Amazing Grace',
-    category: 'Grace',
-    verses: [
-      'Amazing grace! How sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found;\nWas blind, but now I see.',
-      "'Twas grace that taught my heart to fear,\nAnd grace my fears relieved;\nHow precious did that grace appear\nThe hour I first believed.",
-      "Through many dangers, toils, and snares,\nI have already come;\n'Tis grace hath brought me safe thus far,\nAnd grace will lead me home.",
-      "When we've been there ten thousand years,\nBright shining as the sun,\nWe've no less days to sing God's praise\nThan when we'd first begun.",
-    ],
-  ),
-  Hymn(
-    id: 'h3',
-    number: 3,
-    title: 'Blessed Assurance',
-    category: 'Assurance',
-    chorus:
-        'This is my story, this is my song,\nPraising my Savior all the day long;\nThis is my story, this is my song,\nPraising my Savior all the day long.',
-    verses: [
-      'Blessed assurance, Jesus is mine!\nO what a foretaste of glory divine!\nHeir of salvation, purchase of God,\nBorn of His Spirit, washed in His blood.',
-      'Perfect submission, perfect delight,\nVisions of rapture now burst on my sight;\nAngels descending bring from above\nEchoes of mercy, whispers of love.',
-      'Perfect submission, all is at rest,\nI in my Savior am happy and blest,\nWatching and waiting, looking above,\nFilled with His goodness, lost in His love.',
-    ],
-  ),
-  Hymn(
-    id: 'h4',
-    number: 4,
-    title: 'It Is Well with My Soul',
-    category: 'Peace',
-    chorus: 'It is well with my soul,\nIt is well, it is well with my soul.',
-    verses: [
-      'When peace, like a river, attendeth my way,\nWhen sorrows like sea billows roll;\nWhatever my lot, Thou hast taught me to say,\nIt is well, it is well with my soul.',
-      'Though Satan should buffet, though trials should come,\nLet this blest assurance control,\nThat Christ hath regarded my helpless estate,\nAnd hath shed His own blood for my soul.',
-    ],
-  ),
-  Hymn(
-    id: 'h5',
-    number: 5,
-    title: 'What a Friend We Have in Jesus',
-    category: 'Prayer',
-    verses: [
-      'What a friend we have in Jesus,\nAll our sins and griefs to bear!\nWhat a privilege to carry\nEverything to God in prayer!\nO what peace we often forfeit,\nO what needless pain we bear,\nAll because we do not carry\nEverything to God in prayer!',
-    ],
-  ),
-];
 
 final sampleAnnouncements = <Announcement>[
   Announcement(
     id: 'a1',
     title: 'Welcome to the Mutare Central app',
-    body:
-        'This is sample content. Once Firebase is connected, announcements added to the "announcements" collection appear here instantly.',
+    body: 'This is sample content. Once Firebase is connected, announcements added to the "announcements" collection appear here instantly.',
     date: _now,
     pinned: true,
   ),
@@ -97,7 +38,8 @@ const sampleProjects = <ChurchProject>[
   ChurchProject(
     id: 'p2',
     title: 'School borehole',
-    description: 'Clean water for the mission school and surrounding community.',
+    description:
+        'Clean water for the mission school and surrounding community.',
     goal: 8000,
     raised: 8000,
     status: 'completed',
@@ -119,8 +61,13 @@ final sampleJobs = <Job>[
     department: 'Treasury',
     location: 'Harare',
     type: 'Full-time',
-    description: 'Support the treasury department with bookkeeping and reconciliations.',
-    requirements: ['Diploma in accounting', '2 years experience', 'Church member in good standing'],
+    description:
+        'Support the treasury department with bookkeeping and reconciliations.',
+    requirements: [
+      'Diploma in accounting',
+      '2 years experience',
+      'Church member in good standing',
+    ],
     deadline: _now.add(const Duration(days: 21)),
   ),
   Job(
@@ -158,4 +105,36 @@ const sampleGivingInfo = GivingInfo(
   instructions:
       'Sample instructions: send to the conference EcoCash merchant code or bank account, '
       'using the reference number shown after you submit.',
+);
+
+/// Adult Sabbath School Bible Study Guide, fourth quarter 2026.
+/// Lesson titles and dates from ssnet.org; the lesson text stays on the
+/// official sites because it is copyrighted by the General Conference.
+final sampleQuarterly = Quarterly(
+  title: 'The Gift of Prophecy',
+  period: 'Oct · Nov · Dec 2026',
+  weeks: [
+    for (final (i, t) in const [
+      'The Creator Speaks',
+      'The Call of a Prophet',
+      'Old Testament Prophets',
+      'New Testament Prophets',
+      'Revelation and Inspiration',
+      'The Prophetic Writings',
+      'Now Hear This!',
+      'Interpreting Prophetic Writings',
+      'Testing the Prophets',
+      'Prophetic Authority and Relevance',
+      'Prophetic Manifestation in Crucial Moments',
+      'End-time Prophetic Revelations',
+      'Blessings From the Prophetic Word',
+    ].indexed)
+      LessonWeek(
+        number: i + 1,
+        title: t,
+        start: DateTime(2026, 9, 26).add(Duration(days: 7 * i)),
+        url:
+            'https://www.ssnet.org/lessons/26d/less${(i + 1).toString().padLeft(2, '0')}.html',
+      ),
+  ],
 );

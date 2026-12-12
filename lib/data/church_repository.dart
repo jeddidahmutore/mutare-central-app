@@ -13,6 +13,7 @@ abstract class ChurchRepository {
   Stream<List<Job>> jobs();
   Stream<List<ChurchVideo>> videos();
   Future<GivingInfo> givingInfo();
+  Future<Quarterly> quarterly();
 
   Stream<List<Note>> notes();
   Future<void> saveNote(Note note);
@@ -25,7 +26,11 @@ abstract class ChurchRepository {
 }
 
 class RepositoryScope extends InheritedWidget {
-  const RepositoryScope({super.key, required this.repository, required super.child});
+  const RepositoryScope({
+    super.key,
+    required this.repository,
+    required super.child,
+  });
 
   final ChurchRepository repository;
 
@@ -33,7 +38,8 @@ class RepositoryScope extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<RepositoryScope>()!.repository;
 
   @override
-  bool updateShouldNotify(RepositoryScope oldWidget) => repository != oldWidget.repository;
+  bool updateShouldNotify(RepositoryScope oldWidget) =>
+      repository != oldWidget.repository;
 }
 
 extension RepoContext on BuildContext {

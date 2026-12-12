@@ -2,7 +2,8 @@
 // (see README.md). While these placeholder values are in place the app runs
 // in demo mode with built-in sample data and does not contact Firebase.
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 
 class DefaultFirebaseOptions {
   static const bool isPlaceholder = true;

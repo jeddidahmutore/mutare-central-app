@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/church_repository.dart';
 import '../data/models.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
 
 class NotesScreen extends StatefulWidget {
@@ -28,19 +29,88 @@ class _NotesScreenState extends State<NotesScreen> {
       ),
       body: StreamListView<Note>(
         stream: _notes,
-        padding: const EdgeInsets.all(16),
-        emptyMessage: 'No notes yet. Tap "New note" to write sermon notes or reflections.',
-        itemBuilder: (context, n) => Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            leading: const Icon(Icons.sticky_note_2_rounded, color: Color(0xFFC98A12)),
-            title: Text(n.title.isEmpty ? 'Untitled' : n.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(
-              '${dateFormat.format(n.updatedAt)} · ${n.body}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+        emptyMessage: 'No notes yet. Tap "New note" to write sermon notes or reflections.\nSwipe a note left to delete it.',
+        itemBuilder: (context, n) => Dismissible(
+          key: ValueKey(n.id),
+          direction: DismissDirection.endToStart,
+          background: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 24),
+            decoration: BoxDecoration(
+              color: Brand.gold,
+              borderRadius: BorderRadius.circular(20),
             ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Delete',
+                  style: TextStyle(
+                    color: Brand.blue,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(width: 8),
+                Icon(Icons.delete_rounded, color: Brand.blue),
+              ],
+            ),
+          ),
+          onDismissed: (_) {
+            final repo = context.repo;
+            repo.deleteNote(n.id);
+            showSnack(
+              context,
+              'Note deleted',
+              action: SnackBarAction(
+                label: 'Undo',
+                onPressed: () => repo.saveNote(n),
+              ),
+            );
+          },
+          child: Pressable(
             onTap: () => _edit(n),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const IconBadge(
+                      icon: Icons.sticky_note_2_rounded,
+                      size: 42,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            n.title.isEmpty ? 'Untitled' : n.title,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            n.body,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            dateFormat.format(n.updatedAt),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -59,16 +129,19 @@ class NoteEditorScreen extends StatefulWidget {
 class _NoteEditorScreenState extends State<NoteEditorScreen> {
   late final _title = TextEditingController(text: widget.note?.title);
   late final _body = TextEditingController(text: widget.note?.body);
-  late final String _id = widget.note?.id ?? DateTime.now().microsecondsSinceEpoch.toString();
+  late final String _id =
+      widget.note?.id ?? DateTime.now().microsecondsSinceEpoch.toString();
 
   Future<void> _save() async {
     if (_title.text.trim().isEmpty && _body.text.trim().isEmpty) return;
-    await context.repo.saveNote(Note(
-      id: _id,
-      title: _title.text.trim(),
-      body: _body.text,
-      updatedAt: DateTime.now(),
-    ));
+    await context.repo.saveNote(
+      Note(
+        id: _id,
+        title: _title.text.trim(),
+        body: _body.text,
+        updatedAt: DateTime.now(),
+      ),
+    );
   }
 
   Future<void> _delete() async {
@@ -77,8 +150,14 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Delete this note?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -105,7 +184,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
           title: Text(widget.note == null ? 'New note' : 'Edit note'),
           actions: [
             if (widget.note != null)
-              IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline), onPressed: _delete),
+              IconButton(
+                tooltip: 'Delete',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _delete,
+              ),
             IconButton(
               tooltip: 'Save',
               icon: const Icon(Icons.check),
@@ -115,24 +198,31 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
         ),
         body: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(children: [
-            TextField(
-              controller: _title,
-              style: Theme.of(context).textTheme.titleLarge,
-              decoration: const InputDecoration(hintText: 'Title', border: InputBorder.none),
-            ),
-            const Divider(),
-            Expanded(
-              child: TextField(
-                controller: _body,
-                maxLines: null,
-                expands: true,
-                textAlignVertical: TextAlignVertical.top,
+          child: Column(
+            children: [
+              TextField(
+                controller: _title,
+                style: Theme.of(context).textTheme.titleLarge,
                 decoration: const InputDecoration(
-                    hintText: 'Write your note…', border: InputBorder.none),
+                  hintText: 'Title',
+                  border: InputBorder.none,
+                ),
               ),
-            ),
-          ]),
+              const Divider(),
+              Expanded(
+                child: TextField(
+                  controller: _body,
+                  maxLines: null,
+                  expands: true,
+                  textAlignVertical: TextAlignVertical.top,
+                  decoration: const InputDecoration(
+                    hintText: 'Write your note…',
+                    border: InputBorder.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
