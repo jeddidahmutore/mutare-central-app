@@ -94,6 +94,22 @@ class FirestoreRepository implements ChurchRepository {
       });
 
   @override
+  Stream<List<ShopItem>> shopItems() => _list(
+    _db.collection('shop_items').where('inStock', isEqualTo: true),
+    ShopItem.fromMap,
+  );
+
+  @override
+  Future<String> placeOrder(ShopOrder order) async {
+    final ref = await _db.collection('orders').add({
+      ...order.toMap(),
+      'uid': _auth.currentUser?.uid,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+    return ref.id.substring(0, 8).toUpperCase();
+  }
+
+  @override
   Future<String> recordOffering(Offering offering) async {
     final ref = await _db.collection('offerings').add({
       ...offering.toMap(),

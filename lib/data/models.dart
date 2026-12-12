@@ -263,19 +263,146 @@ class Offering {
   };
 }
 
+/// A bank account members can pay into.
+class BankAccount {
+  const BankAccount({
+    required this.bank,
+    required this.accountName,
+    required this.accountNumber,
+    this.branch = '',
+    this.currency = 'USD',
+    this.swift = '',
+  });
+
+  final String bank;
+  final String accountName;
+  final String accountNumber;
+  final String branch;
+  final String currency;
+  final String swift;
+
+  factory BankAccount.fromMap(Map<String, dynamic> m) => BankAccount(
+    bank: m['bank'] as String? ?? '',
+    accountName: m['accountName'] as String? ?? '',
+    accountNumber: m['accountNumber'] as String? ?? '',
+    branch: m['branch'] as String? ?? '',
+    currency: m['currency'] as String? ?? 'USD',
+    swift: m['swift'] as String? ?? '',
+  );
+}
+
 /// Payment instructions shown on the giving screen (Firestore: settings/giving).
 class GivingInfo {
-  const GivingInfo({required this.funds, required this.instructions});
+  const GivingInfo({
+    required this.funds,
+    required this.instructions,
+    this.banks = const [],
+    this.ecocashCode = '',
+  });
 
   final List<String> funds;
   final String instructions;
+  final List<BankAccount> banks;
+  final String ecocashCode; // EcoCash merchant code
 
   factory GivingInfo.fromMap(Map<String, dynamic> m) => GivingInfo(
     funds: List<String>.from(
       m['funds'] as List? ?? const ['Tithe', 'Offering'],
     ),
     instructions: m['instructions'] as String? ?? '',
+    banks: [
+      for (final b in m['banks'] as List? ?? const [])
+        BankAccount.fromMap(Map<String, dynamic>.from(b as Map)),
+    ],
+    ecocashCode: m['ecocashCode'] as String? ?? '',
   );
+}
+
+/// Something members can order from the church and collect on Sabbath
+/// (Firestore: shop_items).
+class ShopItem {
+  const ShopItem({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.price,
+    this.description = '',
+    this.sizes = const [],
+    this.inStock = true,
+  });
+
+  final String id;
+  final String name;
+  final String category; // Books | Pathfinder badges | Uniforms
+  final double price; // USD
+  final String description;
+  final List<String> sizes;
+  final bool inStock;
+
+  factory ShopItem.fromMap(String id, Map<String, dynamic> m) => ShopItem(
+    id: id,
+    name: m['name'] as String? ?? '',
+    category: m['category'] as String? ?? 'Books',
+    price: _num(m['price']),
+    description: m['description'] as String? ?? '',
+    sizes: List<String>.from(m['sizes'] as List? ?? const []),
+    inStock: m['inStock'] as bool? ?? true,
+  );
+}
+
+/// One line of an order.
+class OrderLine {
+  const OrderLine({required this.item, required this.quantity, this.size});
+  final ShopItem item;
+  final int quantity;
+  final String? size;
+
+  double get total => item.price * quantity;
+
+  Map<String, dynamic> toMap() => {
+    'itemId': item.id,
+    'name': item.name,
+    'size': size,
+    'quantity': quantity,
+    'price': item.price,
+  };
+}
+
+/// An order to collect at church (Firestore: orders).
+class ShopOrder {
+  const ShopOrder({
+    required this.lines,
+    required this.name,
+    required this.phone,
+    required this.payment,
+    required this.collectOn,
+  });
+
+  final List<OrderLine> lines;
+  final String name;
+  final String phone;
+  final String payment; // Cash on collection | EcoCash | Bank transfer
+  final DateTime collectOn;
+
+  double get total => lines.fold(0, (sum, l) => sum + l.total);
+
+  Map<String, dynamic> toMap() => {
+    'lines': [for (final l in lines) l.toMap()],
+    'name': name,
+    'phone': phone,
+    'payment': payment,
+    'total': total,
+    'collectOn': collectOn.toIso8601String(),
+    'status': 'received',
+  };
+}
+
+/// The next Sabbath (Saturday) after [from], at least one day away.
+DateTime nextSabbath(DateTime from) {
+  final day = DateTime(from.year, from.month, from.day);
+  var add = (DateTime.saturday - day.weekday) % 7;
+  if (add == 0) add = 7;
+  return day.add(Duration(days: add));
 }
 
 /// One week of the Sabbath School quarterly.

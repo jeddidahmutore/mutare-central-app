@@ -21,6 +21,11 @@ abstract class ChurchRepository {
 
   Future<void> submitApplication(JobApplication application);
 
+  Stream<List<ShopItem>> shopItems();
+
+  /// Places an order to collect at church and returns its reference number.
+  Future<String> placeOrder(ShopOrder order);
+
   /// Records a giving intent and returns its reference number.
   Future<String> recordOffering(Offering offering);
 }

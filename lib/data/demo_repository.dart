@@ -89,6 +89,15 @@ class DemoRepository implements ChurchRepository {
       Future.delayed(const Duration(milliseconds: 400));
 
   @override
+  Stream<List<ShopItem>> shopItems() => Stream.value(sampleShopItems);
+
+  @override
+  Future<String> placeOrder(ShopOrder order) async {
+    await Future.delayed(const Duration(milliseconds: 400));
+    return 'DEMO${Random().nextInt(99999).toString().padLeft(5, '0')}';
+  }
+
+  @override
   Future<String> recordOffering(Offering offering) async {
     await Future.delayed(const Duration(milliseconds: 400));
     return 'DEMO${Random().nextInt(99999).toString().padLeft(5, '0')}';

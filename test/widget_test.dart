@@ -1,5 +1,6 @@
 import 'package:ezc_app/app.dart';
 import 'package:ezc_app/data/demo_repository.dart';
+import 'package:ezc_app/data/models.dart';
 import 'package:ezc_app/screens/home_screen.dart';
 import 'package:ezc_app/services/hymnal_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +31,7 @@ void main() {
     expect(find.text('Mutare Central'), findsOneWidget);
     expect(find.text('VERSE OF THE DAY'), findsOneWidget);
     expect(find.text('Demo'), findsOneWidget);
-    for (final label in ['Quarterly', 'Giving', 'Projects', 'Jobs']) {
+    for (final label in ['Quarterly', 'Giving', 'Shop', 'Pathfinders']) {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.text('News'), findsNothing);
@@ -90,11 +91,48 @@ void main() {
 
   testWidgets('every section screen opens without errors', (tester) async {
     await pumpApp(tester);
-    for (final route in ['/bible', '/announcements', '/giving', '/projects', '/jobs', '/videos', '/quarterly', '/hymns', '/notes']) {
+    for (final route in ['/bible', '/announcements', '/giving', '/projects', '/jobs', '/videos', '/quarterly', '/hymns', '/notes', '/shop', '/pathfinders', '/egw']) {
       await open(tester, route);
       expect(tester.takeException(), isNull, reason: route);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('bank transfer shows the bank details', (tester) async {
+    await pumpApp(tester);
+    await open(tester, '/giving');
+    expect(find.text('Bank transfer details'), findsNothing);
+    await tester.ensureVisible(find.text('Bank transfer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bank transfer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bank transfer details'), findsOneWidget);
+  });
+
+  testWidgets('shop order can be placed for next Sabbath', (tester) async {
+    await pumpApp(tester);
+    await open(tester, '/shop');
+    expect(find.textContaining('collect at church on Sabbath'), findsOneWidget);
+    await tester.tap(find.text('Add to order').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 in order'), findsOneWidget);
+    await tester.tap(find.text('Review order'));
+    await tester.pumpAndSettle();
+    expect(find.text('Collect next Sabbath'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).first, 'Tendai Moyo');
+    await tester.enterText(find.byType(TextFormField).last, '0771234567');
+    await tester.ensureVisible(find.textContaining('Place order'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Place order'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.text('Order placed'), findsOneWidget);
+  });
+
+  test('next Sabbath is always a future Saturday', () {
+    expect(nextSabbath(DateTime(2026, 12, 12)), DateTime(2026, 12, 19)); // Saturday -> next week
+    expect(nextSabbath(DateTime(2026, 12, 13)), DateTime(2026, 12, 19)); // Sunday
+    expect(nextSabbath(DateTime(2026, 12, 18)), DateTime(2026, 12, 19)); // Friday
   });
 }

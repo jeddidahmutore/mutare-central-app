@@ -1,9 +1,9 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/church_repository.dart';
 import '../data/models.dart';
 import '../theme.dart';
+import '../widgets/payment.dart';
 
 /// Records a giving intent in Firestore and shows payment instructions.
 ///
@@ -12,7 +12,10 @@ import '../theme.dart';
 /// from a Cloud Function triggered by the new `offerings` document and update
 /// its `status`, so no merchant keys ship inside the app.
 class GivingScreen extends StatefulWidget {
-  const GivingScreen({super.key});
+  const GivingScreen({super.key, this.initialMethod = 'EcoCash'});
+
+  /// Payment method selected when the screen opens.
+  final String initialMethod;
 
   @override
   State<GivingScreen> createState() => _GivingScreenState();
@@ -27,7 +30,7 @@ class _GivingScreenState extends State<GivingScreen> {
   late final Future<GivingInfo> _info = context.repo.givingInfo();
   String? _fund;
   String _currency = 'USD';
-  String _method = 'EcoCash';
+  late String _method = widget.initialMethod;
   bool _busy = false;
 
   static const _methods = [
@@ -54,30 +57,17 @@ class _GivingScreenState extends State<GivingScreen> {
         ),
       );
       if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Thank you'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Your reference number is $ref.'),
-              const SizedBox(height: 12),
-              Text(info.instructions),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Clipboard.setData(ClipboardData(text: ref)),
-              child: const Text('Copy reference'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Done'),
-            ),
-          ],
-        ),
+      setState(() => _busy = false);
+      await showPaymentDone(
+        context,
+        title: 'Thank you for giving',
+        message: _method == 'Bank transfer'
+            ? 'Please make the transfer from your bank using the details below.'
+            : 'Your gift has been recorded.',
+        reference: ref,
+        method: _method,
+        info: info,
+        currency: _currency,
       );
       _amount.clear();
     } catch (e) {
@@ -242,6 +232,19 @@ class _GivingScreenState extends State<GivingScreen> {
                 const SizedBox(height: 18),
                 _label(context, 'Pay with'),
                 _chips(_methods, _method, (v) => setState(() => _method = v)),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  child: _method == 'Bank transfer'
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 14),
+                          child: BankDetailsCard(
+                            banks: info.banks,
+                            currency: _currency,
+                          ),
+                        )
+                      : const SizedBox(width: double.infinity),
+                ),
                 const SizedBox(height: 18),
                 _label(context, 'Your details'),
                 TextFormField(

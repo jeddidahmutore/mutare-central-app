@@ -100,12 +100,133 @@ final sampleVideos = <ChurchVideo>[
   ),
 ];
 
+// SAMPLE bank details: replace with the church treasurer's real accounts
+// in Firestore (settings/giving) before launch.
 const sampleGivingInfo = GivingInfo(
   funds: ['Tithe', 'Offering', 'Building fund', 'Evangelism', 'Welfare'],
-  instructions:
-      'Sample instructions: send to the conference EcoCash merchant code or bank account, '
-      'using the reference number shown after you submit.',
+  instructions: 'Use your reference number when you pay so the treasurer can match your gift.',
+  ecocashCode: '000000 (sample)',
+  banks: [
+    BankAccount(
+      bank: 'Sample Bank',
+      accountName: 'Mutare Central SDA Church',
+      accountNumber: '0000 0000 0000',
+      branch: 'Mutare',
+      currency: 'USD',
+    ),
+    BankAccount(
+      bank: 'Sample Bank',
+      accountName: 'Mutare Central SDA Church',
+      accountNumber: '1111 1111 1111',
+      branch: 'Mutare',
+      currency: 'ZWG',
+    ),
+  ],
 );
+
+// SAMPLE shop items and prices: the church sets the real list in Firestore.
+const sampleShopItems = <ShopItem>[
+  ShopItem(
+    id: 'b1',
+    name: 'Steps to Christ',
+    category: 'Books',
+    price: 3,
+    description: 'Ellen G. White. Pocket edition.',
+  ),
+  ShopItem(
+    id: 'b2',
+    name: 'The Desire of Ages',
+    category: 'Books',
+    price: 12,
+    description: 'Ellen G. White. The life of Christ.',
+  ),
+  ShopItem(
+    id: 'b3',
+    name: 'The Great Controversy',
+    category: 'Books',
+    price: 8,
+    description: 'Ellen G. White.',
+  ),
+  ShopItem(
+    id: 'b4',
+    name: 'Adult Bible Study Guide',
+    category: 'Books',
+    price: 2,
+    description: "This quarter's Sabbath School lesson book.",
+  ),
+  ShopItem(
+    id: 'b5',
+    name: 'Seventh-day Adventist Hymnal',
+    category: 'Books',
+    price: 15,
+  ),
+  ShopItem(
+    id: 'p1',
+    name: 'Friend class badge',
+    category: 'Pathfinder badges',
+    price: 1.5,
+  ),
+  ShopItem(
+    id: 'p2',
+    name: 'Companion class badge',
+    category: 'Pathfinder badges',
+    price: 1.5,
+  ),
+  ShopItem(
+    id: 'p3',
+    name: 'Explorer class badge',
+    category: 'Pathfinder badges',
+    price: 1.5,
+  ),
+  ShopItem(
+    id: 'p4',
+    name: 'Ranger class badge',
+    category: 'Pathfinder badges',
+    price: 1.5,
+  ),
+  ShopItem(
+    id: 'p5',
+    name: 'Voyager class badge',
+    category: 'Pathfinder badges',
+    price: 1.5,
+  ),
+  ShopItem(
+    id: 'p6',
+    name: 'Guide class badge',
+    category: 'Pathfinder badges',
+    price: 1.5,
+  ),
+  ShopItem(
+    id: 'p7',
+    name: 'Honor patch',
+    category: 'Pathfinder badges',
+    price: 1,
+    description: 'Tell us which honor in your order note.',
+  ),
+  ShopItem(id: 'u1', name: 'Pathfinder scarf', category: 'Uniforms', price: 4),
+  ShopItem(id: 'u2', name: 'Scarf woggle', category: 'Uniforms', price: 2),
+  ShopItem(
+    id: 'u3',
+    name: 'Pathfinder shirt',
+    category: 'Uniforms',
+    price: 15,
+    sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+  ),
+  ShopItem(
+    id: 'u4',
+    name: 'Class sash',
+    category: 'Uniforms',
+    price: 6,
+    sizes: ['Junior', 'Senior'],
+  ),
+  ShopItem(
+    id: 'u5',
+    name: 'Pathfinder belt',
+    category: 'Uniforms',
+    price: 5,
+    sizes: ['S', 'M', 'L'],
+  ),
+];
 
 /// Adult Sabbath School Bible Study Guide, fourth quarter 2026.
 /// Lesson titles and dates from ssnet.org; the lesson text stays on the

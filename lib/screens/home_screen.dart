@@ -8,12 +8,14 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import 'announcements_screen.dart';
 import 'bible_screen.dart';
+import 'egw_screen.dart';
 import 'giving_screen.dart';
 import 'hymns_screen.dart';
 import 'jobs_screen.dart';
 import 'notes_screen.dart';
 import 'projects_screen.dart';
 import 'quarterly_screen.dart';
+import 'shop_screen.dart';
 import 'videos_screen.dart';
 
 class _Section {
@@ -61,6 +63,14 @@ final _sections = <_Section>[
     Icons.volunteer_activism_rounded,
     (_) => const GivingScreen(),
   ),
+  _Section('/shop', 'Shop', Icons.shopping_bag_rounded, (_) => const ShopScreen()),
+  _Section(
+    '/pathfinders',
+    'Pathfinders',
+    Icons.military_tech_rounded,
+    (_) => const ShopScreen(initialCategory: 'Pathfinder badges'),
+  ),
+  _Section('/egw', 'Ellen G. White', Icons.history_edu_rounded, (_) => const EgwScreen()),
   _Section(
     '/projects',
     'Projects',
@@ -78,6 +88,7 @@ final _sections = <_Section>[
 
 /// Named routes, so each section has its own link on the web build.
 final Map<String, WidgetBuilder> sectionRoutes = {
+  '/giving/bank': (_) => const GivingScreen(initialMethod: 'Bank transfer'),
   for (final s in _sections) s.route: s.builder,
 };
 
