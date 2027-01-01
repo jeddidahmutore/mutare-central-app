@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Announcements · Lusaka Central SDA Church</title>
+<meta name="description" content="News and notices from Lusaka Central SDA Church.">
+<meta name="theme-color" content="#0B2A6F">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.list a,.list button.li{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 4px;font:700 16px Jakarta,sans-serif;color:var(--blue);text-decoration:none;cursor:pointer}
+.list .li:hover,.list a:hover{background:var(--page)}
+.list small{color:var(--soft);font-weight:600}
+.num{min-width:38px;height:38px;border-radius:12px;background:var(--blue);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.verse{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0}
+.chorus{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0;padding-left:16px;border-left:4px solid var(--gold);font-style:italic}
+.cur{background:#FFF6E3!important;border-radius:12px}
+.vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;margin-top:10px;background:#000}
+</style>
+</head>
+<body><header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
+  <nav class="nav-links">
+    <a href="give.html">Give</a>
+    <a href="shop.html">Shop</a>
+    <a href="programme.html">Programme</a>
+    <a href="./#install">Get the app</a>
+    <a class="btn btn-gold" href="preview.html">Open the app</a>
+  </nav></div></header>
+<main>
+  <section class="head"><div class="wrap narrow">
+    <div class="kicker">Announcements</div>
+    <h1>What's <em>happening</em></h1>
+    <p>Notices from the church clerk and leaders.</p>
+  </div></section>
+  <div class="wrap narrow" style="margin-top:-30px;position:relative">
+
+    <div class="demo" role="note" style="margin:0 0 18px"><b>Sample</b><span>These are example notices. The clerk posts the real ones from the church admin area.</span></div>
+    <div id="ann"></div>
+  </div>
+</main>
+<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+(() => {
+  const d = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return x.toLocaleDateString('en-ZM', { day: 'numeric', month: 'long' }); };
+  const ann = [
+    { title: 'Welcome to the Lusaka Central website', body: 'You can now give, order from the church shop and see this Sabbath\'s programme right here.', date: d(0), pin: true },
+    { title: 'Week of prayer', body: 'Join us every evening at 18:00 for the week of prayer at the church.', date: d(2) },
+    { title: 'Youth camp meeting registration', body: 'Registration for the youth camp meeting is open. See the youth leader for details.', date: d(5) },
+  ];
+  document.getElementById('ann').innerHTML = ann.map((a) => `<div class="box">${a.pin ? '<p class="kicker" style="color:#B7862B">Pinned</p>' : ''}<h2>${esc(a.title)}</h2><p class="hint">${esc(a.date)}</p><p style="margin-top:8px">${esc(a.body)}</p></div>`).join('');
+})();
+</script>
+</body>
+</html>

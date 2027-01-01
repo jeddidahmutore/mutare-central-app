@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hymnal · Lusaka Central SDA Church</title>
+<meta name="description" content="Public-domain hymns to sing at Lusaka Central SDA Church, with search by title, number or words.">
+<meta name="theme-color" content="#0B2A6F">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.list a,.list button.li{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 4px;font:700 16px Jakarta,sans-serif;color:var(--blue);text-decoration:none;cursor:pointer}
+.list .li:hover,.list a:hover{background:var(--page)}
+.list small{color:var(--soft);font-weight:600}
+.num{min-width:38px;height:38px;border-radius:12px;background:var(--blue);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.verse{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0}
+.chorus{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0;padding-left:16px;border-left:4px solid var(--gold);font-style:italic}
+.cur{background:#FFF6E3!important;border-radius:12px}
+.vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;margin-top:10px;background:#000}
+</style>
+</head>
+<body><header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
+  <nav class="nav-links">
+    <a href="give.html">Give</a>
+    <a href="shop.html">Shop</a>
+    <a href="programme.html">Programme</a>
+    <a href="./#install">Get the app</a>
+    <a class="btn btn-gold" href="preview.html">Open the app</a>
+  </nav></div></header>
+<main>
+  <section class="head"><div class="wrap narrow">
+    <div class="kicker">Hymnal</div>
+    <h1>Sing <em>together</em></h1>
+    <p>282 well-loved hymns. Search by number, title or a line you remember.</p>
+  </div></section>
+  <div class="wrap narrow" style="margin-top:-30px;position:relative">
+
+    <div class="box" id="view" hidden></div>
+    <div class="box">
+      <label for="q" style="margin-top:0">Search the hymnal</label>
+      <input id="q" placeholder="e.g. 18, Amazing grace, blessed assurance" autocomplete="off">
+      <p class="hint" id="count" style="margin-top:8px"></p>
+      <div class="list" id="list" style="margin-top:6px"></div>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+(async () => {
+  const hymns = await (await fetch('data/hymns.json')).json();
+  const $ = (id) => document.getElementById(id);
+  const show = (n) => {
+    const h = hymns[n - 1]; if (!h) return;
+    $('view').hidden = false;
+    $('view').innerHTML = `<p class="hint">Hymn ${n} · ${esc(h.category || '')}</p><h2 style="font-size:26px">${esc(h.title)}</h2>
+      ${h.verses.map((v, i) => `<p class="verse"><b style="font-family:Jakarta;color:#B7862B">${i + 1}</b>  ${esc(v.replace(/\\/g, '\n'))}</p>${h.chorus && i === 0 ? `<p class="chorus">${esc(h.chorus)}</p>` : ''}`).join('')}
+      ${h.author ? `<p class="hint">Words: ${esc(h.author)}</p>` : ''}
+      <div class="actions"><button class="btn btn-ghost" id="prev" ${n === 1 ? 'disabled' : ''}>Previous</button><button class="btn btn-ghost" id="nxt" ${n === hymns.length ? 'disabled' : ''}>Next</button></div>`;
+    $('prev').onclick = () => show(n - 1); $('nxt').onclick = () => show(n + 1);
+    history.replaceState(null, '', '#' + n);
+    $('view').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const draw = () => {
+    const q = $('q').value.trim().toLowerCase();
+    const hits = hymns.map((h, i) => ({ h, n: i + 1 })).filter(({ h, n }) => !q || String(n) === q ||
+      h.title.toLowerCase().includes(q) || h.verses.join(' ').toLowerCase().includes(q) || (h.chorus || '').toLowerCase().includes(q));
+    $('count').textContent = q ? `${hits.length} found` : `${hymns.length} hymns`;
+    $('list').innerHTML = hits.slice(0, 300).map(({ h, n }) => `<button class="li" data-n="${n}"><span style="display:flex;gap:12px;align-items:center"><span class="num">${n}</span>${esc(h.title)}</span><small>${esc(h.category || '')}</small></button>`).join('');
+    $('list').querySelectorAll('[data-n]').forEach((b) => b.onclick = () => show(+b.dataset.n));
+  };
+  $('q').oninput = draw; draw();
+  const start = parseInt(location.hash.slice(1)); if (start) show(start);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabbath School lesson · Lusaka Central SDA Church</title>
+<meta name="description" content="This quarter's Sabbath School lesson at Lusaka Central SDA Church: Great Apocalyptic Prophecies.">
+<meta name="theme-color" content="#0B2A6F">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.list a,.list button.li{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 4px;font:700 16px Jakarta,sans-serif;color:var(--blue);text-decoration:none;cursor:pointer}
+.list .li:hover,.list a:hover{background:var(--page)}
+.list small{color:var(--soft);font-weight:600}
+.num{min-width:38px;height:38px;border-radius:12px;background:var(--blue);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.verse{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0}
+.chorus{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0;padding-left:16px;border-left:4px solid var(--gold);font-style:italic}
+.cur{background:#FFF6E3!important;border-radius:12px}
+.vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;margin-top:10px;background:#000}
+</style>
+</head>
+<body><header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
+  <nav class="nav-links">
+    <a href="give.html">Give</a>
+    <a href="shop.html">Shop</a>
+    <a href="programme.html">Programme</a>
+    <a href="./#install">Get the app</a>
+    <a class="btn btn-gold" href="preview.html">Open the app</a>
+  </nav></div></header>
+<main>
+  <section class="head"><div class="wrap narrow">
+    <div class="kicker">Sabbath School · Jan · Feb · Mar 2027</div>
+    <h1>Great Apocalyptic <em>Prophecies</em></h1>
+    <p>This quarter's adult Bible study guide. Tap a week to read the lesson on ssnet.org.</p>
+  </div></section>
+  <div class="wrap narrow" style="margin-top:-30px;position:relative">
+
+    <div class="box">
+      <div class="list" id="weeks"></div>
+      <p class="hint" style="margin-top:12px">Lesson text © General Conference of Seventh-day Adventists, read on ssnet.org.</p>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+(() => {
+  const weeks = ["Interpreting Apocalyptic Prophecies", "Daniel 2 and 7: The ABCs of Apocalyptic Prophecies", "The Son of Man and the Final Judgment", "Daniel 8: The Prince of the Heavenly Host", "Daniel 9: The Coming of the Messiah", "The Eschatological Day of Atonement", "Matthew 24: Jesus' Sermon on Apocalyptic Prophecy", "The Child, the Church, and the Dragon: Revelation 12", "The Dragon Against the Remnant: Part 1", "The Dragon Against the Remnant: Part 2", "The Three Angels' Messages: Revelation 14:1-12", "The Climax of Apocalyptic Expectation: The Blessed Hope", "Preparing for the Apocalyptic Consummation"];
+  const first = new Date(2026, 11, 26);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  document.getElementById('weeks').innerHTML = weeks.map((w, i) => {
+    const start = new Date(first); start.setDate(first.getDate() + i * 7);
+    const end = new Date(start); end.setDate(start.getDate() + 6);
+    const nn = String(i + 1).padStart(2, '0');
+    const cur = today >= start && today <= end;
+    const f = (d) => d.toLocaleDateString('en-ZM', { day: 'numeric', month: 'short' });
+    return `<a class="${cur ? 'cur' : ''}" href="https://www.ssnet.org/lessons/27a/27aless${nn}.html" target="_blank" rel="noopener">
+      <span style="display:flex;gap:12px;align-items:center"><span class="num">${i + 1}</span><span>${esc(w)}<br><small>${f(start)} – ${f(end)}${cur ? ' · This week' : ''}</small></span></span><small>Read ↗</small></a>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>

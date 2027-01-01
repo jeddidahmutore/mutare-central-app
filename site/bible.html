@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bible · Lusaka Central SDA Church</title>
+<meta name="description" content="Read the Bible (King James Version) online with Lusaka Central SDA Church.">
+<meta name="theme-color" content="#0B2A6F">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.list a,.list button.li{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 4px;font:700 16px Jakarta,sans-serif;color:var(--blue);text-decoration:none;cursor:pointer}
+.list .li:hover,.list a:hover{background:var(--page)}
+.list small{color:var(--soft);font-weight:600}
+.num{min-width:38px;height:38px;border-radius:12px;background:var(--blue);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.verse{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0}
+.chorus{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0;padding-left:16px;border-left:4px solid var(--gold);font-style:italic}
+.cur{background:#FFF6E3!important;border-radius:12px}
+.vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;margin-top:10px;background:#000}
+</style>
+</head>
+<body><header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
+  <nav class="nav-links">
+    <a href="give.html">Give</a>
+    <a href="shop.html">Shop</a>
+    <a href="programme.html">Programme</a>
+    <a href="./#install">Get the app</a>
+    <a class="btn btn-gold" href="preview.html">Open the app</a>
+  </nav></div></header>
+<main>
+  <section class="head"><div class="wrap narrow">
+    <div class="kicker">Bible</div>
+    <h1>Read the <em>Word</em></h1>
+    <p>The King James Version. Pick a book and chapter.</p>
+  </div></section>
+  <div class="wrap narrow" style="margin-top:-30px;position:relative">
+
+    <div class="box">
+      <div style="display:flex;gap:10px">
+        <select id="book" aria-label="Book"></select>
+        <select id="ch" aria-label="Chapter" style="width:110px"></select>
+      </div>
+      <div id="text" aria-live="polite" style="margin-top:14px"></div>
+      <div class="actions"><button class="btn btn-ghost" id="prev">Previous chapter</button><button class="btn btn-ghost" id="nxt">Next chapter</button></div>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+(() => {
+  const books = [["Genesis", 50], ["Exodus", 40], ["Leviticus", 27], ["Numbers", 36], ["Deuteronomy", 34], ["Joshua", 24], ["Judges", 21], ["Ruth", 4], ["1 Samuel", 31], ["2 Samuel", 24], ["1 Kings", 22], ["2 Kings", 25], ["1 Chronicles", 29], ["2 Chronicles", 36], ["Ezra", 10], ["Nehemiah", 13], ["Esther", 10], ["Job", 42], ["Psalms", 150], ["Proverbs", 31], ["Ecclesiastes", 12], ["Song of Solomon", 8], ["Isaiah", 66], ["Jeremiah", 52], ["Lamentations", 5], ["Ezekiel", 48], ["Daniel", 12], ["Hosea", 14], ["Joel", 3], ["Amos", 9], ["Obadiah", 1], ["Jonah", 4], ["Micah", 7], ["Nahum", 3], ["Habakkuk", 3], ["Zephaniah", 3], ["Haggai", 2], ["Zechariah", 14], ["Malachi", 4], ["Matthew", 28], ["Mark", 16], ["Luke", 24], ["John", 21], ["Acts", 28], ["Romans", 16], ["1 Corinthians", 16], ["2 Corinthians", 13], ["Galatians", 6], ["Ephesians", 6], ["Philippians", 4], ["Colossians", 4], ["1 Thessalonians", 5], ["2 Thessalonians", 3], ["1 Timothy", 6], ["2 Timothy", 4], ["Titus", 3], ["Philemon", 1], ["Hebrews", 13], ["James", 5], ["1 Peter", 5], ["2 Peter", 3], ["1 John", 5], ["2 John", 1], ["3 John", 1], ["Jude", 1], ["Revelation", 22]];
+  const $ = (id) => document.getElementById(id);
+  $('book').innerHTML = books.map(([b], i) => `<option value="${i}">${b}</option>`).join('');
+  const fillCh = () => { const n = books[$('book').value][1]; $('ch').innerHTML = Array.from({ length: n }, (_, i) => `<option>${i + 1}</option>`).join(''); };
+  const load = async () => {
+    const [b] = books[$('book').value]; const c = $('ch').value;
+    history.replaceState(null, '', `#${encodeURIComponent(b)}.${c}`);
+    $('text').innerHTML = '<p class="hint">Loading…</p>';
+    try {
+      const r = await (await fetch(`https://bible-api.com/${encodeURIComponent(b + ' ' + c)}?translation=kjv`)).json();
+      $('text').innerHTML = `<h2>${esc(r.reference)}</h2>` + r.verses.map((v) => `<p class="verse" style="margin:8px 0"><sup style="font-family:Jakarta;font-weight:800;color:#B7862B">${v.verse}</sup> ${esc(v.text.trim())}</p>`).join('');
+    } catch (e) { $('text').innerHTML = '<p class="hint">Could not load this chapter. Check your internet connection and try again.</p>'; }
+  };
+  const go = (d) => {
+    let bi = +$('book').value, c = +$('ch').value + d;
+    if (c < 1) { bi = Math.max(0, bi - 1); $('book').value = bi; fillCh(); c = books[bi][1]; }
+    else if (c > books[bi][1]) { bi = Math.min(books.length - 1, bi + 1); $('book').value = bi; fillCh(); c = 1; }
+    $('ch').value = c; load(); scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  $('book').onchange = () => { fillCh(); load(); };
+  $('ch').onchange = load; $('prev').onclick = () => go(-1); $('nxt').onclick = () => go(1);
+  const m = decodeURIComponent(location.hash.slice(1)).match(/^(.+)\.(\d+)$/);
+  const bi = m ? books.findIndex(([b]) => b === m[1]) : 42;
+  $('book').value = bi >= 0 ? bi : 42; fillCh(); if (m) $('ch').value = m[2];
+  load();
+})();
+</script>
+</body>
+</html>
