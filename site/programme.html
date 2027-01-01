@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today's programme · Lusaka Central SDA Church</title>
+<meta name="description" content="The order of service at Lusaka Central SDA Church: Sabbath School, Divine Service and the afternoon programme.">
+<meta name="theme-color" content="#0B2A6F">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.prog{margin-top:6px}
+.part{margin-top:22px}
+.part h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.part h2 small{font-weight:700;color:var(--soft);font-size:14px}
+.it{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.it.cur{background:#FFF6E3;border-radius:12px;margin:0 -10px;padding:11px 10px}
+.now{background:var(--blue);color:var(--white);border:0}
+.now .lbl{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.now .nx{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.now b{font-size:18px}
+.now .w{opacity:.8;font-size:14px}
+@media(max-width:480px){.now .nx{grid-template-columns:1fr}}
+.it time{font-weight:800;color:#B7862B}
+.it .who{color:var(--soft);font-size:14px}
+.qrcard{display:flex;gap:20px;align-items:center;background:var(--blue);color:var(--white);border-radius:24px;padding:20px}
+.qrcard img{width:150px;height:150px;background:var(--white);border-radius:14px;padding:8px;flex:none}
+@media(max-width:520px){.qrcard{flex-direction:column;text-align:center}}
+@media print{.qrcard{background:#fff;color:#000;border:2px solid #000}}
+</style>
+</head>
+<body><header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
+  <nav class="nav-links">
+    <a href="give.html">Give</a>
+    <a href="shop.html">Shop</a>
+    <a href="programme.html" aria-current="page">Programme</a>
+    <a href="./#install">Get the app</a>
+    <a class="btn btn-gold" href="preview.html">Open the app</a>
+  </nav></div></header>
+<main>
+  <section class="head"><div class="wrap narrow">
+    <div class="kicker" id="day">Sabbath programme</div>
+    <h1 id="title">Order of <em>service</em></h1>
+    <p id="theme"></p>
+  </div></section>
+  <div class="wrap narrow">
+    <div class="demo" role="note"><b>Sample</b><span>All names in this programme are examples. The clerk or elder puts in the real programme each week.</span></div>
+    <div class="box now" id="now" hidden></div>
+    <div class="box" id="duty" hidden></div>
+    <div id="prog" class="prog" aria-live="polite"><div class="box">Loading the programme…</div></div>
+    <div class="qrcard no-print-hide" style="margin-top:22px">
+      <img src="img/qr-programme.svg" alt="QR code that opens this programme">
+      <div><h2 style="font-size:20px;font-weight:800">Scan for today's programme</h2>
+      <p style="opacity:.85">Print this code on the bulletin or put it at the door. Scanning it always opens the current week's programme.</p>
+      <button class="btn btn-gold no-print" style="margin-top:12px;padding:10px 16px" onclick="print()">Print</button></div>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  try {
+    const all = (await (await fetch('programme.json', { cache: 'no-store' })).json()).programmes;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const key = (d) => new Date(d + 'T00:00:00');
+    all.sort((a, b) => key(a.date) - key(b.date));
+    // Today's programme, else the next one, else the most recent.
+    const p = all.find((x) => +key(x.date) === +today) || all.find((x) => key(x.date) > today) || all[all.length - 1];
+    const d = key(p.date);
+    const isToday = +d === +today;
+    $('day').textContent = (isToday ? 'Today · ' : 'Next Sabbath · ') + d.toLocaleDateString('en-ZM', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('title').innerHTML = esc(p.title || 'Order of service');
+    $('theme').textContent = [p.theme, p.sunset && `Sunset ${p.sunset}`].filter(Boolean).join(' · ');
+    const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+    const flat = p.parts.flatMap((part) => part.items.map((i, n) => ({ ...i, part: part.name, end: part.items[n + 1]?.time || part.end })));
+    const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+    const cur = isToday ? flat.find((i) => nowM >= mins(i.time) && nowM < mins(i.end)) : null;
+    const next = isToday ? flat.find((i) => mins(i.time) > nowM) : flat[0];
+    const card = (lbl, i) => i ? `<div><div class="lbl">${lbl}</div><b>${esc(i.item)}</b><div class="w">${esc(i.part)} · ${esc(i.time)}${i.who ? ' · ' + esc(i.who) : ''}</div></div>` : '';
+    if (cur || next) { $('now').hidden = false; $('now').innerHTML = `<div class="nx">${card('Happening now', cur)}${card(isToday ? 'Up next' : 'First up', next)}</div>`; }
+    else if (isToday) { $('now').hidden = false; $('now').innerHTML = '<div class="lbl">Happy Sabbath</div><b>Today\'s programme has ended.</b>'; }
+    if (p.duty) { $('duty').hidden = false; $('duty').innerHTML = '<h2>On duty</h2>' + p.duty.map(([r, n]) => `<div class="row"><span>${esc(r)}</span><b>${esc(n)}</b></div>`).join(''); }
+    $('prog').innerHTML = p.parts.map((part) => `
+      <div class="box part"><h2>${esc(part.name)} <small>${esc(part.start)} – ${esc(part.end)}</small></h2>
+      ${part.leader ? `<p class="hint">${esc(part.leader)}</p>` : ''}
+      <div style="margin-top:8px">${part.items.map((i) => `<div class="it${cur && cur.item === i.item && cur.time === i.time && cur.part === part.name ? ' cur' : ''}"><time>${esc(i.time)}</time>
+        <div><b>${esc(i.item)}</b>${i.detail ? ` · ${esc(i.detail)}` : ''}${i.who ? `<div class="who">${esc(i.who)}</div>` : ''}</div></div>`).join('')}</div></div>`).join('');
+    if (cur) setTimeout(() => location.reload(), 60000);
+    document.title = `Programme for ${d.toLocaleDateString('en-ZM', { day: 'numeric', month: 'short' })} · Lusaka Central SDA Church`;
+  } catch (e) {
+    $('prog').innerHTML = '<div class="box">The programme could not be loaded. Please try again.</div>';
+  }
+})();
+</script>
+</body>
+</html>

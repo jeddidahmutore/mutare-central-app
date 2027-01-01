@@ -122,6 +122,9 @@ and the web app, and publishes them together on GitHub Pages:
 - `https://<owner>.github.io/<repo>/` - the website (what the app does, give, shop, install steps, QR code)
 - `https://<owner>.github.io/<repo>/app/` - the full app in the browser
 - `https://<owner>.github.io/<repo>/downloads/lusaka-central.apk` - the Android install file
+- `give.html`, `shop.html` - giving and church shop on the website (DEMO payment steps in `site/assets/pay.js`; demo accounts at the top of that file)
+- `preview.html` - the app shown inside a phone frame
+- `programme.html` - this Sabbath's programme, read from `site/programme.json` (edit that file each week; `img/qr-programme.svg` opens it)
 
 Turn it on once in the repo: **Settings > Pages > Source: GitHub Actions**. Free accounts need the repo to be public.
 If the repo or account name changes, regenerate `site/img/qr.svg` for the new address.

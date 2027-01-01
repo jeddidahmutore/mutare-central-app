@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Give · Lusaka Central SDA Church</title>
+<meta name="description" content="Return tithe and give offerings to Lusaka Central SDA Church by MTN MoMo, Airtel Money, Zamtel Kwacha or bank transfer.">
+<meta name="theme-color" content="#0B2A6F">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body><header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
+  <nav class="nav-links">
+    <a href="give.html" aria-current="page">Give</a>
+    <a href="shop.html">Shop</a>
+    <a href="programme.html">Programme</a>
+    <a href="./#install">Get the app</a>
+    <a class="btn btn-gold" href="preview.html">Open the app</a>
+  </nav></div></header>
+<main>
+  <section class="head"><div class="wrap narrow">
+    <div class="kicker">Tithes &amp; offerings</div>
+    <h1>Give <em>faithfully</em>, from anywhere</h1>
+    <p>Choose a fund and an amount, then pay with MTN MoMo, Airtel Money, Zamtel Kwacha or a bank transfer.</p>
+  </div></section>
+  <div class="wrap narrow">
+    <div class="demo" role="note"><b>Demo</b><span>This is a working preview of the steps. No money is taken, and the account numbers are samples until the treasurer adds the real ones.</span></div>
+    <div id="flow">
+      <div class="steps" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      <div class="box">
+        <h2>What are you giving?</h2>
+        <label>Fund</label>
+        <div class="chips" id="funds" role="group" aria-label="Fund"></div>
+        <label for="amount">Amount</label>
+        <div style="display:flex;gap:10px">
+          <select id="currency" style="width:auto" aria-label="Currency"><option value="ZMW">ZMW (K)</option><option value="USD">USD ($)</option></select>
+          <input id="amount" inputmode="decimal" placeholder="0.00" aria-describedby="amount-err">
+        </div>
+        <div class="chips" id="quick" aria-label="Quick amounts"></div>
+        <div class="err" id="amount-err"></div>
+        <div class="actions"><button class="btn btn-gold" id="next">Continue</button></div>
+      </div>
+    </div>
+    <div class="box" id="bank">
+      <h2>Church payment details</h2>
+      <p class="hint">Use your reference number when you pay so the treasurer can match your gift.</p>
+      <div id="details"></div>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<script src="assets/pay.js"></script>
+<script>
+(() => {
+  const funds = ['Tithe', 'Offering', 'Building fund', 'Evangelism', 'Welfare'];
+  const quick = { ZMW: [50, 100, 200, 500, 1000], USD: [5, 10, 20, 50, 100] };
+  let fund = funds[0];
+  const $ = (id) => document.getElementById(id);
+  const fundsEl = $('funds');
+  funds.forEach((f) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = f; b.setAttribute('aria-pressed', f === fund);
+    b.onclick = () => { fund = f; [...fundsEl.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); };
+    fundsEl.appendChild(b);
+  });
+  const drawQuick = () => {
+    const cur = $('currency').value; $('quick').innerHTML = '';
+    quick[cur].forEach((a) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = money(a, cur).replace('.00', '');
+      b.onclick = () => { $('amount').value = a; $('amount-err').textContent = ''; };
+      $('quick').appendChild(b);
+    });
+  };
+  $('currency').onchange = drawQuick; drawQuick();
+  const step1 = $('flow').innerHTML;
+  $('next').onclick = () => {
+    const amount = parseFloat(String($('amount').value).replace(/[^\d.]/g, ''));
+    if (!(amount > 0)) { $('amount-err').textContent = 'Enter an amount.'; $('amount').focus(); return; }
+    const currency = $('currency').value;
+    startPayment($('flow'), {
+      amount, currency, purpose: fund, stepsBefore: 1,
+      method: location.hash === '#bank' ? 'Bank transfer' : null,
+      onBack: () => location.reload(),
+    });
+  };
+  // Payment details list
+  $('details').innerHTML =
+    Object.entries(Church.momo).map(([n, m]) => `<div class="row"><span>${n}</span><b>Merchant code ${m.code}</b></div>`).join('') +
+    Church.banks.map((b) => `<div class="row"><span>${b.bank} (${b.currency})</span><b>${b.number}<br><small style="font-weight:600">${b.accountName} · ${b.branch}</small></b></div>`).join('');
+})();
+</script>
+</body>
+</html>

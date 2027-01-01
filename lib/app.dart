@@ -23,6 +23,33 @@ class EzcApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
+        // On a computer screen, keep the app phone-sized in the middle
+        // instead of stretching it across the whole window.
+        builder: (context, child) {
+          final size = MediaQuery.sizeOf(context);
+          if (size.width <= 600) return child!;
+          final h = size.height.clamp(0, 900).toDouble();
+          return ColoredBox(
+            color: const Color(0xFF0B2A6F),
+            child: Center(
+              child: Container(
+                width: 420,
+                height: h,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(h < size.height ? 28 : 0),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x66000000), blurRadius: 40),
+                  ],
+                ),
+                child: MediaQuery(
+                  data: MediaQuery.of(context).copyWith(size: Size(420, h)),
+                  child: child!,
+                ),
+              ),
+            ),
+          );
+        },
         routes: {'/': (_) => const MainShell(), ...sectionRoutes},
         // Deep link to one hymn, e.g. /hymn/21
         onGenerateRoute: (settings) {

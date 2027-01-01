@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>See the app · Lusaka Central SDA Church</title>
+<meta name="description" content="Try the Lusaka Central SDA Church app in a phone-sized preview, then download it for Android or add it to your iPhone home screen.">
+<meta name="theme-color" content="#0B2A6F">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.stage{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;padding:24px 0 10px}
+.device{height:min(856px,calc(100vh - 100px));aspect-ratio:402/856;width:auto;border-radius:56px;background:#0a1f52;padding:14px;box-shadow:0 30px 60px rgba(11,42,111,.35),inset 0 0 0 2px rgba(255,255,255,.08);position:relative}
+
+.device iframe{width:100%;height:100%;border:0;border-radius:44px;background:var(--blue);display:block}
+.screens{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.device{margin:0 auto}}
+@media(max-width:460px){.device{width:100%;height:auto;padding:0;background:none;box-shadow:none;border-radius:0}.device:before{display:none}.device iframe{width:100%;height:78vh;border-radius:24px}}
+</style>
+</head>
+<body><header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
+  <nav class="nav-links">
+    <a href="give.html">Give</a>
+    <a href="shop.html">Shop</a>
+    <a href="programme.html">Programme</a>
+    <a href="./#install">Get the app</a>
+    <a class="btn btn-gold" href="preview.html">Open the app</a>
+  </nav></div></header>
+<main>
+  <div class="wrap">
+    <div class="stage">
+      <div>
+        <div class="kicker" style="color:#B7862B">Try it here</div>
+        <h1>This is how the app <em style="color:#B7862B">looks on a phone</em></h1>
+        <p class="hint" style="font-size:17px;max-width:32em">Tap around inside the phone. It is the real app, running with sample content. Jump straight to a part of it:</p>
+        <div class="screens" id="screens" role="group" aria-label="Go to a screen"></div>
+        <div class="cta">
+          <a class="btn btn-gold" href="downloads/lusaka-central.apk" download>Download for Android</a>
+          <a class="btn btn-blue" href="./#install">iPhone and other ways</a>
+          <a class="btn btn-ghost" href="app/" target="_blank" rel="noopener">Open full screen</a>
+        </div>
+      </div>
+      <div class="device"><iframe id="phone" title="Lusaka Central app preview" src="app/"></iframe></div>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<script>
+(() => {
+  const screens = [['Home', ''], ['Hymnal', 'hymns'], ['Bible', 'bible'], ['Lesson', 'quarterly'], ['Sermons', 'videos'], ['Announcements', 'announcements'], ['Give', 'giving'], ['Shop', 'shop']];
+  const el = document.getElementById('screens');
+  const phone = document.getElementById('phone');
+  const start = new URLSearchParams(location.search).get('screen') || '';
+  if (start) phone.src = 'app/#/' + start;
+  screens.forEach(([label, route]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = label; b.setAttribute('aria-pressed', route === start);
+    b.onclick = () => {
+      [...el.children].forEach((x) => x.setAttribute('aria-pressed', x === b));
+      phone.src = 'app/?v=' + Date.now() + '#/' + route;
+    };
+    el.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>

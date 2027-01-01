@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church shop · Lusaka Central SDA Church</title>
+<meta name="description" content="Order books, Pathfinder badges and uniforms from Lusaka Central SDA Church and collect them next Sabbath.">
+<meta name="theme-color" content="#0B2A6F">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.item{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.item h3{font-size:17px;font-weight:800}
+.item .price{font-weight:800;font-size:18px;margin-top:auto}
+.item select{padding:10px 12px;font-size:15px}
+.item .btn{padding:11px 14px;font-size:15px}
+.cart{position:sticky;bottom:12px;margin-top:18px;background:var(--blue);color:var(--white);border-radius:20px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 14px 30px rgba(11,42,111,.3)}
+.cart[hidden]{display:none}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .n{flex:1}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:32px;height:32px;border-radius:10px;border:2px solid var(--line);background:var(--white);font:800 16px Jakarta,sans-serif;color:var(--blue);cursor:pointer}
+</style>
+</head>
+<body><header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
+  <nav class="nav-links">
+    <a href="give.html">Give</a>
+    <a href="shop.html" aria-current="page">Shop</a>
+    <a href="programme.html">Programme</a>
+    <a href="./#install">Get the app</a>
+    <a class="btn btn-gold" href="preview.html">Open the app</a>
+  </nav></div></header>
+<main>
+  <section class="head"><div class="wrap">
+    <div class="kicker">Church shop</div>
+    <h1>Order now, <em>collect on Sabbath</em></h1>
+    <p id="collect">Books, Pathfinder badges and uniforms, ready for you at church.</p>
+  </div></section>
+  <div class="wrap">
+    <div class="demo" role="note"><b>Demo</b><span>Prices are samples and no money is taken. The treasurer sets the real items and prices.</span></div>
+    <div id="shop">
+      <div class="tabs" id="tabs" role="group" aria-label="Category"></div>
+      <div class="grid" id="grid"></div>
+      <div class="cart" id="cart" hidden><span id="cart-text"></span><button class="btn btn-gold" id="review" style="padding:11px 18px">Review order</button></div>
+    </div>
+    <div id="checkout" class="narrow" style="margin:0 auto" hidden></div>
+  </div>
+</main>
+<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<script src="assets/pay.js"></script>
+<script>
+(() => {
+  const items = [{"id": "b1", "name": "Steps to Christ", "cat": "Books", "price": 75, "desc": "Ellen G. White. Pocket edition.", "sizes": []}, {"id": "b2", "name": "The Desire of Ages", "cat": "Books", "price": 300, "desc": "Ellen G. White. The life of Christ.", "sizes": []}, {"id": "b3", "name": "The Great Controversy", "cat": "Books", "price": 200, "desc": "Ellen G. White.", "sizes": []}, {"id": "b4", "name": "Adult Bible Study Guide", "cat": "Books", "price": 50, "desc": "This quarter's Sabbath School lesson book.", "sizes": []}, {"id": "b5", "name": "Seventh-day Adventist Hymnal", "cat": "Books", "price": 375, "desc": "", "sizes": []}, {"id": "p1", "name": "Friend class badge", "cat": "Pathfinder badges", "price": 40, "desc": "", "sizes": []}, {"id": "p2", "name": "Companion class badge", "cat": "Pathfinder badges", "price": 40, "desc": "", "sizes": []}, {"id": "p3", "name": "Explorer class badge", "cat": "Pathfinder badges", "price": 40, "desc": "", "sizes": []}, {"id": "p4", "name": "Ranger class badge", "cat": "Pathfinder badges", "price": 40, "desc": "", "sizes": []}, {"id": "p5", "name": "Voyager class badge", "cat": "Pathfinder badges", "price": 40, "desc": "", "sizes": []}, {"id": "p6", "name": "Guide class badge", "cat": "Pathfinder badges", "price": 40, "desc": "", "sizes": []}, {"id": "p7", "name": "Honor patch", "cat": "Pathfinder badges", "price": 25, "desc": "Say which honor when you collect.", "sizes": []}, {"id": "u1", "name": "Pathfinder scarf", "cat": "Uniforms", "price": 100, "desc": "", "sizes": []}, {"id": "u2", "name": "Scarf woggle", "cat": "Uniforms", "price": 50, "desc": "", "sizes": []}, {"id": "u3", "name": "Pathfinder shirt", "cat": "Uniforms", "price": 375, "desc": "", "sizes": ["XS", "S", "M", "L", "XL", "XXL"]}, {"id": "u4", "name": "Class sash", "cat": "Uniforms", "price": 150, "desc": "", "sizes": ["Junior", "Senior"]}, {"id": "u5", "name": "Pathfinder belt", "cat": "Uniforms", "price": 125, "desc": "", "sizes": ["S", "M", "L"]}];
+  const $ = (id) => document.getElementById(id);
+  const cart = [];
+  const cats = ['Books', 'Pathfinder badges', 'Uniforms'];
+  let cat = location.hash === '#badges' ? 'Pathfinder badges' : location.hash === '#uniforms' ? 'Uniforms' : 'Books';
+  const sat = new Date(); sat.setDate(sat.getDate() + ((6 - sat.getDay() + 7) % 7 || 7));
+  const satText = sat.toLocaleDateString('en-ZM', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('collect').textContent = `Collect at church on ${satText}. Pay by mobile money, bank transfer, or cash when you collect.`;
+  const drawTabs = () => {
+    $('tabs').innerHTML = cats.map((c) => `<button type="button" class="chip" aria-pressed="${c === cat}">${c}</button>`).join('');
+    [...$('tabs').children].forEach((b, i) => b.onclick = () => { cat = cats[i]; drawTabs(); drawGrid(); });
+  };
+  const drawGrid = () => {
+    $('grid').innerHTML = items.filter((x) => x.cat === cat).map((x) => `
+      <div class="item"><h3>${esc(x.name)}</h3>${x.desc ? `<p class="hint">${esc(x.desc)}</p>` : ''}
+      ${x.sizes.length ? `<select aria-label="Size for ${esc(x.name)}" data-size="${x.id}">${x.sizes.map((s) => `<option>${s}</option>`).join('')}</select>` : ''}
+      <div class="price">${money(x.price)}</div>
+      <button class="btn btn-blue" data-add="${x.id}">Add to order</button></div>`).join('');
+    $('grid').querySelectorAll('[data-add]').forEach((b) => b.onclick = () => {
+      const x = items.find((i) => i.id === b.dataset.add);
+      const sel = $('grid').querySelector(`[data-size="${x.id}"]`);
+      const size = sel ? sel.value : '';
+      const line = cart.find((l) => l.id === x.id && l.size === size);
+      line ? line.qty++ : cart.push({ id: x.id, name: x.name, price: x.price, size, qty: 1 });
+      b.textContent = 'Added'; setTimeout(() => (b.textContent = 'Add to order'), 900);
+      drawCart();
+    });
+  };
+  const total = () => cart.reduce((s, l) => s + l.price * l.qty, 0);
+  const count = () => cart.reduce((s, l) => s + l.qty, 0);
+  const drawCart = () => {
+    $('cart').hidden = !cart.length;
+    $('cart-text').innerHTML = `<b>${count()} in order</b> · ${money(total())}`;
+  };
+  const review = () => {
+    $('shop').hidden = true; $('checkout').hidden = false;
+    if (!cart.length) { $('shop').hidden = false; $('checkout').hidden = true; drawCart(); return; }
+    $('checkout').innerHTML = `<div class="box"><h2>Your order</h2><p class="hint">Collect on ${satText}</p>
+      ${cart.map((l, i) => `<div class="line"><span class="n"><b>${esc(l.name)}</b>${l.size ? ` · ${esc(l.size)}` : ''}<br><span class="hint">${money(l.price)} each</span></span>
+      <span class="qty"><button aria-label="One fewer" data-dec="${i}">−</button><b>${l.qty}</b><button aria-label="One more" data-inc="${i}">+</button></span></div>`).join('')}
+      <div class="row" style="margin-top:6px"><span>Total</span><b class="big" style="font-size:24px">${money(total())}</b></div>
+      <div class="actions"><button class="btn btn-ghost" id="more">Add more</button><button class="btn btn-gold" id="pay">Choose how to pay</button></div></div>`;
+    $('checkout').querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => { const l = cart[b.dataset.dec]; if (--l.qty <= 0) cart.splice(b.dataset.dec, 1); review(); });
+    $('checkout').querySelectorAll('[data-inc]').forEach((b) => b.onclick = () => { cart[b.dataset.inc].qty++; review(); });
+    $('more').onclick = () => { $('checkout').hidden = true; $('shop').hidden = false; drawCart(); };
+    $('pay').onclick = () => startPayment($('checkout'), {
+      amount: total(), currency: 'ZMW', purpose: `Shop order (${count()} item${count() > 1 ? 's' : ''})`,
+      allowCash: true, stepsBefore: 1, onBack: review,
+    });
+    $('checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  $('review').onclick = review;
+  drawTabs(); drawGrid();
+})();
+</script>
+</body>
+</html>
