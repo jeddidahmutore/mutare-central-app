@@ -52,6 +52,7 @@ class Announcement {
     required this.date,
     this.imageUrl,
     this.pinned = false,
+    this.notify = false,
   });
 
   final String id;
@@ -61,6 +62,9 @@ class Announcement {
   final String? imageUrl;
   final bool pinned;
 
+  /// When true, a phone alert goes to every member (functions/index.js).
+  final bool notify;
+
   factory Announcement.fromMap(String id, Map<String, dynamic> m) =>
       Announcement(
         id: id,
@@ -69,7 +73,17 @@ class Announcement {
         date: _date(m['date']),
         imageUrl: m['imageUrl'] as String?,
         pinned: m['pinned'] as bool? ?? false,
+        notify: m['notify'] as bool? ?? false,
       );
+
+  Map<String, dynamic> toMap() => {
+    'title': title,
+    'body': body,
+    'date': date.toIso8601String(),
+    'imageUrl': imageUrl,
+    'pinned': pinned,
+    'notify': notify,
+  };
 }
 
 class ChurchProject {
@@ -602,3 +616,239 @@ class Quarterly {
     ],
   );
 }
+
+// ---------------------------------------------------------------------------
+// Church administration: who may do what, the member register, attendance.
+
+/// The parts of Church admin a person can open.
+enum AdminArea { register, announcements, shop, videos }
+
+/// Roles, set on each admin account (tool/make_admin.js). The pastor and
+/// anyone with the old {admin: true} claim can do everything.
+class AdminAccess {
+  const AdminAccess(this.role, this.areas);
+
+  final String role; // '' when signed out
+  final Set<AdminArea> areas;
+
+  static const none = AdminAccess('', {});
+
+  static const roleAreas = <String, Set<AdminArea>>{
+    'pastor': {...AdminArea.values},
+    'admin': {...AdminArea.values},
+    'clerk': {AdminArea.register, AdminArea.announcements},
+    'treasurer': {AdminArea.shop},
+    'media': {AdminArea.videos, AdminArea.announcements},
+  };
+
+  static const roleLabels = {
+    'pastor': 'Pastor',
+    'admin': 'App administrator',
+    'clerk': 'Church clerk',
+    'treasurer': 'Treasurer',
+    'media': 'Media team',
+  };
+
+  factory AdminAccess.forRole(String role) =>
+      AdminAccess(role, roleAreas[role] ?? const {});
+
+  bool get signedIn => areas.isNotEmpty;
+  bool can(AdminArea area) => areas.contains(area);
+  String get label => roleLabels[role] ?? role;
+}
+
+/// One person in the church register (Firestore: members). Only the pastor
+/// and clerk can read these; members never see each other's details.
+class Member {
+  const Member({
+    required this.id,
+    required this.name,
+    this.phone = '',
+    this.gender = '',
+    this.status = 'member',
+    this.baptised = false,
+    this.group = '',
+    this.address = '',
+    this.birthDate,
+    this.joinedOn,
+    this.notes = '',
+  });
+
+  final String id;
+  final String name;
+  final String phone;
+  final String gender; // 'F' | 'M' | ''
+  final String status; // member | visitor | inactive | transferred
+  final bool baptised;
+  final String group; // Sabbath School class or ministry
+  final String address;
+  final DateTime? birthDate;
+  final DateTime? joinedOn;
+  final String notes;
+
+  static const statuses = ['member', 'visitor', 'inactive', 'transferred'];
+  static const statusLabels = {
+    'member': 'Member',
+    'visitor': 'Visitor',
+    'inactive': 'Inactive',
+    'transferred': 'Transferred out',
+  };
+
+  /// People expected on Sabbath (counted for attendance and "missing").
+  bool get expected => status == 'member' || status == 'visitor';
+
+  String get initials {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
+  }
+
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'nameLower': name.toLowerCase(),
+    'phone': phone,
+    'gender': gender,
+    'status': status,
+    'baptised': baptised,
+    'group': group,
+    'address': address,
+    'birthDate': birthDate?.toIso8601String(),
+    'joinedOn': joinedOn?.toIso8601String(),
+    'notes': notes,
+  };
+
+  factory Member.fromMap(String id, Map<String, dynamic> m) => Member(
+    id: id,
+    name: m['name'] as String? ?? '',
+    phone: m['phone'] as String? ?? '',
+    gender: m['gender'] as String? ?? '',
+    status: m['status'] as String? ?? 'member',
+    baptised: m['baptised'] as bool? ?? false,
+    group: m['group'] as String? ?? '',
+    address: m['address'] as String? ?? '',
+    birthDate: m['birthDate'] == null ? null : _date(m['birthDate']),
+    joinedOn: m['joinedOn'] == null ? null : _date(m['joinedOn']),
+    notes: m['notes'] as String? ?? '',
+  );
+
+  Member copyWith({String? id}) => Member(
+    id: id ?? this.id,
+    name: name,
+    phone: phone,
+    gender: gender,
+    status: status,
+    baptised: baptised,
+    group: group,
+    address: address,
+    birthDate: birthDate,
+    joinedOn: joinedOn,
+    notes: notes,
+  );
+}
+
+/// Who came on one Sabbath (Firestore: attendance/{yyyy-mm-dd}).
+class AttendanceRecord {
+  const AttendanceRecord({
+    required this.date,
+    required this.present,
+    this.visitors = 0,
+  });
+
+  final DateTime date; // the Sabbath, no time
+  final Set<String> present; // member ids
+  final int visitors; // guests not in the register
+
+  int get total => present.length + visitors;
+
+  /// Document id, e.g. 2027-01-02.
+  String get id => dayKey(date);
+
+  static String dayKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  Map<String, dynamic> toMap() => {
+    'date': id,
+    'present': present.toList()..sort(),
+    'visitors': visitors,
+    'count': total,
+  };
+
+  factory AttendanceRecord.fromMap(String id, Map<String, dynamic> m) =>
+      AttendanceRecord(
+        date: DateTime.parse((m['date'] as String?) ?? id),
+        present: {...List<String>.from(m['present'] as List? ?? const [])},
+        visitors: (m['visitors'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// The most recent Sabbath on or before [day].
+DateTime lastSabbath(DateTime day) {
+  final d = DateTime(day.year, day.month, day.day);
+  return d.subtract(Duration(days: (d.weekday - DateTime.saturday) % 7));
+}
+
+/// How one person has attended over the recorded Sabbaths.
+class AttendanceSummary {
+  const AttendanceSummary({
+    required this.member,
+    required this.attended,
+    required this.recorded,
+    required this.missedInRow,
+    this.lastSeen,
+  });
+
+  final Member member;
+  final int attended; // of [recorded] Sabbaths
+  final int recorded;
+  final int missedInRow; // most recent Sabbaths missed, back to back
+  final DateTime? lastSeen;
+}
+
+/// Summaries for everyone expected on Sabbath, using the last [window]
+/// recorded Sabbaths. [records] may be in any order.
+List<AttendanceSummary> summarizeAttendance(
+  List<Member> members,
+  List<AttendanceRecord> records, {
+  int window = 13,
+}) {
+  final recent = ([
+    ...records,
+  ]..sort((a, b) => b.date.compareTo(a.date))).take(window).toList();
+  return [
+    for (final m in members.where((m) => m.expected))
+      () {
+        var attended = 0;
+        var inRow = 0;
+        var streakOpen = true;
+        DateTime? lastSeen;
+        for (final r in recent) {
+          if (m.joinedOn != null && r.date.isBefore(m.joinedOn!)) continue;
+          if (r.present.contains(m.id)) {
+            attended++;
+            lastSeen ??= r.date;
+            streakOpen = false;
+          } else if (streakOpen) {
+            inRow++;
+          }
+        }
+        return AttendanceSummary(
+          member: m,
+          attended: attended,
+          recorded: recent.length,
+          missedInRow: inRow,
+          lastSeen: lastSeen,
+        );
+      }(),
+  ];
+}
+
+/// Registered members who missed at least [weeks] recorded Sabbaths in a row,
+/// longest absence first. Visitors are left out.
+List<AttendanceSummary> missingMembers(
+  List<Member> members,
+  List<AttendanceRecord> records, {
+  int weeks = 3,
+}) =>
+    summarizeAttendance(members, records)
+        .where((s) => s.member.status == 'member' && s.missedInRow >= weeks)
+        .toList()
+      ..sort((a, b) => b.missedInRow.compareTo(a.missedInRow));

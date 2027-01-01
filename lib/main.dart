@@ -7,6 +7,7 @@ import 'data/church_repository.dart';
 import 'data/demo_repository.dart';
 import 'data/firestore_repository.dart';
 import 'firebase_options.dart';
+import 'services/push_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,7 @@ Future<ChurchRepository> _createRepository() async {
     final auth = FirebaseAuth.instance;
     // Anonymous sign-in gives each device a private space for notes.
     if (auth.currentUser == null) await auth.signInAnonymously();
+    PushService.start(); // no need to wait for the permission prompt
     return FirestoreRepository();
   } catch (e) {
     debugPrint('Firebase unavailable, using demo data: $e');

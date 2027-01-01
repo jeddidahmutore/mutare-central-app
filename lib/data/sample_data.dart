@@ -231,11 +231,35 @@ const sampleShopItems = <ShopItem>[
 /// Adult Sabbath School Bible Study Guide, fourth quarter 2026.
 /// Lesson titles and dates from ssnet.org; the lesson text stays on the
 /// official sites because it is copyrighted by the General Conference.
-final sampleQuarterly = Quarterly(
-  title: 'The Gift of Prophecy',
-  period: 'Oct · Nov · Dec 2026',
+Quarterly _quarter({
+  required String title,
+  required String period,
+  required DateTime firstSabbath,
+  required String Function(String nn) url,
+  required List<String> weeks,
+}) => Quarterly(
+  title: title,
+  period: period,
   weeks: [
-    for (final (i, t) in const [
+    for (final (i, t) in weeks.indexed)
+      LessonWeek(
+        number: i + 1,
+        title: t,
+        start: firstSabbath.add(Duration(days: 7 * i)),
+        url: url((i + 1).toString().padLeft(2, '0')),
+      ),
+  ],
+);
+
+/// Known quarterlies, oldest first. Titles and dates from ssnet.org; the
+/// lesson text itself stays on ssnet.org (General Conference copyright).
+final sampleQuarters = [
+  _quarter(
+    title: 'The Gift of Prophecy',
+    period: 'Oct · Nov · Dec 2026',
+    firstSabbath: DateTime(2026, 9, 26),
+    url: (nn) => 'https://www.ssnet.org/lessons/26d/less$nn.html',
+    weeks: const [
       'The Creator Speaks',
       'The Call of a Prophet',
       'Old Testament Prophets',
@@ -249,13 +273,90 @@ final sampleQuarterly = Quarterly(
       'Prophetic Manifestation in Crucial Moments',
       'End-time Prophetic Revelations',
       'Blessings From the Prophetic Word',
-    ].indexed)
-      LessonWeek(
-        number: i + 1,
-        title: t,
-        start: DateTime(2026, 9, 26).add(Duration(days: 7 * i)),
-        url:
-            'https://www.ssnet.org/lessons/26d/less${(i + 1).toString().padLeft(2, '0')}.html',
+    ],
+  ),
+  _quarter(
+    title: 'Great Apocalyptic Prophecies',
+    period: 'Jan · Feb · Mar 2027',
+    firstSabbath: DateTime(2026, 12, 26),
+    url: (nn) => 'https://www.ssnet.org/lessons/27a/27aless$nn.html',
+    weeks: const [
+      'Interpreting Apocalyptic Prophecies',
+      'Daniel 2 and 7: The ABCs of Apocalyptic Prophecies',
+      'The Son of Man and the Final Judgment',
+      'Daniel 8: The Prince of the Heavenly Host',
+      'Daniel 9: The Coming of the Messiah',
+      'The Eschatological Day of Atonement',
+      "Matthew 24: Jesus' Sermon on Apocalyptic Prophecy",
+      'The Child, the Church, and the Dragon: Revelation 12',
+      'The Dragon Against the Remnant: Part 1',
+      'The Dragon Against the Remnant: Part 2',
+      "The Three Angels' Messages: Revelation 14:1-12",
+      'The Climax of Apocalyptic Expectation: The Blessed Hope',
+      'Preparing for the Apocalyptic Consummation',
+    ],
+  ),
+];
+
+/// The quarterly for [day]: the one whose weeks contain it, otherwise the
+/// latest one that has started.
+Quarterly quarterlyFor(DateTime day) {
+  var pick = sampleQuarters.first;
+  for (final q in sampleQuarters) {
+    if (!day.isBefore(q.weeks.first.start)) pick = q;
+  }
+  return pick;
+}
+
+Quarterly get sampleQuarterly => quarterlyFor(DateTime.now());
+
+/// Sample register for demo mode. Made-up people, not real members.
+final sampleMembers = <Member>[
+  for (final (i, m) in const [
+    ('Tendai Moyo', 'M', 'member', true, 'Adult class A'),
+    ('Rudo Chikore', 'F', 'member', true, 'Adult class A'),
+    ('Farai Ncube', 'M', 'member', true, 'Youth'),
+    ('Chipo Mutasa', 'F', 'member', true, 'Adult class B'),
+    ('Tatenda Dube', 'M', 'member', false, 'Pathfinders'),
+    ('Nyasha Sibanda', 'F', 'member', true, 'Youth'),
+    ('Kudzai Makoni', 'M', 'member', true, 'Adult class B'),
+    ('Rutendo Gumbo', 'F', 'member', true, 'Choir'),
+    ('Tafadzwa Zhou', 'M', 'member', true, 'Adult class A'),
+    ('Vimbai Mhlanga', 'F', 'member', true, 'Adventurers'),
+    ('Simba Chirwa', 'M', 'member', true, 'Youth'),
+    ('Tsitsi Marufu', 'F', 'member', true, 'Adult class B'),
+    ('Blessing Phiri', 'M', 'visitor', false, ''),
+    ('Memory Banda', 'F', 'inactive', true, ''),
+  ].indexed)
+    Member(
+      id: 'm${i + 1}',
+      name: m.$1,
+      gender: m.$2,
+      status: m.$3,
+      baptised: m.$4,
+      group: m.$5,
+      phone: '077${(1000000 + i * 137913) % 10000000}'.padRight(10, '0'),
+      joinedOn: DateTime(2018 + i % 7, 1 + i % 12, 1),
+    ),
+];
+
+/// Eight recorded Sabbaths up to [now]. Kudzai (m7) and Tsitsi (m12) have
+/// been away for the last few weeks so "Missing" has something to show.
+List<AttendanceRecord> sampleAttendance(DateTime now) {
+  final last = lastSabbath(now);
+  return [
+    for (var w = 0; w < 8; w++)
+      AttendanceRecord(
+        date: last.subtract(Duration(days: 7 * w)),
+        present: {
+          for (var i = 1; i <= 13; i++)
+            if (!(i == 7 && w < 4) &&
+                !(i == 12 && w < 3) &&
+                !(i == 13 && w > 1) &&
+                (i + w) % 6 != 0)
+              'm$i',
+        },
+        visitors: 2 + w % 3,
       ),
-  ],
-);
+  ];
+}

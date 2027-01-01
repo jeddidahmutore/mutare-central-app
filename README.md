@@ -84,24 +84,32 @@ tool/seed_firestore.js      sample data + admin claim helper
 - **Videos:** sample entries use a placeholder YouTube ID; add real sermon IDs
   in the `videos` collection.
 
-## Church admin (selling and videos)
+## Church admin
 
-Open **Church admin sign in** at the bottom of the home screen. Admins can:
+Open **Church admin sign in** at the bottom of the home screen. Each admin account has a role and sees only its own parts:
 
-- **Orders**: see every shop order, call the member, and move it New → Paid → Ready → Collected.
-- **Shop items**: add, edit, hide (sold out) or delete books, Pathfinder badges and uniforms, with prices and sizes.
-- **Videos**: paste any YouTube link (youtu.be, watch?v=, shorts, live). The title fills itself in from YouTube.
+| Role | Can manage |
+|---|---|
+| pastor | everything |
+| clerk | register, attendance, announcements |
+| treasurer | shop items, orders, giving records |
+| media | sermon videos, announcements |
 
-Demo mode login: `admin@demo` / `sabbath` (changes are kept until the app closes).
+- **Register**: members, visitors, inactive and transferred, with phone, class or ministry, baptism, birthday and private notes. Only the pastor and clerk can read it (see `firestore.rules`).
+- **Attendance**: tick who came each Sabbath, count visitors, see who has missed 3+ Sabbaths in a row (with a call button) and the attendance history.
+- **Announcements**: post, pin and edit. "Send a phone alert" notifies every phone through `functions/index.js`.
+- **Orders / Shop items / Videos**: as before; videos are added by pasting any YouTube link.
 
-With Firebase, give someone admin access with:
+Demo mode logins: `pastor@demo`, `clerk@demo`, `treasurer@demo`, `media@demo`, all with password `sabbath`.
+
+With Firebase, give someone access with:
 
 ```
 cd tool && npm install
-GOOGLE_APPLICATION_CREDENTIALS=service-account.json node make_admin.js treasurer@example.com "strong-password"
+GOOGLE_APPLICATION_CREDENTIALS=service-account.json node make_admin.js clerk@example.com clerk "strong-password"
 ```
 
-Enable **Email/Password** sign-in in Firebase Authentication, and deploy `firestore.rules`.
+Then: enable **Email/Password** sign-in in Firebase Authentication, `firebase deploy --only firestore:rules`, and for phone alerts `firebase deploy --only functions` (needs the Blaze plan; the free allowance covers a church this size).
 
 ## Building the Android app
 

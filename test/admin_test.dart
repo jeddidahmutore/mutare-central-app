@@ -108,8 +108,8 @@ void main() {
   group('demo repository admin', () {
     test('sign-in needs the right password', () async {
       final repo = DemoRepository();
-      expect(await repo.adminSignIn('admin@demo', 'nope'), isNotNull);
-      expect(await repo.isAdmin().first, isFalse);
+      expect(await repo.adminSignIn('pastor@demo', 'nope'), isNotNull);
+      expect((await repo.access().first).signedIn, isFalse);
       expect(
         await repo.adminSignIn(
           DemoRepository.demoAdminEmail,
@@ -117,9 +117,9 @@ void main() {
         ),
         isNull,
       );
-      expect(await repo.isAdmin().first, isTrue);
+      expect((await repo.access().first).signedIn, isTrue);
       await repo.adminSignOut();
-      expect(await repo.isAdmin().first, isFalse);
+      expect((await repo.access().first).signedIn, isFalse);
     });
 
     test('hidden items leave the shop but stay in admin', () async {
@@ -189,17 +189,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> signIn(WidgetTester tester, {String? password}) async {
-    await tester.enterText(
-      find.byKey(const Key('admin-email')),
-      DemoRepository.demoAdminEmail,
-    );
+  Future<void> signIn(
+    WidgetTester tester, {
+    String? password,
+    String role = 'pastor',
+  }) async {
+    await tester.enterText(find.byKey(const Key('admin-email')), '$role@demo');
     await tester.enterText(
       find.byKey(const Key('admin-password')),
       password ?? DemoRepository.demoAdminPassword,
     );
-    await tester.tap(find.text('Sign in'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Sign in'));
   }
 
   testWidgets('home links to church admin sign-in', (tester) async {
@@ -217,7 +217,10 @@ void main() {
     );
     await tester.tap(link);
     await tester.pumpAndSettle();
-    expect(find.text('For the treasurer, shop and media team'), findsOneWidget);
+    expect(
+      find.text('For the pastor, clerk, treasurer and media team'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('wrong password is refused, right one opens admin', (
@@ -228,9 +231,17 @@ void main() {
     await signIn(tester, password: 'wrong');
     expect(find.text('Wrong email or password.'), findsOneWidget);
     await signIn(tester);
-    expect(find.text('Orders'), findsOneWidget);
-    expect(find.text('Shop items'), findsOneWidget);
-    expect(find.text('Videos'), findsOneWidget);
+    expect(find.text('Signed in as Pastor'), findsOneWidget);
+    for (final tile in [
+      'Register',
+      'Attendance',
+      'Announcements',
+      'Orders',
+      'Shop items',
+      'Videos',
+    ]) {
+      expect(find.text(tile), findsOneWidget);
+    }
   });
 
   testWidgets('admin moves a member order through to collected', (
@@ -250,6 +261,7 @@ void main() {
     );
     await open(tester, '/admin');
     await signIn(tester);
+    await tapOn(tester, find.text('Orders'));
 
     expect(find.text('Farai Moyo'), findsOneWidget);
     expect(find.text(r'$30.00'), findsWidgets); // 3 × $10, and not yet paid
@@ -265,13 +277,11 @@ void main() {
     expect(find.text('Farai Moyo'), findsOneWidget);
   });
 
-  testWidgets('admin adds a shop item and members see it', (
-    tester,
-  ) async {
+  testWidgets('admin adds a shop item and members see it', (tester) async {
     final repo = await pumpApp(tester);
     await open(tester, '/admin');
     await signIn(tester);
-    await tester.tap(find.text('Shop items'));
+    await tapOn(tester, find.text('Shop items'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add item'));
     await tester.pumpAndSettle();
@@ -310,7 +320,7 @@ void main() {
     await pumpApp(tester);
     await open(tester, '/admin');
     await signIn(tester);
-    await tester.tap(find.text('Videos'));
+    await tapOn(tester, find.text('Videos'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add video'));
     await tester.pumpAndSettle();

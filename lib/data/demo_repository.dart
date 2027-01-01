@@ -32,14 +32,21 @@ class _LiveList<T> {
 /// Admin changes (shop items, videos, orders) live in memory until the app
 /// closes, so the admin screens can be tried without Firebase.
 class DemoRepository implements ChurchRepository {
-  /// Demo admin sign-in. Shown on the sign-in screen in demo mode only.
-  static const demoAdminEmail = 'admin@demo';
+  /// Demo admin sign-ins, one per role, all with the same password.
+  /// Shown on the sign-in screen in demo mode only.
+  static const demoAdminEmail = 'pastor@demo';
   static const demoAdminPassword = 'sabbath';
+  static const demoRoles = ['pastor', 'clerk', 'treasurer', 'media'];
 
   final _shop = _LiveList<ShopItem>(sampleShopItems);
   final _videos = _LiveList<ChurchVideo>(sampleVideos);
   final _orders = _LiveList<PlacedOrder>(const []);
-  final _admin = _LiveList<bool>(const [false]);
+  final _access = _LiveList<AdminAccess>(const [AdminAccess.none]);
+  final _announcements = _LiveList<Announcement>(sampleAnnouncements);
+  final _members = _LiveList<Member>(sampleMembers);
+  final _attendance = _LiveList<AttendanceRecord>(
+    sampleAttendance(DateTime.now()),
+  );
   int _seq = 0;
 
   String _newId(String prefix) =>
@@ -59,8 +66,14 @@ class DemoRepository implements ChurchRepository {
   Future<Quarterly> quarterly() async => sampleQuarterly;
 
   @override
-  Stream<List<Announcement>> announcements() =>
-      Stream.value(sampleAnnouncements);
+  Stream<List<Announcement>> announcements() => _announcements.stream.map(
+    (l) =>
+        [...l.where((a) => a.pinned), ...l.where((a) => !a.pinned)]
+          ..sort((a, b) {
+            if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
+            return b.date.compareTo(a.date);
+          }),
+  );
 
   @override
   Stream<List<ChurchProject>> projects() => Stream.value(sampleProjects);
@@ -138,20 +151,79 @@ class DemoRepository implements ChurchRepository {
   // ---- Admin ----
 
   @override
-  Stream<bool> isAdmin() => _admin.stream.map((l) => l.first);
+  Stream<AdminAccess> access() => _access.stream.map((l) => l.first);
 
   @override
   Future<String?> adminSignIn(String email, String password) async {
-    if (email.trim().toLowerCase() == demoAdminEmail &&
-        password == demoAdminPassword) {
-      _admin.set(const [true]);
+    final e = email.trim().toLowerCase();
+    final role = e.endsWith('@demo') ? e.substring(0, e.length - 5) : '';
+    if (demoRoles.contains(role) && password == demoAdminPassword) {
+      _access.set([AdminAccess.forRole(role)]);
       return null;
     }
     return 'Wrong email or password.';
   }
 
   @override
-  Future<void> adminSignOut() async => _admin.set(const [false]);
+  Future<void> adminSignOut() async => _access.set(const [AdminAccess.none]);
+
+  @override
+  Future<void> saveAnnouncement(Announcement a) async {
+    if (a.id.isEmpty) {
+      final added = Announcement(
+        id: _newId('ann'),
+        title: a.title,
+        body: a.body,
+        date: a.date,
+        imageUrl: a.imageUrl,
+        pinned: a.pinned,
+        notify: a.notify,
+      );
+      _announcements.set([added, ..._announcements.items]);
+    } else {
+      _announcements.set([
+        for (final x in _announcements.items) x.id == a.id ? a : x,
+      ]);
+    }
+  }
+
+  @override
+  Future<void> deleteAnnouncement(String id) async => _announcements.set(
+    _announcements.items.where((a) => a.id != id).toList(),
+  );
+
+  @override
+  Stream<List<Member>> members() => _members.stream.map(
+    (l) => [...l]
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
+  );
+
+  @override
+  Future<String> saveMember(Member member) async {
+    if (member.id.isEmpty) {
+      final added = member.copyWith(id: _newId('m'));
+      _members.set([..._members.items, added]);
+      return added.id;
+    }
+    _members.set([
+      for (final m in _members.items) m.id == member.id ? member : m,
+    ]);
+    return member.id;
+  }
+
+  @override
+  Future<void> deleteMember(String id) async =>
+      _members.set(_members.items.where((m) => m.id != id).toList());
+
+  @override
+  Stream<List<AttendanceRecord>> attendance() => _attendance.stream.map(
+    (l) => [...l]..sort((a, b) => b.date.compareTo(a.date)),
+  );
+
+  @override
+  Future<void> saveAttendance(AttendanceRecord record) async => _attendance.set(
+    [..._attendance.items.where((r) => r.id != record.id), record],
+  );
 
   @override
   Stream<List<ShopItem>> allShopItems() => _shop.stream;

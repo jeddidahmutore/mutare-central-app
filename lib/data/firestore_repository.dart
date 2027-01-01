@@ -37,7 +37,13 @@ class FirestoreRepository implements ChurchRepository {
   Future<Quarterly> quarterly() async {
     final doc = await _db.collection('settings').doc('quarterly').get();
     final data = doc.data();
-    return data == null ? sampleQuarterly : Quarterly.fromMap(data);
+    if (data == null) return sampleQuarterly;
+    final q = Quarterly.fromMap(data);
+    // If nobody has updated settings/quarterly yet, use the built-in one.
+    final stale =
+        q.weeks.isEmpty ||
+        q.weeks.last.end.isBefore(sampleQuarterly.weeks.first.start);
+    return stale ? sampleQuarterly : q;
   }
 
   @override
@@ -119,11 +125,17 @@ class FirestoreRepository implements ChurchRepository {
   // Admins sign in with email and password (Firebase Authentication) and
   // carry the custom claim {admin: true}. See tool/make_admin.js.
 
+  static AdminAccess _accessFrom(Map<String, dynamic>? claims) {
+    if (claims == null) return AdminAccess.none;
+    if (claims['admin'] == true) return AdminAccess.forRole('admin');
+    return AdminAccess.forRole(claims['role'] as String? ?? '');
+  }
+
   @override
-  Stream<bool> isAdmin() => _auth.idTokenChanges().asyncMap((user) async {
-    if (user == null || user.isAnonymous) return false;
+  Stream<AdminAccess> access() => _auth.idTokenChanges().asyncMap((user) async {
+    if (user == null || user.isAnonymous) return AdminAccess.none;
     final token = await user.getIdTokenResult();
-    return token.claims?['admin'] == true;
+    return _accessFrom(token.claims);
   });
 
   @override
@@ -134,7 +146,7 @@ class FirestoreRepository implements ChurchRepository {
         password: password,
       );
       final token = await cred.user!.getIdTokenResult(true);
-      if (token.claims?['admin'] != true) {
+      if (!_accessFrom(token.claims).signedIn) {
         await adminSignOut();
         return 'This account is not a church admin yet. Ask the app '
             'administrator to give it admin access.';
@@ -202,6 +214,56 @@ class FirestoreRepository implements ChurchRepository {
 
   @override
   Future<void> deleteVideo(String id) => _videos.doc(id).delete();
+
+  CollectionReference<Map<String, dynamic>> get _announcements =>
+      _db.collection('announcements');
+
+  @override
+  Future<void> saveAnnouncement(Announcement a) {
+    final data = {
+      ...a.toMap(),
+      'date': Timestamp.fromDate(a.date),
+      'author': _auth.currentUser?.email,
+    };
+    return a.id.isEmpty
+        ? _announcements.add(data)
+        : _announcements.doc(a.id).set(data);
+  }
+
+  @override
+  Future<void> deleteAnnouncement(String id) => _announcements.doc(id).delete();
+
+  CollectionReference<Map<String, dynamic>> get _members =>
+      _db.collection('members');
+
+  @override
+  Stream<List<Member>> members() =>
+      _list(_members.orderBy('nameLower'), Member.fromMap);
+
+  @override
+  Future<String> saveMember(Member member) async {
+    final data = {...member.toMap(), 'updatedAt': FieldValue.serverTimestamp()};
+    if (member.id.isEmpty) return (await _members.add(data)).id;
+    await _members.doc(member.id).set(data);
+    return member.id;
+  }
+
+  @override
+  Future<void> deleteMember(String id) => _members.doc(id).delete();
+
+  @override
+  Stream<List<AttendanceRecord>> attendance() => _list(
+    _db.collection('attendance').orderBy('date', descending: true).limit(52),
+    AttendanceRecord.fromMap,
+  );
+
+  @override
+  Future<void> saveAttendance(AttendanceRecord record) =>
+      _db.collection('attendance').doc(record.id).set({
+        ...record.toMap(),
+        'markedBy': _auth.currentUser?.email,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
 
   @override
   Future<String> recordOffering(Offering offering) async {

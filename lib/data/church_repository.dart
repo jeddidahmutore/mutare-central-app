@@ -31,8 +31,9 @@ abstract class ChurchRepository {
 
   // ---- Church admin (treasurer, shop and media team) ----
 
-  /// Whether the person on this phone is signed in as a church admin.
-  Stream<bool> isAdmin();
+  /// What the person on this phone may manage ([AdminAccess.none] when they
+  /// are an ordinary member).
+  Stream<AdminAccess> access();
 
   /// Signs in an admin. Returns an error message, or null on success.
   Future<String?> adminSignIn(String email, String password);
@@ -52,6 +53,23 @@ abstract class ChurchRepository {
   /// Adds the video when its id is empty, otherwise updates it.
   Future<void> saveVideo(ChurchVideo video);
   Future<void> deleteVideo(String id);
+
+  /// Adds the announcement when its id is empty, otherwise updates it.
+  Future<void> saveAnnouncement(Announcement announcement);
+  Future<void> deleteAnnouncement(String id);
+
+  // ---- Register and attendance (pastor and clerk only) ----
+
+  /// The church register, sorted by name.
+  Stream<List<Member>> members();
+
+  /// Adds the member when the id is empty, otherwise updates. Returns the id.
+  Future<String> saveMember(Member member);
+  Future<void> deleteMember(String id);
+
+  /// Attendance for recent Sabbaths, newest first.
+  Stream<List<AttendanceRecord>> attendance();
+  Future<void> saveAttendance(AttendanceRecord record);
 }
 
 class RepositoryScope extends InheritedWidget {

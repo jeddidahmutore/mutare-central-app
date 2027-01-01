@@ -1,24 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Admins are users with the custom claim {admin: true}
-    // (set with the Admin SDK, see README.md).
-    function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
+    // Admin accounts carry a role claim set with tool/make_admin.js:
+    //   pastor    - everything
+    //   clerk     - register, attendance, announcements
+    //   treasurer - shop items, orders, giving records
+    //   media     - videos, announcements
+    // Accounts with the older {admin: true} claim can do everything.
     function signedIn() { return request.auth != null; }
-
-    // Public content: anyone signed in (including anonymous) can read,
-    // only admins can write.
-    match /{col}/{id} {
-      allow read: if signedIn() && col in ['hymns', 'announcements', 'projects', 'jobs', 'videos', 'settings', 'shop_items'];
-      allow write: if isAdmin() && col in ['hymns', 'announcements', 'projects', 'jobs', 'videos', 'settings', 'shop_items'];
+    function isAdmin() {
+      return signedIn() && (request.auth.token.admin == true || request.auth.token.role == 'pastor');
     }
+    function hasRole(roles) {
+      return isAdmin() || (signedIn() && request.auth.token.role in roles);
+    }
+
+    // Public content: anyone using the app (including anonymous) can read.
+    match /hymns/{id}        { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /projects/{id}     { allow read: if signedIn(); allow write: if hasRole(['treasurer']); }
+    match /jobs/{id}         { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /settings/{id}     { allow read: if signedIn(); allow write: if hasRole(['treasurer', 'clerk']); }
+    match /announcements/{id} { allow read: if signedIn(); allow write: if hasRole(['clerk', 'media']); }
+    match /videos/{id}       { allow read: if signedIn(); allow write: if hasRole(['media']); }
+    match /shop_items/{id}   { allow read: if signedIn(); allow write: if hasRole(['treasurer']); }
+
+    // The register and attendance hold personal details: only the pastor
+    // and clerk can read or change them. Members never see each other's.
+    match /members/{id}    { allow read, write: if hasRole(['clerk']); }
+    match /attendance/{id} { allow read, write: if hasRole(['clerk']); }
 
     // Personal notes: only the owner.
     match /users/{uid}/notes/{noteId} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
-    // Members can create applications and giving records but not read others'.
+    // Members create these but cannot read other people's.
     match /job_applications/{id} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
                     && request.resource.data.status == 'received';
@@ -28,17 +44,15 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
                     && request.resource.data.status == 'pending'
                     && request.resource.data.amount is number && request.resource.data.amount > 0;
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isAdmin();
+      allow read: if hasRole(['treasurer']) || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if hasRole(['treasurer']);
     }
-  
-    // Shop orders: members place them, only admins see and update them.
     match /orders/{id} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
                     && request.resource.data.status == 'received'
                     && request.resource.data.total is number && request.resource.data.total >= 0;
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isAdmin();
+      allow read: if hasRole(['treasurer']) || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if hasRole(['treasurer']);
     }
   }
 }

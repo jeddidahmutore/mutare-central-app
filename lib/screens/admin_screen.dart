@@ -11,6 +11,8 @@ import '../data/demo_repository.dart';
 import '../data/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'announcements_admin.dart';
+import 'register_screens.dart';
 
 final _price = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
 final _day = DateFormat('EEE d MMM');
@@ -25,12 +27,12 @@ class AdminScreen extends StatefulWidget {
 }
 
 class _AdminScreenState extends State<AdminScreen> {
-  late final Stream<bool> _isAdmin = context.repo.isAdmin();
+  late final Stream<AdminAccess> _access = context.repo.access();
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<bool>(
-      stream: _isAdmin,
+    return StreamBuilder<AdminAccess>(
+      stream: _access,
       builder: (context, snap) {
         if (!snap.hasData) {
           return const Scaffold(
@@ -39,7 +41,9 @@ class _AdminScreenState extends State<AdminScreen> {
         }
         return AnimatedSwitcher(
           duration: const Duration(milliseconds: 250),
-          child: snap.data! ? const _AdminHome() : const _AdminSignIn(),
+          child: snap.data!.signedIn
+              ? AdminHome(access: snap.data!)
+              : const _AdminSignIn(),
         );
       },
     );
@@ -99,13 +103,14 @@ class _AdminSignInState extends State<_AdminSignIn> {
           const Center(child: IconBadge(icon: Icons.lock_rounded, size: 64)),
           const SizedBox(height: 16),
           Text(
-            'For the treasurer, shop and media team',
+            'For the pastor, clerk, treasurer and media team',
             textAlign: TextAlign.center,
             style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
           Text(
-            'Sign in to manage orders, shop items and sermon videos.',
+            'Sign in to keep the register, mark attendance, post '
+            'announcements, and run the shop and sermon videos.',
             textAlign: TextAlign.center,
             style: t.bodyMedium,
           ),
@@ -115,9 +120,10 @@ class _AdminSignInState extends State<_AdminSignIn> {
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Text(
-                  'Demo mode: sign in with ${DemoRepository.demoAdminEmail} '
-                  'and the password ${DemoRepository.demoAdminPassword}. '
-                  'Changes last until the app closes.',
+                  'Demo mode: sign in as pastor@demo, clerk@demo, '
+                  'treasurer@demo or media@demo, all with the password '
+                  '${DemoRepository.demoAdminPassword}. Each role sees only '
+                  'its own parts. Changes last until the app closes.',
                 ),
               ),
             ),
@@ -178,41 +184,56 @@ class _AdminSignInState extends State<_AdminSignIn> {
 }
 
 // ---------------------------------------------------------------------------
-// Admin home with three tabs
+// Admin home: a dashboard with the parts this person may open
 
-class _AdminHome extends StatefulWidget {
-  const _AdminHome();
-
-  @override
-  State<_AdminHome> createState() => _AdminHomeState();
-}
-
-class _AdminHomeState extends State<_AdminHome>
-    with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: 3, vsync: this)
-    ..addListener(() => setState(() {}));
-
-  @override
-  void dispose() {
-    _tabs.dispose();
-    super.dispose();
-  }
-
-  void _add() {
-    final page = switch (_tabs.index) {
-      1 => const ShopItemEditor(),
-      _ => const VideoEditor(),
-    };
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
-  }
+class AdminHome extends StatelessWidget {
+  const AdminHome({super.key, required this.access});
+  final AdminAccess access;
 
   @override
   Widget build(BuildContext context) {
-    final fab = switch (_tabs.index) {
-      1 => ('Add item', Icons.add_shopping_cart_rounded),
-      2 => ('Add video', Icons.video_call_rounded),
-      _ => null,
-    };
+    final repo = context.repo;
+    void go(Widget page) =>
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    final tiles = <(String, IconData, AdminArea, Widget)>[
+      (
+        'Register',
+        Icons.groups_rounded,
+        AdminArea.register,
+        const MembersPage(),
+      ),
+      (
+        'Attendance',
+        Icons.fact_check_rounded,
+        AdminArea.register,
+        const AttendancePage(),
+      ),
+      (
+        'Announcements',
+        Icons.campaign_rounded,
+        AdminArea.announcements,
+        const AnnouncementsAdminPage(),
+      ),
+      (
+        'Orders',
+        Icons.receipt_long_rounded,
+        AdminArea.shop,
+        const OrdersPage(),
+      ),
+      (
+        'Shop items',
+        Icons.storefront_rounded,
+        AdminArea.shop,
+        const ShopItemsPage(),
+      ),
+      (
+        'Videos',
+        Icons.smart_display_rounded,
+        AdminArea.videos,
+        const VideosAdminPage(),
+      ),
+    ].where((t) => access.can(t.$3)).toList();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Church admin'),
@@ -220,29 +241,166 @@ class _AdminHomeState extends State<_AdminHome>
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout_rounded),
-            onPressed: () => context.repo.adminSignOut(),
+            onPressed: () => repo.adminSignOut(),
           ),
         ],
-        bottom: TabBar(
-          controller: _tabs,
-          tabs: const [
-            Tab(text: 'Orders'),
-            Tab(text: 'Shop items'),
-            Tab(text: 'Videos'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        children: [
+          Text(
+            'Signed in as ${access.label}',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 14),
+          if (access.can(AdminArea.register)) ...[
+            _RegisterStats(onOpen: go),
+            const SizedBox(height: 12),
           ],
-        ),
+          if (access.can(AdminArea.shop)) ...[
+            _ShopStats(onOpen: go),
+            const SizedBox(height: 12),
+          ],
+          const SizedBox(height: 4),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.3,
+            children: [
+              for (final t in tiles)
+                Pressable(
+                  onTap: () => go(t.$4),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconBadge(icon: t.$2, size: 40),
+                          Text(
+                            t.$1,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
-      floatingActionButton: fab == null
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: _add,
-              icon: Icon(fab.$2),
-              label: Text(fab.$1),
-            ),
-      body: TabBarView(
-        controller: _tabs,
-        children: const [_OrdersTab(), _ShopTab(), _VideosTab()],
+    );
+  }
+}
+
+class _RegisterStats extends StatefulWidget {
+  const _RegisterStats({required this.onOpen});
+  final void Function(Widget page) onOpen;
+
+  @override
+  State<_RegisterStats> createState() => _RegisterStatsState();
+}
+
+class _RegisterStatsState extends State<_RegisterStats> {
+  late final _members = context.repo.members();
+  late final _attendance = context.repo.attendance();
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<Member>>(
+      stream: _members,
+      builder: (context, m) => StreamBuilder<List<AttendanceRecord>>(
+        stream: _attendance,
+        builder: (context, a) {
+          final members = m.data ?? const <Member>[];
+          final records = a.data ?? const <AttendanceRecord>[];
+          final last = records.isEmpty ? null : records.first;
+          final missing = missingMembers(members, records).length;
+          return Row(
+            children: [
+              Expanded(
+                child: AdminStat(
+                  label: 'Members',
+                  value: '${members.where((x) => x.status == 'member').length}',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AdminStat(
+                  label: last == null
+                      ? 'Last Sabbath'
+                      : 'Sabbath ${DateFormat('d MMM').format(last.date)}',
+                  value: last == null ? '-' : '${last.total}',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Pressable(
+                  onTap: () =>
+                      widget.onOpen(const AttendancePage(initialTab: 1)),
+                  child: AdminStat(label: 'Missing 3+', value: '$missing'),
+                ),
+              ),
+            ],
+          );
+        },
       ),
+    );
+  }
+}
+
+class _ShopStats extends StatefulWidget {
+  const _ShopStats({required this.onOpen});
+  final void Function(Widget page) onOpen;
+
+  @override
+  State<_ShopStats> createState() => _ShopStatsState();
+}
+
+class _ShopStatsState extends State<_ShopStats> {
+  late final _orders = context.repo.orders();
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<PlacedOrder>>(
+      stream: _orders,
+      builder: (context, snap) {
+        final open = (snap.data ?? const <PlacedOrder>[])
+            .where((o) => o.isOpen)
+            .toList();
+        final owed = open
+            .where((o) => o.status == 'received')
+            .fold<double>(0, (s, o) => s + o.total);
+        return Pressable(
+          onTap: () => widget.onOpen(const OrdersPage()),
+          child: Row(
+            children: [
+              Expanded(
+                child: AdminStat(
+                  label: 'Orders to do',
+                  value: '${open.length}',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AdminStat(
+                  label: 'Not yet paid',
+                  value: _price.format(owed),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -250,14 +408,14 @@ class _AdminHomeState extends State<_AdminHome>
 // ---------------------------------------------------------------------------
 // Orders
 
-class _OrdersTab extends StatefulWidget {
-  const _OrdersTab();
+class OrdersPage extends StatefulWidget {
+  const OrdersPage({super.key});
 
   @override
-  State<_OrdersTab> createState() => _OrdersTabState();
+  State<OrdersPage> createState() => _OrdersPageState();
 }
 
-class _OrdersTabState extends State<_OrdersTab> {
+class _OrdersPageState extends State<OrdersPage> {
   late final Stream<List<PlacedOrder>> _orders = context.repo.orders();
   String _filter = 'open';
 
@@ -278,6 +436,13 @@ class _OrdersTabState extends State<_OrdersTab> {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Orders')),
+      body: _body(),
+    );
+  }
+
+  Widget _body() {
     return StreamBuilder<List<PlacedOrder>>(
       stream: _orders,
       builder: (context, snap) {
@@ -302,11 +467,14 @@ class _OrdersTabState extends State<_OrdersTab> {
             Row(
               children: [
                 Expanded(
-                  child: _Stat(label: 'Orders to do', value: '${open.length}'),
+                  child: AdminStat(
+                    label: 'Orders to do',
+                    value: '${open.length}',
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _Stat(
+                  child: AdminStat(
                     label: 'Not yet paid',
                     value: _price.format(owed),
                   ),
@@ -353,8 +521,8 @@ class _OrdersTabState extends State<_OrdersTab> {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+class AdminStat extends StatelessWidget {
+  const AdminStat({super.key, required this.label, required this.value});
   final String label;
   final String value;
 
@@ -371,6 +539,8 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: Brand.whiteA(0.75),
               fontSize: 13,
@@ -378,12 +548,16 @@ class _Stat extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Brand.gold,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: Brand.gold,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -509,18 +683,31 @@ class OrderCard extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Shop items
 
-class _ShopTab extends StatefulWidget {
-  const _ShopTab();
+class ShopItemsPage extends StatefulWidget {
+  const ShopItemsPage({super.key});
 
   @override
-  State<_ShopTab> createState() => _ShopTabState();
+  State<ShopItemsPage> createState() => _ShopItemsPageState();
 }
 
-class _ShopTabState extends State<_ShopTab> {
+class _ShopItemsPageState extends State<ShopItemsPage> {
   late final Stream<List<ShopItem>> _items = context.repo.allShopItems();
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Shop items')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ShopItemEditor())),
+        icon: const Icon(Icons.add_shopping_cart_rounded),
+        label: const Text('Add item'),
+      ),
+      body: _body(),
+    );
+  }
+
+  Widget _body() {
     return StreamBuilder<List<ShopItem>>(
       stream: _items,
       builder: (context, snap) {
@@ -767,14 +954,14 @@ class _ShopItemEditorState extends State<ShopItemEditor> {
 // ---------------------------------------------------------------------------
 // Videos
 
-class _VideosTab extends StatefulWidget {
-  const _VideosTab();
+class VideosAdminPage extends StatefulWidget {
+  const VideosAdminPage({super.key});
 
   @override
-  State<_VideosTab> createState() => _VideosTabState();
+  State<VideosAdminPage> createState() => _VideosAdminPageState();
 }
 
-class _VideosTabState extends State<_VideosTab> {
+class _VideosAdminPageState extends State<VideosAdminPage> {
   late final Stream<List<ChurchVideo>> _videos = context.repo.videos();
 
   static const _labels = {
@@ -785,6 +972,20 @@ class _VideosTabState extends State<_VideosTab> {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Videos')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const VideoEditor())),
+        icon: const Icon(Icons.video_call_rounded),
+        label: const Text('Add video'),
+      ),
+      body: _body(),
+    );
+  }
+
+  Widget _body() {
     return StreamListView<ChurchVideo>(
       stream: _videos,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -1018,7 +1219,7 @@ class _VideoEditorState extends State<VideoEditor> {
             Wrap(
               spacing: 8,
               children: [
-                for (final c in _VideosTabState._labels.entries)
+                for (final c in _VideosAdminPageState._labels.entries)
                   ChoiceChip(
                     label: Text(c.value),
                     selected: _category == c.key,

@@ -1,6 +1,7 @@
 import 'package:ezc_app/app.dart';
 import 'package:ezc_app/data/demo_repository.dart';
 import 'package:ezc_app/data/models.dart';
+import 'package:ezc_app/data/sample_data.dart';
 import 'package:ezc_app/screens/home_screen.dart';
 import 'package:ezc_app/services/hymnal_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,7 +80,7 @@ void main() {
   testWidgets('quarterly shows this quarter and weeks', (tester) async {
     await pumpApp(tester);
     await open(tester, '/quarterly');
-    expect(find.text('The Gift of Prophecy'), findsOneWidget);
+    expect(find.text(sampleQuarterly.title), findsOneWidget);
     expect(find.textContaining('Week '), findsWidgets);
     expect(find.text('Sabbath'), findsWidgets);
   });
