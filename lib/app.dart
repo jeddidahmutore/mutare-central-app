@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'church_config.dart';
@@ -21,6 +22,7 @@ class EzcApp extends StatelessWidget {
       child: MaterialApp(
         title: Church.name,
         debugShowCheckedModeBanner: false,
+        scrollBehavior: const _SwipeEverywhere(),
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         // On a computer screen, keep the app phone-sized in the middle
@@ -79,4 +81,13 @@ class EzcApp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lets a mouse or trackpad drag lists and swipe carousels the way a finger
+/// does, so the app feels the same on a computer as on a phone.
+class _SwipeEverywhere extends MaterialScrollBehavior {
+  const _SwipeEverywhere();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => PointerDeviceKind.values.toSet();
 }

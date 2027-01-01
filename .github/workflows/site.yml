@@ -45,7 +45,7 @@ jobs:
         run: flutter build apk --release
 
       - name: Build web app
-        run: flutter build web --release --no-web-resources-cdn --base-href "/${{ github.event.repository.name }}/app/"
+        run: flutter build web --release --wasm --no-web-resources-cdn --base-href "/${{ github.event.repository.name }}/app/"
 
       - name: Put the website together
         run: |
