@@ -1,11 +1,15 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../church_config.dart';
 import '../theme.dart';
 
 final dateFormat = DateFormat('d MMM yyyy');
 final shortDate = DateFormat('d MMM');
-final moneyFormat = NumberFormat.currency(symbol: r'$', decimalDigits: 0);
+final moneyFormat = NumberFormat.currency(
+  symbol: Church.currencySymbols[Church.currency],
+  decimalDigits: 0,
+);
 
 /// Builds a list from a stream with loading, error and empty states.
 class StreamListView<T> extends StatelessWidget {

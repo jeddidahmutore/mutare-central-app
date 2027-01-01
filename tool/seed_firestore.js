@@ -22,7 +22,7 @@ const data = {
     { title: 'New church building', description: 'A new sanctuary to seat 500 members.', goal: 50000, raised: 31250, status: 'active', updates: ['Foundation complete'] },
   ],
   jobs: [
-    { title: 'Accounts clerk', department: 'Treasury', location: 'Harare', type: 'Full-time', open: true,
+    { title: 'Accounts clerk', department: 'Treasury', location: 'Lusaka', type: 'Full-time', open: true,
       description: 'Support the treasury department.', requirements: ['Diploma in accounting'], deadline: ts(-21) },
   ],
   videos: [
@@ -43,7 +43,7 @@ async function main() {
   }
   await db.collection('settings').doc('giving').set({
     funds: ['Tithe', 'Offering', 'Building fund', 'Evangelism', 'Welfare'],
-    instructions: 'Send to the conference EcoCash merchant code or bank account using your reference number.',
+    instructions: 'Send to the church's mobile money merchant code or bank account using your reference number.',
   });
   console.log('Seeded settings/giving');
 }

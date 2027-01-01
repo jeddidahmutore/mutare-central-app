@@ -1,6 +1,9 @@
-# East Zimbabwe Conference app
+# Lusaka Central SDA Church app
 
-Flutter + Firebase app for Mutare Central church with nine sections: Hymnal,
+Church name, currency (Zambian kwacha) and mobile money services are set in
+`lib/church_config.dart`.
+
+Flutter + Firebase app for Lusaka Central church with nine sections: Hymnal,
 Bible, Sabbath School quarterly, Announcements, Sermons & videos, Giving,
 Projects, Notes and Jobs.
 
@@ -69,10 +72,10 @@ tool/seed_firestore.js      sample data + admin claim helper
 ## Still to decide
 
 - **Payments:** the Giving screen records the gift and shows payment
-  instructions. Live EcoCash/OneMoney/card checkout needs a provider
+  instructions. Live MTN MoMo / Airtel Money / card checkout needs a provider
   (e.g. Paynow) called from a Cloud Function so keys never ship in the app.
 - **Bible translations:** KJV and WEB are public domain. Shona/Ndebele
-  translations need permission from the Bible Society of Zimbabwe.
+  translations (e.g. Bemba, Nyanja, Tonga) need permission from the Bible Society of Zambia.
 - **Hymnal:** `assets/data/hymns.json` holds 282 public-domain hymns from the
   Open Hymnal Project, numbered alphabetically (regenerate with
   `tool/abc2hymns.py`). The Seventh-day Adventist Hymnal and Shona/Ndebele
@@ -118,7 +121,7 @@ and the web app, and publishes them together on GitHub Pages:
 
 - `https://<owner>.github.io/<repo>/` - the website (what the app does, give, shop, install steps, QR code)
 - `https://<owner>.github.io/<repo>/app/` - the full app in the browser
-- `https://<owner>.github.io/<repo>/downloads/mutare-central.apk` - the Android install file
+- `https://<owner>.github.io/<repo>/downloads/lusaka-central.apk` - the Android install file
 
 Turn it on once in the repo: **Settings > Pages > Source: GitHub Actions**. Free accounts need the repo to be public.
 If the repo or account name changes, regenerate `site/img/qr.svg` for the new address.

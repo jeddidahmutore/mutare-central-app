@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../church_config.dart';
 import '../data/models.dart';
 import '../theme.dart';
 import 'common.dart';
@@ -202,10 +203,11 @@ Future<void> showPaymentDone(
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    if (method == 'EcoCash' && info.ecocashCode.isNotEmpty) ...[
+                    if (Church.mobileMoney.contains(method) &&
+                        info.mobileMoneyCode.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(
-                        'EcoCash merchant code: ${info.ecocashCode}',
+                        '$method merchant code: ${info.mobileMoneyCode}',
                         textAlign: TextAlign.center,
                       ),
                     ],

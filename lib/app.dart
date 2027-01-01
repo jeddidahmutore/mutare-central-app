@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'church_config.dart';
+
 import 'data/church_repository.dart';
 import 'data/models.dart';
 import 'screens/home_screen.dart';
@@ -17,7 +19,7 @@ class EzcApp extends StatelessWidget {
     return RepositoryScope(
       repository: repository,
       child: MaterialApp(
-        title: 'Mutare Central',
+        title: Church.name,
         debugShowCheckedModeBanner: false,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),

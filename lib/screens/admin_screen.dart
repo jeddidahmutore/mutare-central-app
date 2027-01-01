@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../church_config.dart';
 import '../data/church_repository.dart';
 import '../data/demo_repository.dart';
 import '../data/models.dart';
@@ -14,7 +15,10 @@ import '../widgets/common.dart';
 import 'announcements_admin.dart';
 import 'register_screens.dart';
 
-final _price = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
+final _price = NumberFormat.currency(
+  symbol: Church.currencySymbols[Church.currency],
+  decimalDigits: 2,
+);
 final _day = DateFormat('EEE d MMM');
 
 /// Church admin area: orders from the shop, the shop's items, and videos.
@@ -809,7 +813,9 @@ class _ShopItemEditorState extends State<ShopItemEditor> {
       id: widget.item?.id ?? '',
       name: _name.text.trim(),
       category: _category,
-      price: double.parse(_price.text.trim().replaceAll(r'$', '')),
+      price: double.parse(
+        _price.text.trim().replaceAll(RegExp(r'[^0-9.]'), ''),
+      ),
       description: _description.text.trim(),
       sizes: [
         for (final s in _sizes.text.split(','))
@@ -899,9 +905,9 @@ class _ShopItemEditorState extends State<ShopItemEditor> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(
-                labelText: 'Price (USD)',
-                prefixText: r'$ ',
+              decoration: InputDecoration(
+                labelText: 'Price (${Church.currency})',
+                prefixText: '${Church.currencySymbols[Church.currency]} ',
               ),
               validator: (v) {
                 final p = double.tryParse(

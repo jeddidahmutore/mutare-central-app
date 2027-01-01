@@ -1,5 +1,5 @@
 {
-  "name": "mutare-central-functions",
+  "name": "lusaka-central-functions",
   "private": true,
   "main": "index.js",
   "engines": { "node": "22" },

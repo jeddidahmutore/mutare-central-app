@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../church_config.dart';
 import '../data/church_repository.dart';
 import '../data/models.dart';
 import '../theme.dart';
@@ -252,7 +253,7 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                             const Text(
-                              'Mutare Central',
+                              Church.name,
                               style: TextStyle(
                                 color: Brand.white,
                                 fontSize: 25,
@@ -445,7 +446,7 @@ class _FeatureCarouselState extends State<_FeatureCarousel> {
         kicker: 'Tithes & offerings',
         icon: Icons.volunteer_activism_rounded,
         title: 'Give faithfully, from anywhere',
-        footer: 'EcoCash · OneMoney · Bank',
+        footer: 'MTN MoMo · Airtel Money · Bank',
         onTap: () => widget.onOpen('/giving'),
       ),
     ];

@@ -16,7 +16,7 @@ exports.announcementAlert = onDocumentCreated(
     await getMessaging().send({
       topic: 'announcements',
       notification: {
-        title: String(a.title || 'Mutare Central'),
+        title: String(a.title || 'Lusaka Central'),
         body: body.length > 140 ? body.slice(0, 137) + '...' : body,
       },
       data: { announcementId: event.params.id },

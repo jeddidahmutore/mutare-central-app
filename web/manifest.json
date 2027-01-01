@@ -1,11 +1,11 @@
 {
-    "name": "Mutare Central SDA",
-    "short_name": "Mutare Central",
+    "name": "Lusaka Central SDA",
+    "short_name": "Lusaka Central",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0B2A6F",
     "theme_color": "#0B2A6F",
-    "description": "Mutare Central Seventh-day Adventist Church: hymns, Bible, lesson, sermons, giving and church shop.",
+    "description": "Lusaka Central Seventh-day Adventist Church: hymns, Bible, lesson, sermons, giving and church shop.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

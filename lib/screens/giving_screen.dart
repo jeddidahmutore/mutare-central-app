@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../church_config.dart';
 import '../data/church_repository.dart';
 import '../data/models.dart';
 import '../theme.dart';
@@ -8,11 +9,11 @@ import '../widgets/payment.dart';
 /// Records a giving intent in Firestore and shows payment instructions.
 ///
 /// Mobile-money / card checkout is not wired in yet: once the conference
-/// chooses a provider (e.g. Paynow for EcoCash/OneMoney), start the payment
+/// chooses a provider (e.g. a mobile money aggregator for MTN MoMo / Airtel Money), start the payment
 /// from a Cloud Function triggered by the new `offerings` document and update
 /// its `status`, so no merchant keys ship inside the app.
 class GivingScreen extends StatefulWidget {
-  const GivingScreen({super.key, this.initialMethod = 'EcoCash'});
+  const GivingScreen({super.key, this.initialMethod = 'MTN MoMo'});
 
   /// Payment method selected when the screen opens.
   final String initialMethod;
@@ -29,17 +30,11 @@ class _GivingScreenState extends State<GivingScreen> {
   final _church = TextEditingController();
   late final Future<GivingInfo> _info = context.repo.givingInfo();
   String? _fund;
-  String _currency = 'USD';
+  String _currency = Church.currency;
   late String _method = widget.initialMethod;
   bool _busy = false;
 
-  static const _methods = [
-    'EcoCash',
-    'OneMoney',
-    'InnBucks',
-    'Bank transfer',
-    'Card',
-  ];
+  static const _methods = [...Church.mobileMoney, 'Bank transfer', 'Card'];
 
   Future<void> _submit(GivingInfo info) async {
     if (!_form.currentState!.validate()) return;
@@ -179,9 +174,9 @@ class _GivingScreenState extends State<GivingScreen> {
                 Row(
                   children: [
                     SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'USD', label: Text('USD')),
-                        ButtonSegment(value: 'ZWG', label: Text('ZWG')),
+                      segments: [
+                        for (final c in Church.currencies)
+                          ButtonSegment(value: c, label: Text(c)),
                       ],
                       selected: {_currency},
                       showSelectedIcon: false,
@@ -222,9 +217,10 @@ class _GivingScreenState extends State<GivingScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final a in const [5, 10, 20, 50, 100])
+                    for (final a
+                        in Church.quickAmounts[_currency] ?? const <int>[])
                       ActionChip(
-                        label: Text('${_currency == 'USD' ? r'$' : ''}$a'),
+                        label: Text(money(a, currency: _currency, decimals: 0)),
                         onPressed: () => setState(() => _amount.text = '$a'),
                       ),
                   ],

@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../church_config.dart';
 import '../data/church_repository.dart';
 import '../data/models.dart';
 import '../theme.dart';
@@ -8,7 +9,10 @@ import '../widgets/common.dart';
 import '../widgets/payment.dart';
 
 const shopCategories = ['Books', 'Pathfinder badges', 'Uniforms'];
-final _price = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
+final _price = NumberFormat.currency(
+  symbol: Church.currencySymbols[Church.currency],
+  decimalDigits: 2,
+);
 final _sabbathFormat = DateFormat('d MMMM');
 
 String _key(ShopItem item, String? size) =>
@@ -340,7 +344,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   String _payment = 'Cash on collection';
   bool _busy = false;
 
-  static const _payments = ['Cash on collection', 'EcoCash', 'Bank transfer'];
+  static const _payments = [
+    'Cash on collection',
+    ...Church.mobileMoney,
+    'Bank transfer',
+  ];
 
   @override
   void dispose() {
@@ -372,7 +380,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         reference: ref,
         method: _payment,
         info: info,
-        currency: 'USD',
+        currency: Church.currency,
       );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -429,7 +437,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               ),
                             ),
                             Text(
-                              '${_sabbathFormat.format(sabbath)}, at Mutare Central',
+                              '${_sabbathFormat.format(sabbath)}, at ${Church.name}',
                               style: const TextStyle(
                                 color: Brand.blue,
                                 fontWeight: FontWeight.w600,
@@ -504,7 +512,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           padding: const EdgeInsets.only(top: 14),
                           child: BankDetailsCard(
                             banks: info.banks,
-                            currency: 'USD',
+                            currency: Church.currency,
                           ),
                         )
                       : const SizedBox(width: double.infinity),

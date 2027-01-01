@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../church_config.dart';
 import '../data/church_repository.dart';
 import '../data/models.dart';
 import '../theme.dart';
@@ -416,7 +417,7 @@ class _MemberEditorState extends State<MemberEditor> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.event_available_rounded),
-              title: const Text('Joined Mutare Central'),
+              title: const Text('Joined ${Church.name}'),
               subtitle: Text(
                 _joined == null ? 'Not set' : _day.format(_joined!),
               ),

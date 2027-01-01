@@ -35,7 +35,7 @@ void main() {
       'hello',
       'https://vimeo.com/123456',
       'https://www.youtube.com/',
-      'https://www.youtube.com/@MutareCentral',
+      'https://www.youtube.com/@LusakaCentral',
       'https://www.youtube.com/watch?v=short',
       'https://example.com/watch?v=$id',
     ]) {
@@ -58,7 +58,7 @@ void main() {
         ),
       ],
       name: 'Tendai',
-      phone: '0770000000',
+      phone: '0970000000',
       payment: 'Cash on collection',
       collectOn: DateTime(2026, 12, 19),
     );
@@ -143,7 +143,7 @@ void main() {
           lines: const [],
           name: 'Rudo',
           phone: '',
-          payment: 'EcoCash',
+          payment: 'MTN MoMo',
           collectOn: DateTime(2026, 12, 19),
         ),
       );
@@ -253,7 +253,7 @@ void main() {
         ShopOrder(
           lines: [OrderLine(item: sampleItem, quantity: 3, size: 'L')],
           name: 'Farai Moyo',
-          phone: '0771234567',
+          phone: '0971234567',
           payment: 'Cash on collection',
           collectOn: DateTime(2026, 12, 19),
         ),
@@ -264,7 +264,7 @@ void main() {
     await tapOn(tester, find.text('Orders'));
 
     expect(find.text('Farai Moyo'), findsOneWidget);
-    expect(find.text(r'$30.00'), findsWidgets); // 3 × $10, and not yet paid
+    expect(find.text('K30.00'), findsWidgets); // 3 × $10, and not yet paid
     for (final step in ['Mark paid', 'Mark ready']) {
       await tester.tap(find.text(step));
       await tester.pumpAndSettle();
@@ -304,7 +304,7 @@ void main() {
       scrollable: pageList(),
     );
     expect(find.text('Pathfinder sash'), findsOneWidget);
-    expect(find.text(r'$7.50 · Sizes S, M, L'), findsOneWidget);
+    expect(find.text('K7.50 · Sizes S, M, L'), findsOneWidget);
 
     // Members see it in the shop straight away.
     final shop = await tester.runAsync(() => repo.shopItems().first);

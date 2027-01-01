@@ -2,7 +2,7 @@
 # church website on GitHub Pages:
 #   https://<owner>.github.io/<repo>/            the website (site/)
 #   https://<owner>.github.io/<repo>/app/        the app in the browser
-#   https://<owner>.github.io/<repo>/downloads/mutare-central.apk
+#   https://<owner>.github.io/<repo>/downloads/lusaka-central.apk
 # Turn on once: repo Settings > Pages > Source: GitHub Actions.
 name: Build app and website
 
@@ -52,12 +52,12 @@ jobs:
           mkdir -p _site/downloads
           cp -r site/. _site/
           cp -r build/web _site/app
-          cp build/app/outputs/flutter-apk/app-release.apk _site/downloads/mutare-central.apk
+          cp build/app/outputs/flutter-apk/app-release.apk _site/downloads/lusaka-central.apk
           find _site -name '*.map' -delete
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mutare-central-android
+          name: lusaka-central-android
           path: build/app/outputs/flutter-apk/app-release.apk
 
       - uses: actions/upload-pages-artifact@v3

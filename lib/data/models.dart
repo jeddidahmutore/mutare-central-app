@@ -298,8 +298,8 @@ class Offering {
 
   final String fund; // Tithe, Offering, Building fund...
   final double amount;
-  final String currency; // USD | ZWG
-  final String method; // EcoCash, OneMoney, Card, Bank transfer
+  final String currency; // ZMW | USD (see Church.currencies)
+  final String method; // a mobile money service, Bank transfer or Card
   final String name;
   final String phone;
   final String church; // local church / district
@@ -323,7 +323,7 @@ class BankAccount {
     required this.accountName,
     required this.accountNumber,
     this.branch = '',
-    this.currency = 'USD',
+    this.currency = 'ZMW',
     this.swift = '',
   });
 
@@ -339,7 +339,7 @@ class BankAccount {
     accountName: m['accountName'] as String? ?? '',
     accountNumber: m['accountNumber'] as String? ?? '',
     branch: m['branch'] as String? ?? '',
-    currency: m['currency'] as String? ?? 'USD',
+    currency: m['currency'] as String? ?? 'ZMW',
     swift: m['swift'] as String? ?? '',
   );
 }
@@ -350,13 +350,15 @@ class GivingInfo {
     required this.funds,
     required this.instructions,
     this.banks = const [],
-    this.ecocashCode = '',
+    this.mobileMoneyCode = '',
   });
 
   final List<String> funds;
   final String instructions;
   final List<BankAccount> banks;
-  final String ecocashCode; // EcoCash merchant code
+
+  /// Merchant or till number members send mobile money to.
+  final String mobileMoneyCode;
 
   factory GivingInfo.fromMap(Map<String, dynamic> m) => GivingInfo(
     funds: List<String>.from(
@@ -367,7 +369,8 @@ class GivingInfo {
       for (final b in m['banks'] as List? ?? const [])
         BankAccount.fromMap(Map<String, dynamic>.from(b as Map)),
     ],
-    ecocashCode: m['ecocashCode'] as String? ?? '',
+    mobileMoneyCode:
+        m['mobileMoneyCode'] as String? ?? m['ecocashCode'] as String? ?? '',
   );
 }
 
@@ -387,7 +390,7 @@ class ShopItem {
   final String id;
   final String name;
   final String category; // Books | Pathfinder badges | Uniforms
-  final double price; // USD
+  final double price; // in Church.currency
   final String description;
   final List<String> sizes;
   final bool inStock;
@@ -455,7 +458,7 @@ class ShopOrder {
   final List<OrderLine> lines;
   final String name;
   final String phone;
-  final String payment; // Cash on collection | EcoCash | Bank transfer
+  final String payment; // Cash on collection | mobile money | Bank transfer
   final DateTime collectOn;
 
   double get total => lines.fold(0, (sum, l) => sum + l.total);

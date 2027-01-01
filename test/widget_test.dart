@@ -32,7 +32,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('Mutare Central'), findsOneWidget);
+    expect(find.text('Lusaka Central'), findsOneWidget);
     expect(find.text('VERSE OF THE DAY'), findsOneWidget);
     expect(find.text('Demo'), findsOneWidget);
     for (final label in ['Quarterly', 'Giving', 'Shop', 'Pathfinders']) {
@@ -145,9 +145,25 @@ void main() {
     await tester.tap(find.text('Review order'));
     await tester.pumpAndSettle();
     expect(find.text('Collect next Sabbath'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField).first, 'Tendai Moyo');
-    await tester.enterText(find.byType(TextFormField).last, '0771234567');
-    await tester.ensureVisible(find.textContaining('Place order'));
+    await tester.scrollUntilVisible(
+      find.textContaining('Place order'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full name'),
+      'Mwila Banda',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone number'),
+      '0971234567',
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Place order'));
     await tester.pump(const Duration(milliseconds: 500));

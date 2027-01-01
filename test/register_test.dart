@@ -87,7 +87,7 @@ void main() {
       final m = Member(
         id: 'x',
         name: 'Rumbidzai  Chitepo',
-        phone: '0772000000',
+        phone: '0972000000',
         gender: 'F',
         baptised: true,
         birthDate: DateTime(1990, 5, 4),
@@ -185,7 +185,7 @@ void main() {
     await signInAs(tester, 'clerk');
     expect(find.text('Orders'), findsNothing);
     await tapOn(tester, find.text('Register'));
-    expect(find.text('Chipo Mutasa'), findsOneWidget);
+    expect(find.text('Chanda Phiri'), findsOneWidget);
 
     await tester.tap(find.text('Add person'));
     await tester.pumpAndSettle();
@@ -201,20 +201,20 @@ void main() {
       find.byKey(const Key('member-name')),
       'Anotida Kuwana',
     );
-    await tester.enterText(find.byKey(const Key('member-phone')), '0779111222');
+    await tester.enterText(find.byKey(const Key('member-phone')), '0979111222');
     await tester.enterText(find.byKey(const Key('member-group')), 'Youth');
     await tapOn(tester, find.byKey(const Key('member-save')));
 
     final members = await tester.runAsync(() => repo.members().first);
     final added = members!.singleWhere((m) => m.name == 'Anotida Kuwana');
-    expect(added.phone, '0779111222');
+    expect(added.phone, '0979111222');
     expect(added.group, 'Youth');
     expect(added.status, 'member');
 
     await tester.enterText(find.byKey(const Key('member-search')), 'anotida');
     await tester.pumpAndSettle();
     expect(find.text('Anotida Kuwana'), findsOneWidget);
-    expect(find.text('Chipo Mutasa'), findsNothing);
+    expect(find.text('Chanda Phiri'), findsNothing);
   });
 
   testWidgets('clerk marks attendance for Sabbath', (tester) async {
@@ -226,8 +226,8 @@ void main() {
     // everyone, then tick two people and add a visitor.
     await tapOn(tester, find.text('Tick all'));
     await tapOn(tester, find.text('Clear all'));
-    await tapOn(tester, find.text('Chipo Mutasa'));
-    await tapOn(tester, find.text('Farai Ncube'));
+    await tapOn(tester, find.text('Bwalya Mwansa'));
+    await tapOn(tester, find.text('Chanda Phiri'));
     await tester.scrollUntilVisible(
       find.byTooltip('One more visitor'),
       -200,
@@ -251,10 +251,10 @@ void main() {
     await tapOn(tester, find.text('Attendance'));
     await tester.tap(find.text('Missing'));
     await tester.pumpAndSettle();
-    expect(find.text('Kudzai Makoni'), findsOneWidget);
-    expect(find.text('Tsitsi Marufu'), findsOneWidget);
+    expect(find.text('Mutale Chisenga'), findsOneWidget);
+    expect(find.text('Mapalo Sakala'), findsOneWidget);
     expect(find.textContaining('Missed 4 Sabbaths'), findsOneWidget);
-    expect(find.text('Tendai Moyo'), findsNothing);
+    expect(find.text('Mwila Banda'), findsNothing);
 
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
