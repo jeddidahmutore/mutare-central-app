@@ -4,6 +4,7 @@ import 'package:ezc_app/data/models.dart';
 import 'package:ezc_app/data/sample_data.dart';
 import 'package:ezc_app/screens/home_screen.dart';
 import 'package:ezc_app/services/hymnal_service.dart';
+import 'package:ezc_app/widgets/church_nav_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,14 +39,14 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.text('News'), findsNothing);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(ChurchNavBar), findsOneWidget);
   });
 
   testWidgets('bottom navigation switches to the hymnal', (tester) async {
     await pumpApp(tester);
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(ChurchNavBar),
         matching: find.text('Hymnal'),
       ),
     );

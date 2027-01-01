@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/church_repository.dart';
 import '../data/models.dart';
 import '../theme.dart';
+import '../widgets/church_nav_bar.dart';
 import '../widgets/common.dart';
 import 'admin_screen.dart';
 import 'announcements_screen.dart';
@@ -127,47 +128,32 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _index, children: _tabs),
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: Brand.blueA(0.08),
-              blurRadius: 16,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.music_note_outlined),
-              selectedIcon: Icon(Icons.music_note_rounded),
-              label: 'Hymnal',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.auto_stories_outlined),
-              selectedIcon: Icon(Icons.auto_stories_rounded),
-              label: 'Bible',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book_rounded),
-              label: 'Lesson',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.play_circle_outline_rounded),
-              selectedIcon: Icon(Icons.play_circle_rounded),
-              label: 'Sermons',
-            ),
-          ],
-        ),
+      bottomNavigationBar: ChurchNavBar(
+        index: _index,
+        onSelected: (i) => setState(() => _index = i),
+        items: const [
+          ChurchNavItem('Home', Icons.home_outlined, Icons.home_rounded),
+          ChurchNavItem(
+            'Hymnal',
+            Icons.music_note_outlined,
+            Icons.music_note_rounded,
+          ),
+          ChurchNavItem(
+            'Bible',
+            Icons.auto_stories_outlined,
+            Icons.auto_stories_rounded,
+          ),
+          ChurchNavItem(
+            'Lesson',
+            Icons.menu_book_outlined,
+            Icons.menu_book_rounded,
+          ),
+          ChurchNavItem(
+            'Sermons',
+            Icons.play_circle_outline_rounded,
+            Icons.play_circle_rounded,
+          ),
+        ],
       ),
     );
   }

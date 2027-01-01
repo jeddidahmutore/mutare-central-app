@@ -111,8 +111,16 @@ GOOGLE_APPLICATION_CREDENTIALS=service-account.json node make_admin.js clerk@exa
 
 Then: enable **Email/Password** sign-in in Firebase Authentication, `firebase deploy --only firestore:rules`, and for phone alerts `firebase deploy --only functions` (needs the Blaze plan; the free allowance covers a church this size).
 
-## Building the Android app
+## Website, web app and Android download (GitHub Pages)
 
-`.github/workflows/build-app.yml` runs the tests and builds `app-release.apk` on every push to GitHub
-(Actions tab → latest run → Artifacts). Locally: install Flutter and Android Studio, then `flutter build apk --release`.
+`site/` is the church website. `.github/workflows/site.yml` runs the tests on every push to `main`, builds the Android APK
+and the web app, and publishes them together on GitHub Pages:
+
+- `https://<owner>.github.io/<repo>/` - the website (what the app does, give, shop, install steps, QR code)
+- `https://<owner>.github.io/<repo>/app/` - the full app in the browser
+- `https://<owner>.github.io/<repo>/downloads/mutare-central.apk` - the Android install file
+
+Turn it on once in the repo: **Settings > Pages > Source: GitHub Actions**. Free accounts need the repo to be public.
+If the repo or account name changes, regenerate `site/img/qr.svg` for the new address.
+
 Before the Play Store, replace the debug signing in `android/app/build.gradle.kts` with the church's own upload key.
