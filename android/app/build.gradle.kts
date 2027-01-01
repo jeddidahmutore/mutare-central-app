@@ -5,6 +5,12 @@ plugins {
 }
 
 android {
+    // Lint's release check crashes inside plugin code (firebase_core); the
+    // Dart side is checked by `flutter analyze` in CI instead.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
     namespace = "org.ezc.ezc_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
