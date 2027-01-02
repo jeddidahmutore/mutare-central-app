@@ -8,8 +8,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F6F8F6">
 <link rel="icon" href="favicon.png">
-<link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/compat.css">
+<link rel="stylesheet" href="assets/ui.css?v=20270102b">
+<link rel="stylesheet" href="assets/compat.css?v=20270102b">
 <style>
 .login{max-width:440px;margin:0 auto}
 .acct{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -103,7 +103,7 @@ textarea{width:100%;font:600 16px Jakarta,sans-serif;color:var(--blue);padding:1
   </div>
   <div class="legal"><span>© Lusaka Central SDA Church</span><span>Names, numbers and payments on this site are samples for now.</span></div>
 </div></footer>
-<script src="assets/church.js"></script>
+<script src="assets/church.js?v=20270102b"></script>
 <script>
 const ROLES = {
   admin: { name: 'Church admin', who: 'Admin office', tabs: ['overview', 'members', 'attendance', 'giving', 'orders', 'news', 'programme', 'sermons', 'team'] },
@@ -432,6 +432,6 @@ seed();
 const role = sessionStorage.getItem('lc-role');
 role && ROLES[role] ? show(role, location.hash.slice(1)) : login();
 </script>
-<script src="assets/ui.js"></script>
+<script src="assets/ui.js?v=20270102b"></script>
 </body>
 </html>

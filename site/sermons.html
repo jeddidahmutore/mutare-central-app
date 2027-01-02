@@ -7,8 +7,8 @@
 <meta name="description" content="Watch sermons and church videos from Lusaka Central SDA Church.">
 <meta name="theme-color" content="#F6F8F6">
 <link rel="icon" href="favicon.png">
-<link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/compat.css">
+<link rel="stylesheet" href="assets/ui.css?v=20270102b">
+<link rel="stylesheet" href="assets/compat.css?v=20270102b">
 <style>
 .list a,.list button.li{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 4px;font:700 16px Jakarta,sans-serif;color:var(--blue);text-decoration:none;cursor:pointer}
 .list .li:hover,.list a:hover{background:var(--page)}
@@ -47,7 +47,7 @@
   </div>
   <div class="legal"><span>© Lusaka Central SDA Church</span><span>Names, numbers and payments on this site are samples for now.</span></div>
 </div></footer>
-<script src="assets/church.js"></script>
+<script src="assets/church.js?v=20270102b"></script>
 <script>
 (() => {
   const idOf = (u) => (String(u).match(/(?:youtu\.be\/|v=|embed\/|live\/)([\w-]{11})/) || [])[1];
@@ -59,6 +59,6 @@
     <iframe class="vid" src="https://www.youtube-nocookie.com/embed/${v.id}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`).join('');
 })();
 </script>
-<script src="assets/ui.js"></script>
+<script src="assets/ui.js?v=20270102b"></script>
 </body>
 </html>
