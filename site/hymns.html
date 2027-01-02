@@ -16,6 +16,7 @@
 .verse{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0}
 .chorus{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0;padding-left:16px;border-left:4px solid var(--gold);font-style:italic}
 .cur{background:#FFF6E3!important;border-radius:12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
 .vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;margin-top:10px;background:#000}
 </style>
 </head>
@@ -32,48 +33,112 @@
   <section class="head"><div class="wrap narrow">
     <div class="kicker">Hymnal</div>
     <h1>Sing <em>together</em></h1>
-    <p>282 well-loved hymns. Search by number, title or a line you remember.</p>
+    <p>Choose a hymnbook, then search by number, title or any line you remember, even if you don't have the words exactly right.</p>
   </div></section>
   <div class="wrap narrow" style="margin-top:-30px;position:relative">
-
-    <div class="box" id="view" hidden></div>
     <div class="box">
-      <label for="q" style="margin-top:0">Search the hymnal</label>
-      <input id="q" placeholder="e.g. 18, Amazing grace, blessed assurance" autocomplete="off">
+      <div class="seg" role="group" aria-label="Hymnbook" id="books"></div>
+      <div style="display:flex;gap:10px;align-items:end;margin-top:6px">
+        <div style="flex:1"><label for="q">Search</label>
+        <input id="q" type="search" placeholder="Number, title or a line" autocomplete="off" enterkeyhint="search"></div>
+        <div><label for="lang">Language</label>
+        <select id="lang" style="width:auto"></select></div>
+      </div>
       <p class="hint" id="count" style="margin-top:8px"></p>
-      <div class="list" id="list" style="margin-top:6px"></div>
     </div>
+    <div class="box" id="view" hidden></div>
+    <div class="box" style="padding:8px 16px"><div class="list" id="list"></div>
+      <button class="btn btn-ghost btn-wide" id="more" hidden style="margin:10px 0">Show more</button></div>
+    <p class="hint" style="margin:0 6px 20px">Christ in Song (1908) and the hymns under "More hymns" are public domain. The SDA Hymnal is copyrighted, so only its numbers and titles are listed; where a hymn is old enough to be public domain, its public-domain words are shown. More languages, such as Nyanja, Bemba and Tonga, can be added once the church has permission to use those hymnbooks.</p>
   </div>
 </main>
 <footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
 <script>
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Hymnbooks and the languages each one has. Add a language here once its
+// words are in data/<book>-<lang>.json.
+const BOOKS = [
+  { id: 'sdah', name: 'SDA Hymnal', langs: { en: 'data/sdah-en.json' } },
+  { id: 'cis', name: 'Christ in Song', langs: { en: 'data/cis-en.json' } },
+  { id: 'more', name: 'More hymns', langs: { en: 'data/hymns.json' } },
+];
+const LANGS = { en: 'English', ny: 'Nyanja', bem: 'Bemba', to: 'Tonga', sn: 'Shona', sw: 'Swahili' };
+const STOP = new Set('the a an to on of and in im i my is be for me we our o oh thy thee at it its'.split(' '));
+const norm = (s) => String(s || '').toLowerCase().replace(/[’'`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const near = (a, b) => {
+  if (a[0] !== b[0] || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++e > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return e + (a.length - i) + (b.length - j) <= 1;
+};
+const has = (set, t) => { if (set.has(t)) return true; for (const w of set) { if (t.length >= 3 && w.startsWith(t)) return true; if (t.length >= 4 && near(t, w)) return true; } return false; };
+const cache = {};
+let book = localStorage.getItem('hymnbook') || 'sdah', lang = localStorage.getItem('hymnlang') || 'en', hymns = [], shown = 60;
+const $ = (id) => document.getElementById(id);
 
-(async () => {
-  const hymns = await (await fetch('data/hymns.json')).json();
-  const $ = (id) => document.getElementById(id);
-  const show = (n) => {
-    const h = hymns[n - 1]; if (!h) return;
-    $('view').hidden = false;
-    $('view').innerHTML = `<p class="hint">Hymn ${n} · ${esc(h.category || '')}</p><h2 style="font-size:26px">${esc(h.title)}</h2>
-      ${h.verses.map((v, i) => `<p class="verse"><b style="font-family:Jakarta;color:#B7862B">${i + 1}</b>  ${esc(v.replace(/\\/g, '\n'))}</p>${h.chorus && i === 0 ? `<p class="chorus">${esc(h.chorus)}</p>` : ''}`).join('')}
-      ${h.author ? `<p class="hint">Words: ${esc(h.author)}</p>` : ''}
-      <div class="actions"><button class="btn btn-ghost" id="prev" ${n === 1 ? 'disabled' : ''}>Previous</button><button class="btn btn-ghost" id="nxt" ${n === hymns.length ? 'disabled' : ''}>Next</button></div>`;
-    $('prev').onclick = () => show(n - 1); $('nxt').onclick = () => show(n + 1);
-    history.replaceState(null, '', '#' + n);
-    $('view').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-  const draw = () => {
-    const q = $('q').value.trim().toLowerCase();
-    const hits = hymns.map((h, i) => ({ h, n: i + 1 })).filter(({ h, n }) => !q || String(n) === q ||
-      h.title.toLowerCase().includes(q) || h.verses.join(' ').toLowerCase().includes(q) || (h.chorus || '').toLowerCase().includes(q));
-    $('count').textContent = q ? `${hits.length} found` : `${hymns.length} hymns`;
-    $('list').innerHTML = hits.slice(0, 300).map(({ h, n }) => `<button class="li" data-n="${n}"><span style="display:flex;gap:12px;align-items:center"><span class="num">${n}</span>${esc(h.title)}</span><small>${esc(h.category || '')}</small></button>`).join('');
-    $('list').querySelectorAll('[data-n]').forEach((b) => b.onclick = () => show(+b.dataset.n));
-  };
-  $('q').oninput = draw; draw();
+async function load() {
+  const b = BOOKS.find((x) => x.id === book) || BOOKS[0];
+  if (!b.langs[lang]) lang = 'en';
+  $('lang').innerHTML = Object.keys(b.langs).map((l) => `<option value="${l}" ${l === lang ? 'selected' : ''}>${LANGS[l] || l}</option>`).join('');
+  $('books').innerHTML = BOOKS.map((x) => `<button type="button" class="chip" aria-pressed="${x.id === book}" data-b="${x.id}">${x.name}</button>`).join('');
+  $('books').querySelectorAll('[data-b]').forEach((btn) => btn.onclick = () => { book = btn.dataset.b; localStorage.setItem('hymnbook', book); $('view').hidden = true; load(); });
+  $('count').textContent = 'Loading…';
+  const url = b.langs[lang];
+  const raw = cache[url] || (cache[url] = await (await fetch(url)).json());
+  hymns = raw.map((h, i) => {
+    const n = h.n || i + 1, verses = h.verses || null;
+    const titleN = norm(h.title), all = norm([h.title, h.author, ...(verses || []), h.chorus].join(' '));
+    return { ...h, n, verses, ix: { titleN, all, t: new Set(titleN.split(' ')), f: new Set(norm([(verses || [])[0], h.chorus].join(' ')).split(' ')), a: new Set(all.split(' ')) } };
+  });
+  shown = 60; draw();
   const start = parseInt(location.hash.slice(1)); if (start) show(start);
-})();
+}
+function search(qRaw) {
+  const q = norm(qRaw); if (!q) return hymns;
+  const num = /^\d+$/.test(q) ? +q : null;
+  const words = q.split(' '); let toks = words.filter((w) => !STOP.has(w)); if (!toks.length) toks = words;
+  const need = toks.length <= 2 ? toks.length : Math.ceil(toks.length * 0.67);
+  const out = [];
+  for (const h of hymns) {
+    if (num !== null && h.n === num) { out.push([h, 1e4]); continue; }
+    const hitA = toks.filter((t) => has(h.ix.a, t)).length; if (hitA < need) continue;
+    const hitT = toks.filter((t) => has(h.ix.t, t)).length, hitF = toks.filter((t) => has(h.ix.f, t)).length;
+    let sc = (100 * hitT + 60 * hitF + 40 * hitA) / toks.length;
+    if (h.ix.titleN.includes(q)) sc += 200; if (h.ix.all.includes(q)) sc += 80;
+    out.push([h, sc]);
+  }
+  return out.sort((a, b) => b[1] - a[1] || a[0].n - b[0].n).map((x) => x[0]);
+}
+function draw() {
+  const res = search($('q').value);
+  const bname = BOOKS.find((x) => x.id === book).name;
+  $('count').textContent = $('q').value.trim() ? `${res.length} found in ${bname}` : `${hymns.length} hymns in ${bname}`;
+  $('list').innerHTML = res.slice(0, shown).map((h) => `<button class="li" data-n="${h.n}"><span style="display:flex;gap:12px;align-items:center"><span class="num">${h.n}</span>${esc(h.title)}</span>${h.verses ? '' : '<small>Title only</small>'}</button>`).join('') || '<p class="hint" style="padding:14px 4px">No hymn found. Try fewer words, or a line from the chorus.</p>';
+  $('list').querySelectorAll('[data-n]').forEach((b) => b.onclick = () => show(+b.dataset.n));
+  $('more').hidden = res.length <= shown;
+}
+function show(n) {
+  const i = hymns.findIndex((h) => h.n === n); const h = hymns[i]; if (!h) return;
+  const bname = BOOKS.find((x) => x.id === book).name;
+  $('view').hidden = false;
+  const body = h.verses
+    ? h.verses.map((v, k) => `<p class="verse"><b style="font-family:Jakarta;color:#B7862B">${k + 1}</b>  ${esc(v)}</p>${h.chorus && k === 0 ? `<p class="chorus">${esc(h.chorus)}</p>` : ''}`).join('')
+    : `<p class="verse" style="font-family:Jakarta;font-size:16px">The words of this hymn are under copyright, so they can't be shown here. Sing it from your SDA Hymnal, number ${h.n}.</p>`;
+  $('view').innerHTML = `<p class="hint">${esc(bname)} · ${h.n}</p><h2 style="font-size:26px">${esc(h.title)}</h2>${body}
+    ${h.author ? `<p class="hint">Words: ${esc(h.author)}</p>` : ''}${book === 'sdah' && h.verses ? '<p class="hint">Public-domain words; your hymnbook may differ slightly.</p>' : ''}
+    <div class="actions"><button class="btn btn-ghost" id="prev" ${i === 0 ? 'disabled' : ''}>Previous</button><button class="btn btn-ghost" id="nxt" ${i === hymns.length - 1 ? 'disabled' : ''}>Next</button></div>`;
+  $('prev').onclick = () => show(hymns[i - 1].n); $('nxt').onclick = () => show(hymns[i + 1].n);
+  history.replaceState(null, '', '#' + n);
+  $('view').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(() => { shown = 60; draw(); }, 120); };
+$('more').onclick = () => { shown += 100; draw(); };
+$('lang').onchange = () => { lang = $('lang').value; localStorage.setItem('hymnlang', lang); load(); };
+load();
 </script>
 </body>
 </html>

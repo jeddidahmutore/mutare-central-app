@@ -38,7 +38,9 @@ class Hymn {
     number: (m['number'] as num?)?.toInt() ?? 0,
     title: m['title'] as String? ?? '',
     verses: List<String>.from(m['verses'] as List? ?? const []),
-    chorus: m['chorus'] as String?,
+    chorus: (m['chorus'] as String?)?.isEmpty ?? true
+        ? null
+        : m['chorus'] as String,
     category: m['category'] as String? ?? '',
     author: m['author'] as String? ?? '',
   );

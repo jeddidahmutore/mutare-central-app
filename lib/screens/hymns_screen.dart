@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/church_repository.dart';
 import '../data/models.dart';
+import '../services/hymn_search.dart';
+import '../services/hymnal_service.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -15,22 +17,74 @@ class HymnsScreen extends StatefulWidget {
 class _HymnsScreenState extends State<HymnsScreen> {
   String _query = '';
   String? _category;
-  late final Stream<List<Hymn>> _hymns = context.repo.hymns();
+  String _book = 'sdah';
+  String _language = 'English';
+  late Stream<List<Hymn>> _hymns = _streamFor();
 
-  bool _matches(Hymn h) {
-    if (_category != null && h.category != _category) return false;
-    final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return true;
-    return h.number.toString() == q ||
-        h.title.toLowerCase().contains(q) ||
-        h.author.toLowerCase().contains(q) ||
-        h.verses.any((v) => v.toLowerCase().contains(q));
-  }
+  Stream<List<Hymn>> _streamFor() => _book == 'more'
+      ? context.repo.hymns()
+      : HymnalService.bookStream(_book, _language);
+
+  void _pickBook(String id) => setState(() {
+    _book = id;
+    _category = null;
+    _hymns = _streamFor();
+  });
+
+  List<Hymn> _filter(List<Hymn> all) => searchHymns([
+    for (final h in all)
+      if (_category == null || h.category == _category) h,
+  ], _query);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Hymnal')),
+      appBar: AppBar(
+        title: const Text('Hymnal'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Language',
+            initialValue: _language,
+            onSelected: (v) => setState(() {
+              _language = v;
+              _hymns = _streamFor();
+            }),
+            itemBuilder: (_) => [
+              for (final l
+                  in hymnbooks.firstWhere((b) => b.id == _book).languages)
+                PopupMenuItem(value: l, child: Text(l)),
+              const PopupMenuItem(
+                enabled: false,
+                child: Text(
+                  'More languages can be added once the church '
+                  'has permission for those hymnbooks.',
+                ),
+              ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.translate_rounded,
+                    color: Brand.gold,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _language,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
       body: StreamBuilder<List<Hymn>>(
         stream: _hymns,
         builder: (context, snap) {
@@ -38,13 +92,55 @@ class _HymnsScreenState extends State<HymnsScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           final all = snap.data!;
-          final categories = {
-            for (final h in all)
-              if (h.category.isNotEmpty) h.category,
-          }.toList()..sort();
-          final hymns = all.where(_matches).toList();
+          // The most-used topics, so the chips stay a short list.
+          final counts = <String, int>{};
+          for (final h in all) {
+            if (h.category.isNotEmpty) {
+              counts[h.category] = (counts[h.category] ?? 0) + 1;
+            }
+          }
+          final categories =
+              (counts.keys.toList()
+                    ..sort((a, b) => counts[b]!.compareTo(counts[a]!)))
+                  .take(12)
+                  .toList()
+                ..sort();
+          final hymns = _filter(all);
           return Column(
             children: [
+              Container(
+                color: Brand.blue,
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          children: [
+                            for (final b in hymnbooks)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text(b.name),
+                                  selected: _book == b.id,
+                                  showCheckmark: false,
+                                  selectedColor: Brand.gold,
+                                  visualDensity: VisualDensity.compact,
+                                  labelPadding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  onSelected: (_) => _pickBook(b.id),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               Container(
                 color: Brand.blue,
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -62,26 +158,27 @@ class _HymnsScreenState extends State<HymnsScreen> {
                   ),
                 ),
               ),
-              SizedBox(
-                height: 56,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  children: [
-                    for (final c in [null, ...categories])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(c ?? 'All'),
-                          selected: _category == c,
-                          showCheckmark: false,
-                          onSelected: (_) => setState(() => _category = c),
+              if (categories.isNotEmpty)
+                SizedBox(
+                  height: 56,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    children: [
+                      for (final c in [null, ...categories])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(c ?? 'All'),
+                            selected: _category == c,
+                            showCheckmark: false,
+                            onSelected: (_) => setState(() => _category = c),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
               Expanded(
                 child: hymns.isEmpty
                     ? const MessageView(
@@ -142,7 +239,9 @@ class _HymnTile extends StatelessWidget {
                     Text(
                       [
                         if (hymn.author.isNotEmpty) hymn.author,
-                        '${hymn.verses.length} verses',
+                        hymn.verses.isEmpty
+                            ? 'Title only'
+                            : '${hymn.verses.length} verses',
                       ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -299,10 +398,16 @@ class _HymnPage extends StatelessWidget {
           spacing: 8,
           children: [
             if (h.category.isNotEmpty) Pill(h.category),
-            Pill('${h.verses.length} verses'),
+            if (h.verses.isNotEmpty) Pill('${h.verses.length} verses'),
           ],
         ),
         const SizedBox(height: 24),
+        if (h.verses.isEmpty)
+          Text(
+            'The words of this hymn are under copyright, so they can\'t be '
+            'shown here. Sing it from your SDA Hymnal, number ${h.number}.',
+            style: style,
+          ),
         for (var i = 0; i < h.verses.length; i++) ...[
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

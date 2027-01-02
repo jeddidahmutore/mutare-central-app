@@ -47,6 +47,11 @@
 </main>
 <footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
 <script>
+// On a phone the screen is already phone-sized: open the app directly.
+if (innerWidth < 600) {
+  const sc = new URLSearchParams(location.search).get('screen');
+  location.replace('app/' + (sc ? '#/' + sc : ''));
+}
 (() => {
   const screens = [['Home', ''], ['Hymnal', 'hymns'], ['Bible', 'bible'], ['Lesson', 'quarterly'], ['Sermons', 'videos'], ['Announcements', 'announcements'], ['Give', 'giving'], ['Shop', 'shop']];
   const el = document.getElementById('screens');

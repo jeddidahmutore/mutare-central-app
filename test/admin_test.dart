@@ -163,6 +163,7 @@ void main() {
     carouselAutoAdvance = false;
     youtubeTitleLookup = (_) async => 'Looked-up sermon title';
     await tester.runAsync(HymnalService.load);
+    await tester.runAsync(() => HymnalService.book('sdah'));
     final repo = DemoRepository();
     await tester.pumpWidget(EzcApp(repository: repo));
     await tester.pumpAndSettle();

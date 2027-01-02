@@ -19,6 +19,7 @@ void main() {
     addTearDown(tester.view.reset);
     carouselAutoAdvance = false;
     await tester.runAsync(HymnalService.load);
+    await tester.runAsync(() => HymnalService.book('sdah'));
     await tester.pumpWidget(EzcApp(repository: DemoRepository()));
     await tester.pumpAndSettle();
   }
@@ -51,7 +52,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Search 282 hymns'), findsOneWidget);
+    expect(find.textContaining('Search 695 hymns'), findsOneWidget);
+    await tester.ensureVisible(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Search 1170 hymns'), findsOneWidget);
   });
 
   testWidgets('hymn search filters by title', (tester) async {
@@ -66,6 +72,10 @@ void main() {
   testWidgets('swiping moves to the next hymn', (tester) async {
     await pumpApp(tester);
     await open(tester, '/hymns');
+    await tester.ensureVisible(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'abide');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Abide, O Dearest Jesus'));

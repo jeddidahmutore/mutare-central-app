@@ -137,6 +137,7 @@ void main() {
     addTearDown(tester.view.reset);
     carouselAutoAdvance = false;
     await tester.runAsync(HymnalService.load);
+    await tester.runAsync(() => HymnalService.book('sdah'));
     final repo = DemoRepository();
     await tester.pumpWidget(EzcApp(repository: repo));
     await tester.pumpAndSettle();
