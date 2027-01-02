@@ -5,14 +5,14 @@ import 'package:material_ui/material_ui.dart';
 /// The whole app uses three colours: deep blue, gold and white.
 /// Softer shades are the same deep blue at lower opacity.
 class Brand {
-  static const blue = Color(0xFF0B2A6F); // deep blue
+  static const blue = Color(0xFF0B3A30); // deep cool green (name kept for history)
   static const gold = Color(0xFFE8B04A); // gold
   static const white = Color(0xFFFFFFFF);
 
   static Color blueA(double opacity) => blue.withValues(alpha: opacity);
   static Color whiteA(double opacity) => white.withValues(alpha: opacity);
 
-  static const page = Color(0xFFF6F7FB); // white with a hint of blue
+  static const page = Color(0xFFF6F8F6); // white with a hint of green
   static const lineFont = 'Lora'; // serif for hymns and scripture
 }
 
@@ -27,7 +27,7 @@ ThemeData buildTheme(Brightness brightness) {
     onSecondary: Brand.blue,
     error: Brand.gold,
     onError: Brand.blue,
-    surface: dark ? const Color(0xFF0F2550) : Brand.white,
+    surface: dark ? const Color(0xFF0F3A31) : Brand.white,
     onSurface: fg,
     onSurfaceVariant: fg.withValues(alpha: 0.65),
     outline: fg.withValues(alpha: 0.18),

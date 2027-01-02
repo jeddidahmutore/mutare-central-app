@@ -4,96 +4,88 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hymnal · Lusaka Central SDA Church</title>
-<meta name="description" content="Public-domain hymns to sing at Lusaka Central SDA Church, with search by title, number or words.">
-<meta name="theme-color" content="#0B2A6F">
+<meta name="description" content="The SDA Hymnal and Christ in Song. Search by number, title or any line you remember.">
+<meta name="theme-color" content="#F6F8F6">
 <link rel="icon" href="favicon.png">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
 <style>
-.list a,.list button.li{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 4px;font:700 16px Jakarta,sans-serif;color:var(--blue);text-decoration:none;cursor:pointer}
-.list .li:hover,.list a:hover{background:var(--page)}
-.list small{color:var(--soft);font-weight:600}
-.num{min-width:38px;height:38px;border-radius:12px;background:var(--blue);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
-.verse{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0}
-.chorus{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0;padding-left:16px;border-left:4px solid var(--gold);font-style:italic}
-.cur{background:#FFF6E3!important;border-radius:12px}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
-.vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;margin-top:10px;background:#000}
+.tools{position:sticky;top:78px;z-index:5;background:var(--bg);padding:10px 0 14px}
+.searchbox{position:relative;margin-top:12px}
+.searchbox input{padding:16px 18px 16px 50px;border-radius:999px;font-size:17px;box-shadow:var(--shadow-sm)}
+.searchbox svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:var(--muted)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--muted)}
+.meta select{width:auto;padding:8px 12px;font-size:14px;border-radius:999px}
+.meta button{background:none;border:0;font:800 14px Jakarta,sans-serif;color:var(--accent);cursor:pointer}
+.list{display:grid;gap:8px;touch-action:pan-y}
+.li{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px 16px;font:700 16px Jakarta,sans-serif;color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.li:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.li .n{min-width:46px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.li .t{flex:1}
+.li small{color:var(--muted);font-weight:600;font-size:13px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(13,33,55,.35);display:flex;justify-content:center;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.open{opacity:1;pointer-events:auto}
+.reader{background:var(--paper);width:min(760px,100%);max-height:92vh;border-radius:32px 32px 0 0;overflow:auto;padding:22px 28px 40px;transform:translateY(40px);transition:transform .35s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+.sheet.open .reader{transform:none}
+@media(min-width:800px){.sheet{align-items:center}.reader{border-radius:32px;max-height:86vh}}
+.reader .top{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-22px;background:var(--paper);padding:10px 0;margin-top:-10px}
+.reader h2{font-size:clamp(26px,4vw,36px);margin:6px 0 18px}
+.reader .bn{font-family:Lora,Georgia,serif;font-size:56px;line-height:1;color:var(--accent)}
+.verse{font-family:Lora,Georgia,serif;font-size:20px;line-height:1.75;white-space:pre-line;margin:16px 0;display:flex;gap:14px}
+.verse b{font-family:Jakarta,sans-serif;font-size:14px;color:var(--accent);min-width:18px;padding-top:6px}
+.chorus{font-family:Lora,Georgia,serif;font-size:20px;line-height:1.75;white-space:pre-line;margin:16px 0 16px 32px;padding-left:16px;border-left:3px solid var(--accent);font-style:italic}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;cursor:pointer;font-size:18px;color:var(--ink)}
+.iconbtn:disabled{opacity:.35}
+.size{display:flex;gap:6px}
 </style>
-<link rel="stylesheet" href="assets/chrome.css">
 </head>
-<body><header class="nav"><div class="wrap">
-  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
-  <nav class="nav-links" aria-label="Main">
-    <a href="./">Home</a>
-    <a href="programme.html">This Sabbath</a>
-    <a href="hymns.html" aria-current="page">Hymnal</a>
-    <a href="sermons.html">Sermons</a>
-    <a href="announcements.html">News</a>
-    <a href="give.html">Give</a>
-    <a href="shop.html">Shop</a>
-    <details class="more"><summary>More</summary><div class="menu">
-      <a href="bible.html">Bible</a>
-      <a href="lesson.html">Sabbath School lesson</a>
-      <a href="egw.html">Ellen G. White</a>
-      <a href="about.html">Visit us</a>
-      <a href="staff.html">Staff sign in</a>
-    </div></details>
-    <a class="btn btn-gold" href="app.html">Get the app</a>
-  </nav>
-  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu">
-      <a href="./">Home</a>
-      <a href="programme.html">This Sabbath</a>
-      <a href="hymns.html" aria-current="page">Hymnal</a>
-      <a href="sermons.html">Sermons</a>
-      <a href="announcements.html">News</a>
-      <a href="give.html">Give</a>
-      <a href="shop.html">Shop</a>
-      <a href="bible.html">Bible</a>
-      <a href="lesson.html">Sabbath School lesson</a>
-      <a href="egw.html">Ellen G. White</a>
-      <a href="about.html">Visit us</a>
-      <a href="staff.html">Staff sign in</a>
-      <a class="btn btn-gold" href="app.html">Get the app</a>
-  </div></details>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a>
+  <nav class="pill" aria-label="Main"><a href="./">Home</a><a href="programme.html">Today</a><a href="hymns.html" aria-current="page">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><details class="more"><summary>More</summary><div class="menu"><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html">My receipts</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div></details></nav>
+  <div class="nav-cta"><a class="btn btn-light btn-sm" href="staff.html">Staff</a><a class="btn btn-dark btn-sm" href="app.html">Get the app</a>
+  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu"><a href="./">Home</a><a href="programme.html">Today</a><a href="hymns.html" aria-current="page">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html">My receipts</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div></details></div>
 </div></header>
 <main>
-  <section class="head"><div class="wrap narrow">
-    <div class="kicker">Hymnal</div>
-    <h1>Sing <em>together</em></h1>
-    <p>Choose a hymnbook, then search by number, title or any line you remember, even if you don't have the words exactly right.</p>
-  </div></section>
-  <div class="wrap narrow" style="margin-top:-30px;position:relative">
-    <div class="box">
-      <div class="seg" role="group" aria-label="Hymnbook" id="books"></div>
-      <div style="display:flex;gap:10px;align-items:end;margin-top:6px">
-        <div style="flex:1"><label for="q">Search</label>
-        <input id="q" type="search" placeholder="Number, title or a line" autocomplete="off" enterkeyhint="search"></div>
-        <div><label for="lang">Language</label>
-        <select id="lang" style="width:auto"></select></div>
-      </div>
-      <p class="hint" id="count" style="margin-top:8px"></p>
-    </div>
-    <div class="box" id="view" hidden></div>
-    <div class="box" style="padding:8px 16px"><div class="list" id="list"></div>
-      <button class="btn btn-ghost btn-wide" id="more" hidden style="margin:10px 0">Show more</button></div>
-    <p class="hint" style="margin:0 6px 20px">Christ in Song (1908) and the hymns under "More hymns" are public domain. The SDA Hymnal is copyrighted, so only its numbers and titles are listed; where a hymn is old enough to be public domain, its public-domain words are shown. More languages, such as Nyanja, Bemba and Tonga, can be added once the church has permission to use those hymnbooks.</p>
+<div class="phead">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Hymnal</span>
+    <h1>Sing <span class="serif" style="font-style:italic;color:var(--accent)">together</span></h1>
+    <p class="lead">Slide between the SDA Hymnal and Christ in Song, then search by number, title or any line you remember.</p>
   </div>
+</div>
+<div class="wrap narrow">
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Hymnbook" id="books" tabindex="0">
+      <button type="button" data-v="sdah">SDA Hymnal</button>
+      <button type="button" data-v="cis">Christ in Song</button>
+    </div>
+    <div class="searchbox"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input id="q" type="search" placeholder="Number, title or a line" autocomplete="off" enterkeyhint="search" aria-label="Search hymns"></div>
+    <div class="meta"><span id="count">Loading…</span><span style="display:flex;gap:10px;align-items:center"><button id="morebtn" type="button">More hymns</button><select id="lang" aria-label="Language"></select></span></div>
+  </div>
+  <div class="list" id="list"></div>
+  <button class="btn btn-ghost" id="more" hidden style="width:100%;margin-top:14px">Show more</button>
+  <p class="muted small" style="margin:26px 4px">Christ in Song (1908) and "More hymns" are public domain. The SDA Hymnal is copyrighted, so only its numbers and titles are listed, with public-domain words where a hymn is old enough. Other languages, such as Nyanja, Bemba and Tonga, will be added once the church has permission for those hymnbooks.</p>
+</div>
 </main>
-<footer><div class="wrap foot">
-  <div><strong>Lusaka Central SDA Church</strong><br>Seventh-day Adventist Church, Lusaka, Zambia<br><span class="hint-l">Sabbath School 09:00 · Divine Service 11:00</span></div>
-  <div><strong>Worship</strong><br><a href="programme.html">This Sabbath</a><br><a href="hymns.html">Hymnal</a><br><a href="sermons.html">Sermons</a><br><a href="lesson.html">Lesson</a></div>
-  <div><strong>Church</strong><br><a href="announcements.html">News</a><br><a href="give.html">Give</a><br><a href="shop.html">Shop</a><br><a href="about.html">Visit us</a></div>
-  <div><strong>More</strong><br><a href="app.html">Get the app</a><br><a href="staff.html">Staff sign in</a><br><a href="egw.html">Ellen G. White</a></div>
+<div class="sheet" id="sheet" aria-hidden="true"><div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="rt"></div></div>
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="brand" href="./" style="margin-bottom:14px"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a><p>Worshipping, learning and serving together in Lusaka, Zambia.</p><p style="margin-top:10px;color:var(--ink)"><b>Sabbath School 09:00 · Divine Service 11:00</b></p></div>
+    <div><strong>Worship</strong><a href="programme.html">Today's programme</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="lesson.html">Lesson</a></div>
+    <div><strong>Church</strong><a href="announcements.html">News</a><a href="receipts.html">My receipts</a><a href="give.html">Give</a><a href="shop.html">Shop</a></div>
+    <div><strong>Connect</strong><a href="about.html">Visit us</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div>
+  </div>
+  <div class="legal"><span>© Lusaka Central SDA Church</span><span>Names, numbers and payments on this site are samples for now.</span></div>
 </div></footer>
+<script src="assets/church.js"></script>
+<script src="assets/ui.js"></script>
 <script>
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// Hymnbooks and the languages each one has. Add a language here once its
-// words are in data/<book>-<lang>.json.
-const BOOKS = [
-  { id: 'sdah', name: 'SDA Hymnal', langs: { en: 'data/sdah-en.json' } },
-  { id: 'cis', name: 'Christ in Song', langs: { en: 'data/cis-en.json' } },
-  { id: 'more', name: 'More hymns', langs: { en: 'data/hymns.json' } },
-];
+const BOOKS = {
+  sdah: { name: 'SDA Hymnal', langs: { en: 'data/sdah-en.json' } },
+  cis: { name: 'Christ in Song', langs: { en: 'data/cis-en.json' } },
+  more: { name: 'More hymns', langs: { en: 'data/hymns.json' } },
+};
 const LANGS = { en: 'English', ny: 'Nyanja', bem: 'Bemba', to: 'Tonga', sn: 'Shona', sw: 'Swahili' };
 const STOP = new Set('the a an to on of and in im i my is be for me we our o oh thy thee at it its'.split(' '));
 const norm = (s) => String(s || '').toLowerCase().replace(/[’'`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -109,25 +101,26 @@ const near = (a, b) => {
 };
 const has = (set, t) => { if (set.has(t)) return true; for (const w of set) { if (t.length >= 3 && w.startsWith(t)) return true; if (t.length >= 4 && near(t, w)) return true; } return false; };
 const cache = {};
-let book = localStorage.getItem('hymnbook') || 'sdah', lang = localStorage.getItem('hymnlang') || 'en', hymns = [], shown = 60;
+let book = localStorage.getItem('hymnbook') || 'sdah', lang = localStorage.getItem('hymnlang') || 'en', hymns = [], shown = 60, results = [], cur = -1, font = +localStorage.getItem('hymnfont') || 20;
+if (!BOOKS[book]) book = 'sdah';
 const $ = (id) => document.getElementById(id);
+const seg = segToggle($('books'), book, (v) => pick(v));
 
+function pick(v) { book = v; localStorage.setItem('hymnbook', v); $('morebtn').textContent = v === 'more' ? 'Back to hymnbooks' : 'More hymns'; $('books').style.opacity = v === 'more' ? .5 : 1; load(); }
 async function load() {
-  const b = BOOKS.find((x) => x.id === book) || BOOKS[0];
+  const b = BOOKS[book];
   if (!b.langs[lang]) lang = 'en';
   $('lang').innerHTML = Object.keys(b.langs).map((l) => `<option value="${l}" ${l === lang ? 'selected' : ''}>${LANGS[l] || l}</option>`).join('');
-  $('books').innerHTML = BOOKS.map((x) => `<button type="button" class="chip" aria-pressed="${x.id === book}" data-b="${x.id}">${x.name}</button>`).join('');
-  $('books').querySelectorAll('[data-b]').forEach((btn) => btn.onclick = () => { book = btn.dataset.b; localStorage.setItem('hymnbook', book); $('view').hidden = true; load(); });
   $('count').textContent = 'Loading…';
   const url = b.langs[lang];
   const raw = cache[url] || (cache[url] = await (await fetch(url)).json());
   hymns = raw.map((h, i) => {
-    const n = h.n || i + 1, verses = h.verses || null;
+    const n = h.number || h.n || i + 1, verses = h.verses && h.verses.length ? h.verses : null;
     const titleN = norm(h.title), all = norm([h.title, h.author, ...(verses || []), h.chorus].join(' '));
     return { ...h, n, verses, ix: { titleN, all, t: new Set(titleN.split(' ')), f: new Set(norm([(verses || [])[0], h.chorus].join(' ')).split(' ')), a: new Set(all.split(' ')) } };
   });
   shown = 60; draw();
-  const start = parseInt(location.hash.slice(1)); if (start) show(start);
+  const start = parseInt(location.hash.slice(1)); if (start) open(start);
 }
 function search(qRaw) {
   const q = norm(qRaw); if (!q) return hymns;
@@ -146,31 +139,43 @@ function search(qRaw) {
   return out.sort((a, b) => b[1] - a[1] || a[0].n - b[0].n).map((x) => x[0]);
 }
 function draw() {
-  const res = search($('q').value);
-  const bname = BOOKS.find((x) => x.id === book).name;
-  $('count').textContent = $('q').value.trim() ? `${res.length} found in ${bname}` : `${hymns.length} hymns in ${bname}`;
-  $('list').innerHTML = res.slice(0, shown).map((h) => `<button class="li" data-n="${h.n}"><span style="display:flex;gap:12px;align-items:center"><span class="num">${h.n}</span>${esc(h.title)}</span>${h.verses ? '' : '<small>Title only</small>'}</button>`).join('') || '<p class="hint" style="padding:14px 4px">No hymn found. Try fewer words, or a line from the chorus.</p>';
-  $('list').querySelectorAll('[data-n]').forEach((b) => b.onclick = () => show(+b.dataset.n));
-  $('more').hidden = res.length <= shown;
+  results = search($('q').value);
+  const bname = BOOKS[book].name;
+  $('count').textContent = $('q').value.trim() ? `${results.length} found in ${bname}` : `${hymns.length} hymns in ${bname}`;
+  $('list').innerHTML = results.slice(0, shown).map((h, i) => `<button class="li" data-i="${i}"><span class="n">${h.n}</span><span class="t">${esc(h.title)}</span>${h.verses ? '' : '<small>Title only</small>'}</button>`).join('') || '<p class="muted" style="padding:20px 4px">No hymn found. Try fewer words, or a line from the chorus.</p>';
+  $('more').hidden = results.length <= shown;
 }
-function show(n) {
-  const i = hymns.findIndex((h) => h.n === n); const h = hymns[i]; if (!h) return;
-  const bname = BOOKS.find((x) => x.id === book).name;
-  $('view').hidden = false;
+$('list').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) openAt(+b.dataset.i); });
+function open(n) { const i = results.findIndex((h) => h.n === n); if (i >= 0) openAt(i); }
+function openAt(i) {
+  cur = i; const h = results[i]; if (!h) return;
   const body = h.verses
-    ? h.verses.map((v, k) => `<p class="verse"><b style="font-family:Jakarta;color:#B7862B">${k + 1}</b>  ${esc(v)}</p>${h.chorus && k === 0 ? `<p class="chorus">${esc(h.chorus)}</p>` : ''}`).join('')
-    : `<p class="verse" style="font-family:Jakarta;font-size:16px">The words of this hymn are under copyright, so they can't be shown here. Sing it from your SDA Hymnal, number ${h.n}.</p>`;
-  $('view').innerHTML = `<p class="hint">${esc(bname)} · ${h.n}</p><h2 style="font-size:26px">${esc(h.title)}</h2>${body}
-    ${h.author ? `<p class="hint">Words: ${esc(h.author)}</p>` : ''}${book === 'sdah' && h.verses ? '<p class="hint">Public-domain words; your hymnbook may differ slightly.</p>' : ''}
-    <div class="actions"><button class="btn btn-ghost" id="prev" ${i === 0 ? 'disabled' : ''}>Previous</button><button class="btn btn-ghost" id="nxt" ${i === hymns.length - 1 ? 'disabled' : ''}>Next</button></div>`;
-  $('prev').onclick = () => show(hymns[i - 1].n); $('nxt').onclick = () => show(hymns[i + 1].n);
-  history.replaceState(null, '', '#' + n);
-  $('view').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ? h.verses.map((v, k) => `<p class="verse"><b>${k + 1}</b><span>${esc(v)}</span></p>${h.chorus && k === 0 ? `<p class="chorus">${esc(h.chorus)}</p>` : ''}`).join('')
+    : `<p class="muted" style="font-size:17px;margin:18px 0">The words of this hymn are under copyright, so they can't be shown here. Sing it from your SDA Hymnal, number ${h.n}.</p>`;
+  $('reader').innerHTML = `<div class="top"><span class="tag blue">${esc(BOOKS[book].name)}</span><span style="display:flex;gap:6px"><span class="size"><button class="iconbtn" data-f="-2" aria-label="Smaller text">A−</button><button class="iconbtn" data-f="2" aria-label="Bigger text">A+</button></span><button class="iconbtn" id="close" aria-label="Close">✕</button></span></div>
+    <div class="bn">${h.n}</div><h2 id="rt">${esc(h.title)}</h2><div id="words" style="font-size:${font}px">${body}</div>
+    ${h.author ? `<p class="muted small" style="margin-top:12px">Words: ${esc(h.author)}</p>` : ''}${book === 'sdah' && h.verses ? '<p class="muted small">Public-domain words; your hymnbook may differ slightly.</p>' : ''}
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:26px"><button class="btn btn-ghost" id="prev" ${i === 0 ? 'disabled' : ''}>← Previous</button><span class="muted small" style="align-self:center">Swipe for the next hymn</span><button class="btn btn-dark" id="nxt" ${i >= results.length - 1 ? 'disabled' : ''}>Next →</button></div>`;
+  $('words').querySelectorAll('.verse,.chorus').forEach((p) => p.style.fontSize = font + 'px');
+  $('sheet').classList.add('open'); $('sheet').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+  $('close').onclick = closeReader;
+  $('prev').onclick = () => openAt(cur - 1); $('nxt').onclick = () => openAt(cur + 1);
+  $('reader').querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { font = Math.min(30, Math.max(16, font + +b.dataset.f)); localStorage.setItem('hymnfont', font); $('words').querySelectorAll('.verse,.chorus').forEach((p) => p.style.fontSize = font + 'px'); });
+  $('reader').scrollTop = 0;
+  history.replaceState(null, '', '#' + h.n);
 }
+function closeReader() { $('sheet').classList.remove('open'); $('sheet').setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; history.replaceState(null, '', location.pathname); }
+$('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeReader(); });
+addEventListener('keydown', (e) => { if (!$('sheet').classList.contains('open')) return; if (e.key === 'Escape') closeReader(); if (e.key === 'ArrowRight' && cur < results.length - 1) openAt(cur + 1); if (e.key === 'ArrowLeft' && cur > 0) openAt(cur - 1); });
+// Swipe: left/right in the reader moves between hymns; on the list it switches hymnbook.
+function swipe(el, fn) { let x, y; el.addEventListener('touchstart', (e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true }); el.addEventListener('touchend', (e) => { if (x == null) return; const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; x = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) fn(dx < 0 ? 1 : -1); }, { passive: true }); }
+swipe($('reader'), (d) => { const n = cur + d; if (n >= 0 && n < results.length) openAt(n); });
+swipe($('list'), (d) => { if (book === 'more') return; const v = d > 0 ? 'cis' : 'sdah'; if (v !== book) { seg.set(v); pick(v); } });
 let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(() => { shown = 60; draw(); }, 120); };
 $('more').onclick = () => { shown += 100; draw(); };
+$('morebtn').onclick = () => { const v = book === 'more' ? 'sdah' : 'more'; if (v !== 'more') seg.set(v); pick(v); };
 $('lang').onchange = () => { lang = $('lang').value; localStorage.setItem('hymnlang', lang); load(); };
-load();
+pick(book);
 </script>
 </body>
 </html>

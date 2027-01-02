@@ -206,8 +206,8 @@ function startPayment(el, opts) {
       <h2>${cash ? 'Order placed' : 'Thank you, payment received'}</h2>
       <p class="hint">${cash ? 'Bring this reference to church on Sabbath.' : 'God bless you. Keep this reference for your records.'}</p>
       <div style="text-align:left;margin-top:14px">${rows.map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
-      <p class="hint" style="margin-top:12px">Demo receipt: no money has moved.</p>
-      <div class="actions no-print"><button class="btn btn-ghost" onclick="print()">Print receipt</button><button class="btn btn-gold" data-done>Done</button></div></div>`;
+      <p class="hint" style="margin-top:12px">A copy has gone to the church treasurer. Demo receipt: no money has moved.</p>
+      <div class="actions no-print"><button class="btn btn-ghost" onclick="print()">Print receipt</button><a class="btn btn-ghost" href="receipts.html?ref=${ref}">My receipts</a><button class="btn btn-gold" data-done>Done</button></div></div>`;
     el.querySelector('[data-done]').onclick = () => (opts.onDone ? opts.onDone() : location.reload());
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

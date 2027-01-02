@@ -32,7 +32,7 @@ class EzcApp extends StatelessWidget {
           if (size.width <= 600) return child!;
           final h = size.height.clamp(0, 900).toDouble();
           return ColoredBox(
-            color: const Color(0xFF0B2A6F),
+            color: const Color(0xFF0B3A30),
             child: Center(
               child: Container(
                 width: 420,

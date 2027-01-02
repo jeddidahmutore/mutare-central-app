@@ -53,11 +53,22 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Search 695 hymns'), findsOneWidget);
-    await tester.ensureVisible(find.text('More'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('More'));
+    await tester.tap(find.byTooltip('More hymns'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Search 1170 hymns'), findsOneWidget);
+  });
+
+  testWidgets('hymnbook slider switches books by tap and swipe', (tester) async {
+    await pumpApp(tester);
+    await tester.runAsync(() => HymnalService.book('cis'));
+    await open(tester, '/hymns');
+    expect(find.textContaining('Search 695 hymns'), findsOneWidget);
+    await tester.tap(find.text('Christ in Song'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Search 947 hymns'), findsOneWidget);
+    await tester.fling(find.text('Christ in Song'), const Offset(-200, 0), 800);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Search 695 hymns'), findsOneWidget);
   });
 
   testWidgets('hymn search filters by title', (tester) async {
@@ -72,9 +83,7 @@ void main() {
   testWidgets('swiping moves to the next hymn', (tester) async {
     await pumpApp(tester);
     await open(tester, '/hymns');
-    await tester.ensureVisible(find.text('More'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('More'));
+    await tester.tap(find.byTooltip('More hymns'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'abide');
     await tester.pumpAndSettle();

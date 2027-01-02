@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My receipts · Lusaka Central SDA Church</title>
+<meta name="description" content="See and print receipts for your tithe, offerings and shop orders.">
+<meta name="theme-color" content="#F6F8F6">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.find{display:flex;gap:10px}
+.find input{border-radius:999px}
+.rlist{display:grid;gap:10px;margin-top:14px}
+.ritem{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px 18px;cursor:pointer;font:inherit;color:var(--ink)}
+.ritem:hover{box-shadow:var(--shadow-sm)}
+.ritem b{display:block}
+.ritem small{color:var(--muted)}
+.amt{font-weight:800;font-size:18px;white-space:nowrap}
+.receipt{max-width:520px;margin:0 auto}
+.receipt .head2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:16px;margin-bottom:6px}
+.receipt .big2{font-size:40px;font-weight:800;letter-spacing:-.03em;margin:16px 0 4px}
+.stamp{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-weight:800}
+.stamp:before{content:"✓";width:26px;height:26px;border-radius:50%;background:#E3F3E9;display:grid;place-items:center}
+@media print{.phead,.finder,.rl,.noprint{display:none!important}.receipt{box-shadow:none;border:1px solid #000}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a>
+  <nav class="pill" aria-label="Main"><a href="./">Home</a><a href="programme.html">Today</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><details class="more"><summary>More</summary><div class="menu"><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html" aria-current="page">My receipts</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div></details></nav>
+  <div class="nav-cta"><a class="btn btn-light btn-sm" href="staff.html">Staff</a><a class="btn btn-dark btn-sm" href="app.html">Get the app</a>
+  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu"><a href="./">Home</a><a href="programme.html">Today</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html" aria-current="page">My receipts</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div></details></div>
+</div></header>
+<main>
+<div class="phead"><div class="wrap">
+  <span class="eyebrow"><i></i>My receipts</span>
+  <h1>Your <span class="serif" style="font-style:italic;color:var(--accent)">receipts</span></h1>
+  <p class="lead">Every gift and order you make on the website gets a receipt. The church treasurer receives the same record.</p>
+</div></div>
+<div class="wrap narrow">
+  <div class="demo"><b>Demo</b><span>No real money moves yet. For now, receipts are kept on the phone or computer you paid from.</span></div>
+  <div class="card finder">
+    <label for="ref" style="margin-top:0">Find a receipt by its reference</label>
+    <form class="find" id="ff"><input id="ref" placeholder="e.g. LC74120" autocomplete="off" style="text-transform:uppercase"><button class="btn btn-dark">Find</button></form>
+    <p class="err" id="fe"></p>
+  </div>
+  <div id="one"></div>
+  <div class="rl">
+    <div class="sec-head" style="margin:34px 0 0"><h2 style="font-size:26px">On this device</h2></div>
+    <div class="rlist" id="list"></div>
+  </div>
+</div>
+</main>
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="brand" href="./" style="margin-bottom:14px"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a><p>Worshipping, learning and serving together in Lusaka, Zambia.</p><p style="margin-top:10px;color:var(--ink)"><b>Sabbath School 09:00 · Divine Service 11:00</b></p></div>
+    <div><strong>Worship</strong><a href="programme.html">Today's programme</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="lesson.html">Lesson</a></div>
+    <div><strong>Church</strong><a href="announcements.html">News</a><a href="receipts.html">My receipts</a><a href="give.html">Give</a><a href="shop.html">Shop</a></div>
+    <div><strong>Connect</strong><a href="about.html">Visit us</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div>
+  </div>
+  <div class="legal"><span>© Lusaka Central SDA Church</span><span>Names, numbers and payments on this site are samples for now.</span></div>
+</div></footer>
+<script src="assets/church.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const sym = (c) => (c === 'USD' ? '$' : 'K');
+const all = () => [...store.get('payments', []).map((p) => ({ ...p, kind: 'Gift' })), ...store.get('orders', []).map((o) => ({ ...o, kind: 'Order' }))].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+function show(r) {
+  $('one').innerHTML = `<div class="card receipt" style="margin-top:18px">
+    <div class="head2"><div><b>Lusaka Central SDA Church</b><br><span class="muted small">Official receipt (demo)</span></div><span class="tag">${esc(r.ref)}</span></div>
+    <div class="big2">${sym(r.currency)}${Number(r.amount).toLocaleString()}</div><span class="stamp">${r.status === 'Unpaid' ? 'Order placed, pay when you collect' : 'Received by the church'}</span>
+    <div style="margin-top:16px">
+      <div class="row"><span>For</span><b>${esc(r.purpose || r.fund)}</b></div>
+      ${r.items ? `<div class="row"><span>Items</span><b>${r.items.map(esc).join('<br>')}</b></div>` : ''}
+      <div class="row"><span>Paid with</span><b>${esc(r.method)}</b></div>
+      <div class="row"><span>Name</span><b>${esc(r.name || 'Anonymous')}</b></div>
+      <div class="row"><span>Date</span><b>${esc(niceDate(r.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</b></div>
+      ${r.status ? `<div class="row"><span>Order status</span><b>${esc(r.status)}</b></div>` : ''}
+    </div>
+    <p class="muted small" style="margin-top:14px">A copy of this receipt has gone to the church treasurer.</p>
+    <div class="noprint" style="display:flex;gap:10px;margin-top:18px"><button class="btn btn-ghost" style="flex:1" onclick="print()">Print or save as PDF</button><a class="btn btn-dark" style="flex:1" href="give.html">Give again</a></div></div>`;
+  $('one').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function list() {
+  const r = all();
+  $('list').innerHTML = r.length ? r.map((x, i) => `<button class="ritem" data-i="${i}"><span><b>${esc(x.purpose || x.fund)}</b><small>${esc(x.ref)} · ${esc(niceDate(x.date))} · ${esc(x.method)}</small></span><span class="amt">${sym(x.currency)}${Number(x.amount).toLocaleString()}</span></button>`).join('')
+    : '<div class="card flat"><p class="muted">No receipts on this device yet. After you <a href="give.html">give</a> or <a href="shop.html">order from the shop</a>, your receipts appear here.</p></div>';
+  $('list').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => show(r[b.dataset.i]));
+}
+$('ff').onsubmit = (e) => {
+  e.preventDefault();
+  const q = $('ref').value.trim().toUpperCase();
+  const r = all().find((x) => x.ref.toUpperCase() === q);
+  $('fe').textContent = r ? '' : 'No receipt with that reference on this device.';
+  if (r) show(r);
+};
+list();
+const q = new URLSearchParams(location.search).get('ref');
+if (q) { const r = all().find((x) => x.ref === q); if (r) show(r); }
+</script>
+</body>
+</html>

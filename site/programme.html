@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Today's programme · Lusaka Central SDA Church</title>
 <meta name="description" content="The order of service at Lusaka Central SDA Church: Sabbath School, Divine Service and the afternoon programme.">
-<meta name="theme-color" content="#0B2A6F">
+<meta name="theme-color" content="#F6F8F6">
 <link rel="icon" href="favicon.png">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/compat.css">
 <style>
 .prog{margin-top:6px}
 .part{margin-top:22px}
@@ -15,61 +16,32 @@
 .part h2 small{font-weight:700;color:var(--soft);font-size:14px}
 .it{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .it:last-child{border-bottom:0}
-.it.cur{background:#FFF6E3;border-radius:12px;margin:0 -10px;padding:11px 10px}
-.now{background:var(--blue);color:var(--white);border:0}
-.now .lbl{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.it.cur{background:var(--mist);border-radius:12px;margin:0 -10px;padding:11px 10px}
+.now{background:var(--ink);color:#fff;border:0}
+.now .lbl{color:rgba(255,255,255,.7);font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .now .nx{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
 .now b{font-size:18px}
 .now .w{opacity:.8;font-size:14px}
 @media(max-width:480px){.now .nx{grid-template-columns:1fr}}
-.it time{font-weight:800;color:#B7862B}
+.it time{font-weight:800;color:var(--accent)}
 .it .who{color:var(--soft);font-size:14px}
 .qrcard{display:flex;gap:20px;align-items:center;background:var(--blue);color:var(--white);border-radius:24px;padding:20px}
 .qrcard img{width:150px;height:150px;background:var(--white);border-radius:14px;padding:8px;flex:none}
 @media(max-width:520px){.qrcard{flex-direction:column;text-align:center}}
 @media print{.qrcard{background:#fff;color:#000;border:2px solid #000}}
 </style>
-<link rel="stylesheet" href="assets/chrome.css">
 </head>
 <body><header class="nav"><div class="wrap">
-  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
-  <nav class="nav-links" aria-label="Main">
-    <a href="./">Home</a>
-    <a href="programme.html" aria-current="page">This Sabbath</a>
-    <a href="hymns.html">Hymnal</a>
-    <a href="sermons.html">Sermons</a>
-    <a href="announcements.html">News</a>
-    <a href="give.html">Give</a>
-    <a href="shop.html">Shop</a>
-    <details class="more"><summary>More</summary><div class="menu">
-      <a href="bible.html">Bible</a>
-      <a href="lesson.html">Sabbath School lesson</a>
-      <a href="egw.html">Ellen G. White</a>
-      <a href="about.html">Visit us</a>
-      <a href="staff.html">Staff sign in</a>
-    </div></details>
-    <a class="btn btn-gold" href="app.html">Get the app</a>
-  </nav>
-  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu">
-      <a href="./">Home</a>
-      <a href="programme.html" aria-current="page">This Sabbath</a>
-      <a href="hymns.html">Hymnal</a>
-      <a href="sermons.html">Sermons</a>
-      <a href="announcements.html">News</a>
-      <a href="give.html">Give</a>
-      <a href="shop.html">Shop</a>
-      <a href="bible.html">Bible</a>
-      <a href="lesson.html">Sabbath School lesson</a>
-      <a href="egw.html">Ellen G. White</a>
-      <a href="about.html">Visit us</a>
-      <a href="staff.html">Staff sign in</a>
-      <a class="btn btn-gold" href="app.html">Get the app</a>
-  </div></details>
+  <a class="brand" href="./"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a>
+  <nav class="pill" aria-label="Main"><a href="./">Home</a><a href="programme.html" aria-current="page">Today</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><details class="more"><summary>More</summary><div class="menu"><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html">My receipts</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div></details></nav>
+  <div class="nav-cta"><a class="btn btn-light btn-sm" href="staff.html">Staff</a><a class="btn btn-dark btn-sm" href="app.html">Get the app</a>
+  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu"><a href="./">Home</a><a href="programme.html" aria-current="page">Today</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html">My receipts</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div></details></div>
 </div></header>
 <main>
   <section class="head"><div class="wrap narrow">
-    <div class="kicker" id="day">Sabbath programme</div>
+    <div class="kicker">Today's programme</div>
     <h1 id="title">Order of <em>service</em></h1>
+    <p id="day" style="font-weight:700"></p>
     <p id="theme"></p>
   </div></section>
   <div class="wrap narrow">
@@ -85,11 +57,14 @@
     </div>
   </div>
 </main>
-<footer><div class="wrap foot">
-  <div><strong>Lusaka Central SDA Church</strong><br>Seventh-day Adventist Church, Lusaka, Zambia<br><span class="hint-l">Sabbath School 09:00 · Divine Service 11:00</span></div>
-  <div><strong>Worship</strong><br><a href="programme.html">This Sabbath</a><br><a href="hymns.html">Hymnal</a><br><a href="sermons.html">Sermons</a><br><a href="lesson.html">Lesson</a></div>
-  <div><strong>Church</strong><br><a href="announcements.html">News</a><br><a href="give.html">Give</a><br><a href="shop.html">Shop</a><br><a href="about.html">Visit us</a></div>
-  <div><strong>More</strong><br><a href="app.html">Get the app</a><br><a href="staff.html">Staff sign in</a><br><a href="egw.html">Ellen G. White</a></div>
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="brand" href="./" style="margin-bottom:14px"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a><p>Worshipping, learning and serving together in Lusaka, Zambia.</p><p style="margin-top:10px;color:var(--ink)"><b>Sabbath School 09:00 · Divine Service 11:00</b></p></div>
+    <div><strong>Worship</strong><a href="programme.html">Today's programme</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="lesson.html">Lesson</a></div>
+    <div><strong>Church</strong><a href="announcements.html">News</a><a href="receipts.html">My receipts</a><a href="give.html">Give</a><a href="shop.html">Shop</a></div>
+    <div><strong>Connect</strong><a href="about.html">Visit us</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div>
+  </div>
+  <div class="legal"><span>© Lusaka Central SDA Church</span><span>Names, numbers and payments on this site are samples for now.</span></div>
 </div></footer>
 <script>
 (async () => {
@@ -106,7 +81,7 @@
     const p = all.find((x) => +key(x.date) === +today) || all.find((x) => key(x.date) > today) || all[all.length - 1];
     const d = key(p.date);
     const isToday = +d === +today;
-    $('day').textContent = (isToday ? 'Today · ' : 'Next Sabbath · ') + d.toLocaleDateString('en-ZM', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('day').textContent = (isToday ? 'Today, ' : 'Next Sabbath, ') + d.toLocaleDateString('en-ZM', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     $('title').innerHTML = esc(p.title || 'Order of service');
     $('theme').textContent = [p.theme, p.sunset && `Sunset ${p.sunset}`].filter(Boolean).join(' · ');
     const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
@@ -124,11 +99,12 @@
       <div style="margin-top:8px">${part.items.map((i) => `<div class="it${cur && cur.item === i.item && cur.time === i.time && cur.part === part.name ? ' cur' : ''}"><time>${esc(i.time)}</time>
         <div><b>${esc(i.item)}</b>${i.detail ? ` · ${esc(i.detail)}` : ''}${i.who ? `<div class="who">${esc(i.who)}</div>` : ''}</div></div>`).join('')}</div></div>`).join('');
     if (cur) setTimeout(() => location.reload(), 60000);
-    document.title = `Programme for ${d.toLocaleDateString('en-ZM', { day: 'numeric', month: 'short' })} · Lusaka Central SDA Church`;
+    document.title = (isToday ? "Today's programme" : 'Programme for ' + d.toLocaleDateString('en-ZM', { day: 'numeric', month: 'short' })) + ' · Lusaka Central SDA Church';
   } catch (e) {
     $('prog').innerHTML = '<div class="box">The programme could not be loaded. Please try again.</div>';
   }
 })();
 </script>
+<script src="assets/ui.js"></script>
 </body>
 </html>

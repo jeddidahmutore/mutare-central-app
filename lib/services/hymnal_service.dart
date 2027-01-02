@@ -22,7 +22,7 @@ class Hymnbook {
 const hymnbooks = [
   Hymnbook('sdah', 'SDA Hymnal'),
   Hymnbook('cis', 'Christ in Song'),
-  Hymnbook('more', 'More'),
+  Hymnbook('more', 'More hymns'),
 ];
 
 const _langCodes = {'English': 'en'};

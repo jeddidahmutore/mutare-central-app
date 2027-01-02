@@ -4,295 +4,300 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lusaka Central Seventh-day Adventist Church</title>
-<meta name="description" content="Lusaka Central SDA Church, Zambia. Sabbath service times, this week's programme, news, sermons, the hymnal, giving and the church shop.">
-<meta name="theme-color" content="#071B4A">
+<meta name="description" content="Lusaka Central SDA Church, Zambia. Today's programme, news, the hymnal, the Bible, giving and the church shop.">
+<meta name="theme-color" content="#F6F8F6">
 <meta property="og:title" content="Lusaka Central Seventh-day Adventist Church">
-<meta property="og:description" content="Service times, this Sabbath's programme, news, sermons, hymnal, giving and the church shop.">
-<meta property="og:image" content="img/home.webp">
+<meta property="og:description" content="Today's programme, news, hymnal, Bible, giving and the church shop.">
 <link rel="icon" href="favicon.png">
 <link rel="manifest" href="app/manifest.json">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="preload" href="fonts/PlusJakartaSans-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/ui.css">
 <style>
-html{scroll-behavior:smooth}
-.hero{background:radial-gradient(ellipse 50% 70% at 88% 20%,rgba(232,176,74,.2),transparent 70%),radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 0) 0 0/22px 22px,linear-gradient(160deg,#1746B0 0%,#0F3488 50%,#0B2A6F 100%);color:#fff;border-radius:0 0 40px 40px}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:64px;padding-bottom:84px}
-.hero .kicker{color:var(--gold)}
-.hero h1{font-size:clamp(38px,5.6vw,62px);line-height:1.04;letter-spacing:-.03em;margin:14px 0 18px}
-.hero h1 em{color:var(--gold);background:none;padding:0}
-.hero .lead{font-size:18px;color:rgba(255,255,255,.86);max-width:32em}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.btn-line{border:2px solid rgba(255,255,255,.45);color:#fff;background:rgba(255,255,255,.06)}
-.sabbath{background:#fff;color:var(--blue);border-radius:28px;padding:26px;box-shadow:0 30px 60px rgba(4,16,48,.35)}
-.sabbath .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.tag{display:inline-flex;align-items:center;gap:6px;background:#FFF6E3;color:#8A5E0C;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
-.tag.live:before{content:"";width:8px;height:8px;border-radius:50%;background:#D93025;box-shadow:0 0 0 4px rgba(217,48,37,.18)}
-.sabbath h2{font-family:Lora,Georgia,serif;font-weight:600;font-size:26px;line-height:1.2;margin:14px 0 4px}
-.sabbath .meta{color:var(--soft);font-size:14px}
-.times{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
-.times div{background:var(--page);border-radius:16px;padding:12px 14px}
-.times b{display:block;font-size:20px}
-.times span{font-size:13px;color:var(--soft);font-weight:700}
-.now{border-left:4px solid var(--gold);padding:4px 0 4px 14px;margin-bottom:16px}
-.now small{display:block;color:var(--soft);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:32px;padding-top:40px}}
-section{padding:68px 0}
-.sec-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:26px}
-.sec-head h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;line-height:1.15;font-weight:800}
-.sec-head p{color:var(--soft);max-width:38em;margin-top:6px}
-.more-link{font-weight:800;text-decoration:none;border-bottom:2px solid var(--gold);padding-bottom:2px;white-space:nowrap}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.q{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
-.q:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(11,42,111,.1)}
-.q .ico{width:46px;height:46px;border-radius:14px;background:var(--blue);display:grid;place-items:center;flex:none}
-.q .ico svg{width:23px;height:23px;fill:var(--gold)}
-.q b{display:block;font-size:16px}
-.q small{color:var(--soft);font-size:13px;font-weight:600}
-@media(max-width:900px){.quick{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:420px){.q{padding:14px;gap:10px}.q small{display:none}}
-.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+.hero{padding:40px 0 0;text-align:center}
+.hero h1{margin:22px auto 18px;max-width:11.5em}
+.hero h1 .serif{font-style:italic;color:var(--accent)}
+.hero .lead{margin:0 auto}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.stage{position:relative;margin:56px auto 0;max-width:1120px}
+.scene{border-radius:36px;overflow:hidden;aspect-ratio:16/7.2;background:#DCE7F4;box-shadow:var(--shadow);border:1px solid var(--line)}
+.scene svg{width:100%;height:100%}
+.clouds{animation:drift 38s ease-in-out infinite alternate;will-change:transform}
+.sunglow{transform-origin:1060px 420px;animation:glow 9s ease-in-out infinite}
+.float{position:absolute;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 24px 50px rgba(13,33,55,.14);padding:16px 18px;text-align:left;min-width:260px;animation:bob 7s ease-in-out infinite;text-decoration:none}
+.float small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.float b{display:block;font-size:16px;margin-top:2px;letter-spacing:-.01em}
+.float span:not(.ic){font-size:13px;color:var(--ink2)}
+.float .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;float:left;margin-right:12px}
+.float .ic svg{width:20px;height:20px}
+.f1{left:-24px;top:16%}
+.f2{right:-24px;top:10%;animation-delay:-2.5s}
+.f3{right:9%;bottom:-34px;animation-delay:-4.5s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(max-width:900px){.float{position:static;animation:none;min-width:0;margin-top:12px;box-shadow:var(--shadow-sm);border-color:var(--line);display:block}.scene{aspect-ratio:4/3;border-radius:28px}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:90px}
+.stat{text-align:center;padding:10px}
+.stat b{display:block;font-size:clamp(30px,3.6vw,44px);letter-spacing:-.03em}
+.stat span{color:var(--muted);font-weight:600;font-size:14px}
+@media(max-width:900px){.stats{grid-template-columns:1fr 1fr;margin-top:40px}}
+.today{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;align-items:stretch}
+@media(max-width:900px){.today{grid-template-columns:1fr}}
+.today .big{background:var(--deep);color:#fff;border-radius:32px;padding:36px;display:flex;flex-direction:column;justify-content:space-between;min-height:360px;position:relative;overflow:hidden}
+.today .big:after{content:"";position:absolute;right:-100px;top:-100px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(25,176,138,.6),transparent 68%);animation:sheen 14s ease-in-out infinite alternate}
+.today .big h3{font-family:Lora,Georgia,serif;font-size:clamp(28px,3vw,38px);font-weight:600;line-height:1.15;margin:16px 0 8px;position:relative}
+.today .big p{color:rgba(255,255,255,.72);position:relative}
+.today .big>*{position:relative;z-index:1}
+.today .big .tag{background:rgba(255,255,255,.12);color:#fff}
+.today .big .btn{margin-top:20px;position:relative;white-space:normal;text-align:center}
+.timeline{background:var(--paper);border:1px solid var(--line);border-radius:32px;padding:14px 26px}
+.tl{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.tl:last-child{border-bottom:0}
+.tl time{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.tl b{display:block}
+.tl span{color:var(--muted);font-size:14px}
+.tl.now{background:var(--mist);margin:0 -14px;padding:16px 14px;border-radius:18px;border-bottom-color:transparent}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(190px,auto);gap:18px}
+.tile{border-radius:28px;padding:28px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:18px;border:1px solid var(--line);background:var(--paper);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;position:relative;overflow:hidden}
+.tile:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.tile h3{font-size:21px;letter-spacing:-.02em}
+.tile p{color:var(--muted);font-size:15px;margin-top:6px;max-width:26em}
+.tile .arrow{margin-top:16px}
+.tile .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--sand)}
+.tile .ic svg{width:24px;height:24px;fill:var(--ink)}
+.t-hymn{grid-column:span 2;grid-row:span 2;background:linear-gradient(160deg,#D6EFE5,#F3FAF6 70%)}
+.t-hymn .num{font-family:Lora,Georgia,serif;font-size:clamp(72px,9vw,120px);line-height:1;color:var(--accent);margin-top:16px}
+.t-hymn .verse{font-family:Lora,Georgia,serif;font-size:19px;color:var(--ink2);line-height:1.6;margin-top:10px;max-width:none}
+.t-give{grid-column:span 4;flex-direction:row;align-items:flex-end;background:var(--deep);color:#fff;border-color:var(--ink)}
+.t-give p{color:rgba(255,255,255,.7)}
+.t-give .arrow{color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chips span{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1)}
+@media(max-width:900px){.bento{grid-template-columns:1fr 1fr}.t-give{flex-direction:column;align-items:stretch}.t-hymn,.t-give{grid-column:span 2}.t-hymn{grid-row:span 1}}
+@media(max-width:520px){.bento{grid-template-columns:1fr}.t-hymn,.t-give{grid-column:span 1}}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:22px}
 @media(max-width:900px){.cols{grid-template-columns:1fr}}
-.news{display:grid;gap:12px}
-.news article{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px}
-.news h3{font-size:18px;font-weight:800;margin:4px 0}
-.news p{color:var(--soft);font-size:15px}
-.news .d{font-size:13px;font-weight:800;color:#A87414;text-transform:uppercase;letter-spacing:.06em}
-.events{background:#fff;border:1px solid var(--line);border-radius:24px;padding:10px 22px}
-.ev{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.news{display:grid;gap:14px}
+.news a{display:block;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:22px 24px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.news a:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.news h3{margin:10px 0 4px}
+.news p{color:var(--muted);font-size:15px}
+.events{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:8px 24px}
+.ev{display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
 .ev:last-child{border-bottom:0}
-.cal{width:56px;flex:none;text-align:center;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.cal span{display:block;background:var(--blue);color:var(--gold);font-size:11px;font-weight:800;text-transform:uppercase;padding:3px 0}
-.cal b{display:block;font-size:22px;padding:4px 0}
-.ev h4{font-size:16px;font-weight:800}
-.ev p{color:var(--soft);font-size:14px}
-.band{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.minis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.mini{border-radius:22px;padding:22px;background:var(--page);border:1px solid var(--line)}
-.mini h3{font-size:17px;font-weight:800;margin-bottom:4px}
-.mini p{color:var(--soft);font-size:14px}
-.mini .when{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;color:#8A5E0C;background:#FFF6E3;padding:4px 10px;border-radius:999px}
-@media(max-width:900px){.minis{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:520px){.minis{grid-template-columns:1fr}}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:860px){.two{grid-template-columns:1fr}}
-.panel{border-radius:28px;padding:32px}
-.panel.blue{background:var(--blue);color:#fff}
-.panel.gold{background:var(--gold);color:var(--blue)}
-.panel h3{font-size:26px;font-weight:800;margin-bottom:8px}
-.panel p{opacity:.88;margin-bottom:20px}
-.panel .row2{display:flex;flex-wrap:wrap;gap:10px}
-.panel.blue .btn-line{border-color:rgba(255,255,255,.5);color:#fff}
-.panel.gold .btn-line{border-color:rgba(11,42,111,.35);color:var(--blue);background:transparent}
-.visit{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
-.visit .box{margin:0}
-.map{border-radius:24px;min-height:260px;background:radial-gradient(circle at 1px 1px,rgba(11,42,111,.12) 1px,transparent 0) 0 0/18px 18px,#EAF0FB;display:grid;place-items:center;text-align:center;padding:24px;border:1px solid var(--line)}
-.pin{width:54px;height:54px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--blue);display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 10px 20px rgba(11,42,111,.25)}
-.pin i{width:18px;height:18px;border-radius:50%;background:var(--gold)}
-@media(max-width:860px){.visit{grid-template-columns:1fr}}
-.appband{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#0F3488,#0B2A6F);color:#fff;border-radius:28px;padding:30px 34px}
-.appband h3{font-size:24px;font-weight:800}
-.appband p{color:rgba(255,255,255,.82)}
-.verse{font-family:Lora,Georgia,serif;font-size:clamp(20px,2.6vw,28px);line-height:1.5;text-align:center;max-width:34em;margin:0 auto}
-.verse cite{display:block;font-family:Jakarta,sans-serif;font-style:normal;font-weight:800;font-size:14px;color:#A87414;margin-top:12px;letter-spacing:.08em;text-transform:uppercase}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+.cal{width:54px;height:58px;flex:none;border-radius:16px;background:var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.cal span{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--accent);letter-spacing:.08em}
+.cal b{font-size:21px}
+.ev p{color:var(--muted);font-size:14px}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 24px 20px;margin:0 -24px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{display:none}
+.mini{flex:0 0 min(290px,78vw);scroll-snap-align:start;border-radius:28px;padding:26px;background:var(--paper);border:1px solid var(--line);min-height:230px;display:flex;flex-direction:column;justify-content:space-between}
+.mini .art{height:60px;width:60px;border-radius:18px;display:grid;place-items:center}
+.mini .art svg{width:28px;height:28px}
+.mini h3{margin-top:18px}
+.mini p{color:var(--muted);font-size:15px;margin-top:4px}
+.mini .tag{margin-top:14px;align-self:flex-start}
+.rail-btns{display:flex;gap:8px}
+.rail-btns button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:18px;color:var(--ink)}
+.visit{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:900px){.visit{grid-template-columns:1fr}}
+.quote{text-align:center}
+.quote p{font-family:Lora,Georgia,serif;font-size:clamp(24px,3.2vw,40px);line-height:1.35;letter-spacing:-.01em;max-width:24em;margin:0 auto}
+.quote cite{display:block;margin-top:16px;font-style:normal;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.appband{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;background:linear-gradient(135deg,#D6EFE5,#F1F4EC);border-radius:var(--r-lg);padding:36px;border:1px solid var(--line);overflow:hidden}
+.appband .phone{width:170px;aspect-ratio:9/18.5;border-radius:32px;background:var(--ink);padding:7px;box-shadow:0 30px 60px rgba(13,33,55,.25);transform:rotate(4deg)}
+.appband .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:26px}
+@media(max-width:520px){.appband{grid-template-columns:1fr}.appband .phone{display:none}}
 </style>
-<link rel="stylesheet" href="assets/chrome.css">
 </head>
 <body>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
-  <nav class="nav-links" aria-label="Main">
-    <a href="./" aria-current="page">Home</a>
-    <a href="programme.html">This Sabbath</a>
-    <a href="hymns.html">Hymnal</a>
-    <a href="sermons.html">Sermons</a>
-    <a href="announcements.html">News</a>
-    <a href="give.html">Give</a>
-    <a href="shop.html">Shop</a>
-    <details class="more"><summary>More</summary><div class="menu">
-      <a href="bible.html">Bible</a>
-      <a href="lesson.html">Sabbath School lesson</a>
-      <a href="egw.html">Ellen G. White</a>
-      <a href="about.html">Visit us</a>
-      <a href="staff.html">Staff sign in</a>
-    </div></details>
-    <a class="btn btn-gold" href="app.html">Get the app</a>
-  </nav>
-  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu">
-      <a href="./" aria-current="page">Home</a>
-      <a href="programme.html">This Sabbath</a>
-      <a href="hymns.html">Hymnal</a>
-      <a href="sermons.html">Sermons</a>
-      <a href="announcements.html">News</a>
-      <a href="give.html">Give</a>
-      <a href="shop.html">Shop</a>
-      <a href="bible.html">Bible</a>
-      <a href="lesson.html">Sabbath School lesson</a>
-      <a href="egw.html">Ellen G. White</a>
-      <a href="about.html">Visit us</a>
-      <a href="staff.html">Staff sign in</a>
-      <a class="btn btn-gold" href="app.html">Get the app</a>
-  </div></details>
+  <a class="brand" href="./"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a>
+  <nav class="pill" aria-label="Main"><a href="./" aria-current="page">Home</a><a href="programme.html">Today</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><details class="more"><summary>More</summary><div class="menu"><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html">My receipts</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div></details></nav>
+  <div class="nav-cta"><a class="btn btn-light btn-sm" href="staff.html">Staff</a><a class="btn btn-dark btn-sm" href="app.html">Get the app</a>
+  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu"><a href="./" aria-current="page">Home</a><a href="programme.html">Today</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html">My receipts</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div></details></div>
 </div></header>
 <main>
-<section class="hero" style="padding:0">
+<section class="hero">
   <div class="wrap">
-    <div>
-      <p class="kicker">Seventh-day Adventist Church · Lusaka</p>
-      <h1>Welcome home to <em>Lusaka Central</em></h1>
-      <p class="lead">A family of believers worshipping, learning and serving together. Whether it is your first Sabbath or your fiftieth, there is a place for you here.</p>
-      <div class="cta">
-        <a class="btn btn-gold" href="about.html">Plan your visit</a>
-        <a class="btn btn-line" href="programme.html">This Sabbath's programme</a>
-      </div>
+    <span class="eyebrow reveal"><i></i>Seventh-day Adventist Church · Lusaka</span>
+    <h1 class="reveal">A place to <span class="serif">belong</span>, every Sabbath.</h1>
+    <p class="lead reveal">Worship with us, follow today's programme, sing from the hymnal and give, all from one place.</p>
+    <div class="cta reveal">
+      <a class="btn btn-dark" href="programme.html">Today's programme</a>
+      <a class="btn btn-light" href="about.html">Plan your visit</a>
     </div>
-    <div class="sabbath" id="sabbath" aria-live="polite">
-      <div class="top"><span class="tag" id="stag">This Sabbath</span><a class="more-link" href="programme.html" style="font-size:14px">Full programme</a></div>
-      <h2 id="stitle">Sabbath worship</h2>
-      <p class="meta" id="smeta">Sabbath School 09:00 · Divine Service 11:00</p>
-      <div class="times">
-        <div><span>Sabbath School</span><b>09:00</b></div>
-        <div><span>Divine Service</span><b>11:00</b></div>
-        <div><span>Afternoon service</span><b>14:30</b></div>
-        <div><span>Vespers</span><b id="svesp">Sunset</b></div>
+    <div class="stage reveal">
+      <div class="scene" aria-hidden="true">
+        <svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset=".55" style="stop-color:var(--s2)"/><stop offset="1" style="stop-color:var(--s3)"/></linearGradient>
+            <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6DF"/><stop offset=".45" stop-color="#FBE2AE" stop-opacity=".9"/><stop offset="1" stop-color="#FBE2AE" stop-opacity="0"/></radialGradient>
+            <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--h1)"/><stop offset="1" style="stop-color:var(--h1b)"/></linearGradient>
+            <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--h2)"/><stop offset="1" style="stop-color:var(--h2b)"/></linearGradient>
+            <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--h3)"/><stop offset="1" style="stop-color:var(--h3b)"/></linearGradient>
+          </defs>
+          <rect width="1600" height="720" fill="url(#sky)"/>
+          <circle cx="1060" cy="420" r="300" fill="url(#sun)" class="sunglow"/>
+          <circle cx="1060" cy="420" r="70" fill="#FFF3D6"/>
+          <g fill="#fff" opacity=".7" class="clouds"><ellipse cx="300" cy="170" rx="120" ry="22"/><ellipse cx="380" cy="150" rx="80" ry="20"/><ellipse cx="1320" cy="120" rx="140" ry="20"/><ellipse cx="1250" cy="140" rx="70" ry="16"/></g>
+          <path d="M0 470 C200 400 380 430 560 390 S920 360 1120 410 1460 380 1600 400 V720 H0Z" fill="url(#h1)"/>
+          <path d="M0 540 C240 470 420 520 640 480 S1040 460 1240 500 1500 470 1600 480 V720 H0Z" fill="url(#h2)"/>
+          <g transform="translate(700 330)">
+            <path d="M40 240 V120 L130 50 L220 120 V240Z" fill="#F7F3EC"/>
+            <path d="M30 124 L130 44 L230 124" fill="none" style="stroke:var(--h3b)" stroke-width="10" stroke-linejoin="round"/>
+            <rect x="112" y="-40" width="36" height="120" fill="#F7F3EC"/>
+            <path d="M104 -40 L130 -70 L156 -40Z" style="fill:var(--h3b)"/>
+            <rect x="126" y="-130" width="8" height="60" fill="#D9A13B"/><rect x="113" y="-112" width="34" height="8" fill="#D9A13B"/>
+            <path d="M108 240 V178 a22 22 0 0 1 44 0 V240Z" style="fill:var(--h3)"/>
+            <rect x="66" y="140" width="24" height="34" rx="12" style="fill:var(--s1)"/><rect x="170" y="140" width="24" height="34" rx="12" style="fill:var(--s1)"/>
+            <path d="M220 240 V150 H300 V240Z" fill="#EDE6DA"/><rect x="238" y="170" width="20" height="26" rx="10" style="fill:var(--s1)"/>
+          </g>
+          <path d="M0 610 C260 560 520 600 800 575 S1300 560 1600 590 V720 H0Z" fill="url(#h3)"/>
+          <g style="fill:var(--h3b)"><path d="M180 600 l18 -70 18 70z"/><path d="M215 606 l14 -52 14 52z"/><path d="M1380 596 l20 -80 20 80z"/><path d="M1420 600 l14 -54 14 54z"/></g>
+        </svg>
       </div>
-      <div class="now" id="snow" hidden><small id="snowl">Happening now</small><b id="snowt"></b></div>
-      <p class="meta" id="sduty"></p>
+      <a class="float f1" href="programme.html"><span class="ic" style="background:#FBE6E3"><svg viewBox="0 0 24 24" fill="#C2362B"><circle cx="12" cy="12" r="6"/></svg></span><small id="f1s">This Sabbath</small><b>Divine Service · 11:00</b><span id="f1p">Pastor S. Phiri</span></a>
+      <a class="float f2" href="hymns.html"><span class="ic" style="background:var(--accent-soft)"><svg viewBox="0 0 24 24" fill="#0E8C6B"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span><small>Hymnal</small><b>2 hymnbooks, 1 search</b><span>SDA Hymnal · Christ in Song</span></a>
+      <a class="float f3" href="give.html"><span class="ic" style="background:#E3F3E9"><svg viewBox="0 0 24 24" fill="#1F8A4C"><path d="M12 21.35 10.55 20C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg></span><small>Give</small><b>Tithe in seconds</b><span>MoMo · Airtel · Zamtel · Bank</span></a>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><b>09:00</b><span>Sabbath School</span></div>
+      <div class="stat"><b>11:00</b><span>Divine Service</span></div>
+      <div class="stat"><b>1,600+</b><span>hymns to sing</span></div>
+      <div class="stat"><b>8</b><span>ministries to join</span></div>
     </div>
   </div>
 </section>
 
-<section>
+<section id="today">
   <div class="wrap">
-    <div class="sec-head"><div><h2>Worship and study</h2><p>Everything you need for Sabbath and for the week, right here on the website.</p></div></div>
-    <div class="quick">
-      <a class="q" href="hymns.html"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span><span><b>Hymnal</b><small>SDA Hymnal and Christ in Song</small></span></a>
-      <a class="q" href="bible.html"><span class="ico"><svg viewBox="0 0 24 24"><path d="M21 5c-1.1-.35-2.3-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.450 4.9 1 6v14.65c1.45-1.1 3.55-1.5 5.5-1.5s4.05.4 5.5 1.5c1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.050V6c-.6-.45-1.25-.75-2-1z"/></svg></span><span><b>Bible</b><small>King James Version</small></span></a>
-      <a class="q" href="lesson.html"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg></span><span><b>Sabbath School</b><small>This week's lesson</small></span></a>
-      <a class="q" href="sermons.html"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></span><span><b>Sermons</b><small>Watch and listen</small></span></a>
-      <a class="q" href="programme.html"><span class="ico"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11zM7 11h5v5H7z"/></svg></span><span><b>Programme</b><small>Who is preaching</small></span></a>
-      <a class="q" href="announcements.html"><span class="ico"><svg viewBox="0 0 24 24"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6 19.2 4c-.99.74-2.24 1.68-3.2 2.4l1.2 1.6c.96-.72 2.21-1.65 3.2-2.4zM4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg></span><span><b>News</b><small>Church notices</small></span></a>
-      <a class="q" href="give.html"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21.35 10.55 20C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span><b>Give</b><small>Tithe and offering</small></span></a>
-      <a class="q" href="shop.html"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.59-1.35 2.45A2 2 0 0 0 7 17h12v-2H7.42a.25.25 0 0 1-.25-.25l.03-.12.9-1.63h7.45a2 2 0 0 0 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></span><span><b>Church shop</b><small>Books, badges, uniforms</small></span></a>
+    <div class="sec-head reveal"><div><span class="eyebrow"><i></i>Today's programme</span><h2 style="margin-top:14px">What's happening</h2></div><a class="arrow" href="programme.html">Full programme</a></div>
+    <div class="today reveal">
+      <div class="big">
+        <div><span class="tag" id="ttag">This Sabbath</span><h3 id="ttitle">Sabbath worship</h3><p id="ttheme"></p></div>
+        <div><p id="tpreach"></p><a class="btn btn-light" href="programme.html">Who's praying, preaching and teaching</a></div>
+      </div>
+      <div class="timeline" id="tl">
+        <div class="tl"><time>09:00</time><div><b>Sabbath School</b><span>Song service, lesson study</span></div></div>
+        <div class="tl"><time>11:00</time><div><b>Divine Service</b><span>Worship and sermon</span></div></div>
+        <div class="tl"><time>14:30</time><div><b>Afternoon service</b><span>Adventist Youth</span></div></div>
+        <div class="tl"><time>18:00</time><div><b>Vespers</b><span>Closing the Sabbath</span></div></div>
+      </div>
     </div>
   </div>
 </section>
 
-<section style="padding-top:0">
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><h2>Worship and study</h2><p>Everything for Sabbath and for the week, in one place.</p></div></div>
+    <div class="bento">
+      <a class="tile t-hymn reveal" href="hymns.html">
+        <div><span class="tag blue">Hymnal</span><div class="num">625</div><p class="verse">"I'm pressing on the upward way,<br>New heights I'm gaining every day…"</p></div>
+        <div><h3>SDA Hymnal and Christ in Song</h3><p>Slide between the two books. Search by number, title or any line you remember.</p><span class="arrow">Open the hymnal</span></div>
+      </a>
+      <a class="tile reveal" href="bible.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 5c-1.1-.35-2.3-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c1.45-1.1 3.55-1.5 5.5-1.5s4.05.4 5.5 1.5c1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05V6c-.6-.45-1.25-.75-2-1z"/></svg></span><div><h3>Bible</h3><p>King James Version, every book.</p></div></a>
+      <a class="tile reveal" href="lesson.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg></span><div><h3>Sabbath School</h3><p>This week's lesson.</p></div></a>
+      <a class="tile reveal" href="shop.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.59-1.35 2.45A2 2 0 0 0 7 17h12v-2H7.42a.25.25 0 0 1-.25-.25l.03-.12.9-1.63h7.45a2 2 0 0 0 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></span><div><h3>Church shop</h3><p>Books, badges, uniforms.</p></div></a>
+      <a class="tile reveal" href="announcements.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39l1.2-1.6c-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6 19.2 4c-.99.74-2.24 1.68-3.2 2.4l1.2 1.6c.96-.72 2.21-1.65 3.2-2.4zM4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1v4h2v-4h1l5 3V6L8 9H4z"/></svg></span><div><h3>News</h3><p>Notices and statements.</p></div></a>
+      <a class="tile t-give deep reveal" href="give.html">
+        <div><span class="tag" style="background:rgba(255,255,255,.12);color:#fff">Tithe and offering</span><h3 style="margin-top:18px;font-size:28px">Give from anywhere, in kwacha or dollars.</h3><p>You get a receipt straight away, and the treasurer sees it too.</p><div class="chips"><span>MTN MoMo</span><span>Airtel Money</span><span>Zamtel Kwacha</span><span>Bank transfer</span></div></div>
+        <span class="arrow">Give now</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
   <div class="wrap cols">
-    <div>
-      <div class="sec-head"><div><h2>Latest news</h2></div><a class="more-link" href="announcements.html">All news</a></div>
+    <div class="reveal">
+      <div class="sec-head"><h2>Latest news</h2><a class="arrow" href="announcements.html">All news</a></div>
       <div class="news" id="news"></div>
     </div>
-    <div>
-      <div class="sec-head"><div><h2>Coming up</h2></div></div>
+    <div class="reveal">
+      <div class="sec-head"><h2>Coming up</h2></div>
       <div class="events" id="events"></div>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section style="padding-top:20px">
   <div class="wrap">
-    <div class="sec-head"><div><h2>Ministries</h2><p>There is a place for every age to grow and serve.</p></div></div>
-    <div class="minis">
-      <div class="mini"><h3>Sabbath School</h3><p>Classes for adults, youth and children, studying the Bible together every week.</p><span class="when">Sabbath 09:00</span></div>
-      <div class="mini"><h3>Adventist Youth</h3><p>Worship, fellowship and outreach for young people.</p><span class="when">Sabbath 14:30</span></div>
-      <div class="mini"><h3>Pathfinders</h3><p>Camping, honours, drill and service for ages 10 to 15.</p><span class="when">Sunday 09:00</span></div>
-      <div class="mini"><h3>Adventurers</h3><p>Fun, faith and family for ages 4 to 9.</p><span class="when">Sunday 09:00</span></div>
-      <div class="mini"><h3>Women's Ministries</h3><p>Prayer, mentoring and care for women of every age.</p><span class="when">Monthly</span></div>
-      <div class="mini"><h3>Men's Ministries</h3><p>Brotherhood, prayer breakfasts and service projects.</p><span class="when">Monthly</span></div>
-      <div class="mini"><h3>Community Services</h3><p>Dorcas, food parcels and visits to those in need.</p><span class="when">Wednesday</span></div>
-      <div class="mini"><h3>Music</h3><p>Choir, praise team and special music for worship.</p><span class="when">Thursday 17:30</span></div>
-    </div>
+    <div class="sec-head reveal"><div><h2>Find your place</h2><p>Eight ministries, for every age. Swipe to see them all.</p></div><div class="rail-btns"><button aria-label="Back" data-rail="-1">←</button><button aria-label="Next" data-rail="1">→</button></div></div>
+    <div class="rail" id="rail"></div>
   </div>
 </section>
 
-<section>
-  <div class="wrap two">
-    <div class="panel blue">
-      <h3>Tithe and offering</h3>
-      <p>Return your tithe and give offerings by MTN MoMo, Airtel Money, Zamtel Kwacha or bank transfer, in kwacha or US dollars. You get a receipt straight away.</p>
-      <div class="row2"><a class="btn btn-gold" href="give.html">Give now</a><a class="btn btn-line" href="give.html#bank">Bank details</a></div>
-    </div>
-    <div class="panel gold">
-      <h3>Church shop</h3>
-      <p>Order Bibles, Ellen G. White books, Pathfinder badges and uniforms online, then collect them at church next Sabbath.</p>
-      <div class="row2"><a class="btn btn-blue" href="shop.html">Visit the shop</a><a class="btn btn-line" href="shop.html#badges">Pathfinder badges</a></div>
-    </div>
-  </div>
-</section>
+<section class="quote reveal" style="padding:40px 0"><div class="wrap"><p>"I was glad when they said unto me, Let us go into the house of the LORD."</p><cite>Psalm 122:1</cite></div></section>
 
-<section class="band" id="visit">
-  <div class="wrap">
-    <div class="sec-head"><div><h2>Visit us</h2><p>Come as you are. Someone will be at the door to welcome you and help you find a seat and a Sabbath School class.</p></div><a class="more-link" href="about.html">Plan your visit</a></div>
-    <div class="visit">
-      <div class="box">
+<section style="padding-top:40px" id="visit">
+  <div class="wrap visit">
+    <div class="card reveal">
+      <span class="eyebrow"><i></i>Visit us</span>
+      <h2 style="font-size:32px;margin:16px 0 8px">Come as you are</h2>
+      <p class="muted">Someone will meet you at the door and help you find a seat and a Sabbath School class.</p>
+      <div style="margin-top:18px">
+        <div class="row"><span>Friday vespers</span><b>At sunset</b></div>
         <div class="row"><span>Sabbath School</span><b>Saturday 09:00</b></div>
         <div class="row"><span>Divine Service</span><b>Saturday 11:00</b></div>
-        <div class="row"><span>Afternoon service</span><b>Saturday 14:30</b></div>
         <div class="row"><span>Prayer meeting</span><b>Wednesday 18:00</b></div>
-        <div class="row"><span>Vespers</span><b>Friday at sunset</b></div>
-        <div class="row"><span>Phone</span><b>+260 97 000 0000 (sample)</b></div>
       </div>
-      <div class="map"><div><div class="pin"><i></i></div><b>Lusaka Central SDA Church</b><p class="hint">Lusaka, Zambia (exact address to be added)</p><a class="btn btn-blue" style="margin-top:14px" href="https://www.google.com/maps/search/?api=1&query=Lusaka+Central+Seventh-day+Adventist+Church" target="_blank" rel="noopener">Open in Google Maps</a></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-dark" href="about.html">Plan your visit</a><a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=Lusaka+Central+Seventh-day+Adventist+Church" target="_blank" rel="noopener">Directions</a></div>
     </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <p class="verse">"I was glad when they said unto me, Let us go into the house of the LORD."<cite>Psalm 122:1</cite></p>
-  </div>
-</section>
-
-<section style="padding-top:0">
-  <div class="wrap">
-    <div class="appband">
-      <div><h3>Take the church with you</h3><p>The free Lusaka Central app has the hymnal, Bible, lesson and sermons on your phone, even offline.</p></div>
-      <a class="btn btn-gold" href="app.html">Get the app</a>
+    <div class="appband reveal">
+      <div><span class="eyebrow"><i></i>Free app</span><h2 style="font-size:32px;margin:16px 0 8px">Church in your pocket</h2><p class="muted">Hymnal, Bible and lesson on your phone, even offline.</p><a class="btn btn-dark" style="margin-top:20px" href="app.html">Get the app</a></div>
+      <div class="phone"><img src="img/home.webp" alt="The Lusaka Central app home screen" loading="lazy"></div>
     </div>
   </div>
 </section>
 </main>
-<footer><div class="wrap foot">
-  <div><strong>Lusaka Central SDA Church</strong><br>Seventh-day Adventist Church, Lusaka, Zambia<br><span class="hint-l">Sabbath School 09:00 · Divine Service 11:00</span></div>
-  <div><strong>Worship</strong><br><a href="programme.html">This Sabbath</a><br><a href="hymns.html">Hymnal</a><br><a href="sermons.html">Sermons</a><br><a href="lesson.html">Lesson</a></div>
-  <div><strong>Church</strong><br><a href="announcements.html">News</a><br><a href="give.html">Give</a><br><a href="shop.html">Shop</a><br><a href="about.html">Visit us</a></div>
-  <div><strong>More</strong><br><a href="app.html">Get the app</a><br><a href="staff.html">Staff sign in</a><br><a href="egw.html">Ellen G. White</a></div>
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="brand" href="./" style="margin-bottom:14px"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a><p>Worshipping, learning and serving together in Lusaka, Zambia.</p><p style="margin-top:10px;color:var(--ink)"><b>Sabbath School 09:00 · Divine Service 11:00</b></p></div>
+    <div><strong>Worship</strong><a href="programme.html">Today's programme</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="lesson.html">Lesson</a></div>
+    <div><strong>Church</strong><a href="announcements.html">News</a><a href="receipts.html">My receipts</a><a href="give.html">Give</a><a href="shop.html">Shop</a></div>
+    <div><strong>Connect</strong><a href="about.html">Visit us</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div>
+  </div>
+  <div class="legal"><span>© Lusaka Central SDA Church</span><span>Names, numbers and payments on this site are samples for now.</span></div>
 </div></footer>
 <script src="assets/church.js"></script>
+<script src="assets/ui.js"></script>
 <script>
 (async () => {
+  const MINIS = [
+    ['Sabbath School', 'Small classes studying the Bible together, for every age.', 'Sabbath 09:00', '#DCF1E8', '#0E8C6B', 'M21 5c-1.1-.35-2.3-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c1.45-1.1 3.55-1.5 5.5-1.5s4.05.4 5.5 1.5c1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05V6c-.6-.45-1.25-.75-2-1z'],
+    ['Adventist Youth', 'Worship, fellowship and outreach for young people.', 'Sabbath 14:30', '#FCF0D8', '#B07A14', 'M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z'],
+    ['Pathfinders', 'Camping, honours, drill and service for ages 10 to 15.', 'Sunday 09:00', '#E3F3E9', '#1F8A4C', 'M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z'],
+    ['Adventurers', 'Fun, faith and family for ages 4 to 9.', 'Sunday 09:00', '#FBE6E3', '#C2362B', 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'],
+    ["Women's Ministries", 'Prayer, mentoring and care for women of every age.', 'Monthly', '#F3EFE8', '#8A5E0C', 'M12 21.35 10.55 20C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z'],
+    ["Men's Ministries", 'Brotherhood, prayer breakfasts and service projects.', 'Monthly', '#DCF1E8', '#0E8C6B', 'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'],
+    ['Community Services', 'Dorcas, food parcels and visits to those in need.', 'Wednesdays', '#E3F3E9', '#1F8A4C', 'M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm6 11h-3v3h-2v-3H8v-2h3v-3h2v3h3v2z'],
+    ['Music', 'Choir, praise team and special music for worship.', 'Thursday 17:30', '#FCF0D8', '#B07A14', 'M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z'],
+  ];
+  const rail = document.getElementById('rail');
+  rail.innerHTML = MINIS.map(([t, d, w, bg, fg, path]) => `<div class="mini"><div><div class="art" style="background:${bg}"><svg viewBox="0 0 24 24" fill="${fg}"><path d="${path}"/></svg></div><h3>${t}</h3><p>${d}</p></div><span class="tag">${w}</span></div>`).join('');
+  document.querySelectorAll('[data-rail]').forEach((b) => b.onclick = () => rail.scrollBy({ left: b.dataset.rail * 306, behavior: 'smooth' }));
+
   const p = await loadProgramme();
+  const today = new Date().toISOString().slice(0, 10);
   if (p) {
-    const today = new Date().toISOString().slice(0, 10);
-    document.getElementById('stag').textContent = p.date === today ? 'Today · ' + niceDate(p.date) : 'Sabbath ' + niceDate(p.date);
-    document.getElementById('stitle').textContent = p.title;
-    document.getElementById('smeta').textContent = p.theme || '';
-    if (p.sunset) document.getElementById('svesp').textContent = p.sunset;
+    const isToday = p.date === today;
     const preacher = (p.duty || []).find((d) => /preach/i.test(d[0]));
-    if (preacher) document.getElementById('sduty').innerHTML = 'Preacher: <b>' + esc(preacher[1]) + '</b>';
-    if (p.date === today) {
+    document.getElementById('ttag').textContent = isToday ? 'Today · ' + niceDate(p.date) : 'Sabbath ' + niceDate(p.date);
+    document.getElementById('f1s').textContent = isToday ? 'Today' : 'Sabbath ' + niceDate(p.date, { day: 'numeric', month: 'short' });
+    document.getElementById('ttitle').textContent = p.title;
+    document.getElementById('ttheme').textContent = p.theme || '';
+    if (preacher) { document.getElementById('tpreach').innerHTML = 'Preacher: <b style="color:#fff">' + esc(preacher[1]) + '</b>'; document.getElementById('f1p').textContent = preacher[1]; }
+    if (p.parts?.length) {
       const hm = new Date().toTimeString().slice(0, 5);
-      const items = (p.parts || []).flatMap((part) => part.items.map((i) => ({ ...i, part: part.name })));
-      let cur = null, next = null;
-      items.forEach((it, k) => { if (it.time <= hm) { cur = it; next = items[k + 1]; } });
-      const lastPart = (p.parts || []).at(-1);
-      if (cur && lastPart && hm <= lastPart.end) {
-        document.getElementById('snow').hidden = false;
-        document.getElementById('stag').classList.add('live');
-        document.getElementById('snowt').textContent = cur.part + ': ' + cur.item + (cur.who ? ' · ' + cur.who : '');
-        if (next) document.getElementById('snowt').insertAdjacentHTML('afterend', '<p class="meta">Next at ' + esc(next.time) + ': ' + esc(next.item) + '</p>');
-      }
+      document.getElementById('tl').innerHTML = p.parts.map((part) => {
+        const now = isToday && hm >= part.start && hm <= part.end;
+        return `<div class="tl${now ? ' now' : ''}"><time>${esc(part.start)}</time><div><b>${esc(part.name)}</b><span>${esc(part.leader || '')}</span></div>${now ? '<span class="tag live">Now</span>' : ''}</div>`;
+      }).join('');
     }
   }
   const news = (await loadNews()).slice(0, 3);
-  document.getElementById('news').innerHTML = news.map((a) => `<article><span class="d">${a.pin ? 'Pinned · ' : ''}${esc(niceDate(a.date))}</span><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p></article>`).join('');
-  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('news').innerHTML = news.map((a) => `<a href="announcements.html"><span class="tag${a.pin ? ' blue' : ''}">${a.pin ? 'Pinned · ' : ''}${esc(niceDate(a.date))}</span><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p></a>`).join('');
   const ev = (await loadEvents()).filter((e) => (e.end || e.date) >= today).slice(0, 5);
-  document.getElementById('events').innerHTML = ev.length ? ev.map((e) => {
-    const d = new Date(e.date + 'T12:00:00');
-    return `<div class="ev"><div class="cal"><span>${d.toLocaleDateString('en-GB', { month: 'short' })}</span><b>${d.getDate()}</b></div><div><h4>${esc(e.title)}</h4><p>${esc(e.where || '')}</p></div></div>`;
-  }).join('') : '<p class="hint" style="padding:16px 0">No events yet.</p>';
+  document.getElementById('events').innerHTML = ev.map((e) => { const d = new Date(e.date + 'T12:00:00'); return `<div class="ev"><div class="cal"><span>${d.toLocaleDateString('en-GB', { month: 'short' })}</span><b>${d.getDate()}</b></div><div><b>${esc(e.title)}</b><p>${esc(e.where || '')}</p></div></div>`; }).join('') || '<p class="muted" style="padding:18px 0">No events yet.</p>';
 })();
 </script>
 </body>

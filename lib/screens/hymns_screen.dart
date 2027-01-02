@@ -42,6 +42,13 @@ class _HymnsScreenState extends State<HymnsScreen> {
       appBar: AppBar(
         title: const Text('Hymnal'),
         actions: [
+          IconButton(
+            tooltip: 'More hymns',
+            isSelected: _book == 'more',
+            icon: const Icon(Icons.library_music_outlined),
+            selectedIcon: const Icon(Icons.library_music_rounded),
+            onPressed: () => _pickBook(_book == 'more' ? 'sdah' : 'more'),
+          ),
           PopupMenuButton<String>(
             tooltip: 'Language',
             initialValue: _language,
@@ -111,34 +118,10 @@ class _HymnsScreenState extends State<HymnsScreen> {
               Container(
                 color: Brand.blue,
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          children: [
-                            for (final b in hymnbooks)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text(b.name),
-                                  selected: _book == b.id,
-                                  showCheckmark: false,
-                                  selectedColor: Brand.gold,
-                                  visualDensity: VisualDensity.compact,
-                                  labelPadding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  onSelected: (_) => _pickBook(b.id),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                child: _BookSlider(
+                  books: hymnbooks.where((b) => b.id != 'more').toList(),
+                  selected: _book,
+                  onChanged: _pickBook,
                 ),
               ),
               Container(
@@ -180,30 +163,43 @@ class _HymnsScreenState extends State<HymnsScreen> {
                   ),
                 ),
               Expanded(
-                child: hymns.isEmpty
-                    ? const MessageView(
-                        icon: Icons.music_off_rounded,
-                        text: 'No hymns match your search.',
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                        physics: const BouncingScrollPhysics(
-                          parent: AlwaysScrollableScrollPhysics(),
-                        ),
-                        itemCount: hymns.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, i) => _HymnTile(
-                          hymn: hymns[i],
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => HymnDetailScreen(
-                                hymns: hymns,
-                                initialIndex: i,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onHorizontalDragEnd: (d) {
+                    final v = d.primaryVelocity ?? 0;
+                    if (v.abs() < 300) return;
+                    final order = hymnbooks.map((b) => b.id).toList();
+                    final next = order.indexOf(_book) + (v < 0 ? 1 : -1);
+                    if (next >= 0 && next < order.length) {
+                      _pickBook(order[next]);
+                    }
+                  },
+                  child: hymns.isEmpty
+                      ? const MessageView(
+                          icon: Icons.music_off_rounded,
+                          text: 'No hymns match your search.',
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          physics: const BouncingScrollPhysics(
+                            parent: AlwaysScrollableScrollPhysics(),
+                          ),
+                          itemCount: hymns.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, i) => _HymnTile(
+                            hymn: hymns[i],
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => HymnDetailScreen(
+                                  hymns: hymns,
+                                  initialIndex: i,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+                ),
               ),
             ],
           );
@@ -475,6 +471,89 @@ class _HymnPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Two-sided switch between hymnbooks. Tap a side, or slide left or right.
+class _BookSlider extends StatelessWidget {
+  const _BookSlider({
+    required this.books,
+    required this.selected,
+    required this.onChanged,
+  });
+  final List<Hymnbook> books;
+  final String selected;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final i = books.indexWhere((b) => b.id == selected);
+    return GestureDetector(
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v.abs() < 100) return;
+        final next = (i < 0 ? 0 : i) + (v > 0 ? 1 : -1);
+        if (next >= 0 && next < books.length) onChanged(books[next].id);
+      },
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Stack(
+          children: [
+            if (i >= 0)
+              AnimatedAlign(
+                duration: const Duration(milliseconds: 320),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment(
+                  books.length == 1 ? 0 : -1 + 2 * i / (books.length - 1),
+                  0,
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / books.length,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
+              ),
+            Row(
+              children: [
+                for (final b in books)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: b.id == selected,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => onChanged(b.id),
+                        child: Center(
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 240),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                              color: b.id == selected
+                                  ? Brand.blue
+                                  : Colors.white.withValues(alpha: 0.8),
+                            ),
+                            child: Text(b.name),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

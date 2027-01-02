@@ -6,9 +6,10 @@
 <title>Staff · Lusaka Central SDA Church</title>
 <meta name="description" content="Sign-in area for the pastor, clerk, treasurer and media team of Lusaka Central SDA Church.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#071B4A">
+<meta name="theme-color" content="#F6F8F6">
 <link rel="icon" href="favicon.png">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/compat.css">
 <style>
 .login{max-width:440px;margin:0 auto}
 .acct{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -23,7 +24,7 @@
 .side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:11px 12px;font:700 15px Jakarta,sans-serif;color:var(--blue);cursor:pointer}
 .side button:hover{background:var(--page)}
 .side button[aria-current]{background:var(--blue);color:#fff}
-.side button[aria-current] .n{background:var(--gold);color:var(--blue)}
+.side button[aria-current] .n{background:rgba(255,255,255,.18);color:#fff}
 .side .n{margin-left:auto;background:var(--page);border-radius:999px;padding:1px 8px;font-size:12px}
 .side .out{color:#B3261E;margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;display:flex;overflow-x:auto;gap:4px;padding:6px}.side .who{display:none}.side button{white-space:nowrap;width:auto}.side .out{border-top:0;margin-top:0}}
@@ -41,61 +42,46 @@
 .tbl td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .tbl tr:hover td{background:#FAFBFE}
 .scroll{overflow-x:auto}
-.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--page)}
-.pill.ok{background:#E3F4E8;color:#1E7B3A}
-.pill.warn{background:#FFF1D6;color:#8A5E0C}
-.pill.bad{background:#FDE7E5;color:#B3261E}
 .att{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .att label{display:flex;align-items:center;gap:10px;margin:0;background:var(--page);border:2px solid transparent;border-radius:14px;padding:10px 12px;font-weight:700;cursor:pointer}
 .att input{width:20px;height:20px;accent-color:var(--blue)}
 .att label:has(input:checked){border-color:var(--blue);background:#fff}
 .bars{display:grid;gap:10px;margin-top:10px}
 .bar-row{display:grid;grid-template-columns:130px 1fr 110px;gap:10px;align-items:center;font-size:14px;font-weight:700}
-.bar-row i{display:block;height:12px;border-radius:6px;background:var(--gold)}
+.bar-row i{display:block;height:12px;border-radius:6px;background:var(--accent)}
 .bar-row b{text-align:right}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:90px 1fr 90px}}
 textarea{width:100%;font:600 16px Jakarta,sans-serif;color:var(--blue);padding:12px 14px;border-radius:14px;border:2px solid var(--line);min-height:110px}
 .link{background:none;border:0;color:var(--blue);font:800 14px Jakarta,sans-serif;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;cursor:pointer;padding:0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--blue);color:#fff;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 12px 30px rgba(7,27,74,.3);z-index:30}
+.chart{display:flex;align-items:flex-end;gap:10px;height:180px;margin-top:16px;padding-bottom:26px;position:relative}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.chart .c i{display:block;width:100%;max-width:46px;border-radius:10px 10px 4px 4px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 65%,#fff));transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.chart .c small{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap}
+.chart .c b{font-size:11px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.feed{display:grid}
+.feed div{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.feed div:last-child{border-bottom:0}
+.feed i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:800;flex:none}
+.feed span{flex:1;font-size:14px}
+.feed small{color:var(--muted)}
+.tbl tr.click{cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(13,33,55,.35);z-index:60;display:grid;place-items:center;padding:16px}
+.modal .card{width:min(480px,100%);max-height:90vh;overflow:auto}
+.side{box-shadow:var(--shadow-sm)}
+.stat{box-shadow:var(--shadow-sm)}
+.stat b{font-size:30px}
 </style>
-<link rel="stylesheet" href="assets/chrome.css">
 </head>
 <body>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
-  <nav class="nav-links" aria-label="Main">
-    <a href="./">Home</a>
-    <a href="programme.html">This Sabbath</a>
-    <a href="hymns.html">Hymnal</a>
-    <a href="sermons.html">Sermons</a>
-    <a href="announcements.html">News</a>
-    <a href="give.html">Give</a>
-    <a href="shop.html">Shop</a>
-    <details class="more"><summary>More</summary><div class="menu">
-      <a href="bible.html">Bible</a>
-      <a href="lesson.html">Sabbath School lesson</a>
-      <a href="egw.html">Ellen G. White</a>
-      <a href="about.html">Visit us</a>
-      <a href="staff.html" aria-current="page">Staff sign in</a>
-    </div></details>
-    <a class="btn btn-gold" href="app.html">Get the app</a>
-  </nav>
-  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu">
-      <a href="./">Home</a>
-      <a href="programme.html">This Sabbath</a>
-      <a href="hymns.html">Hymnal</a>
-      <a href="sermons.html">Sermons</a>
-      <a href="announcements.html">News</a>
-      <a href="give.html">Give</a>
-      <a href="shop.html">Shop</a>
-      <a href="bible.html">Bible</a>
-      <a href="lesson.html">Sabbath School lesson</a>
-      <a href="egw.html">Ellen G. White</a>
-      <a href="about.html">Visit us</a>
-      <a href="staff.html" aria-current="page">Staff sign in</a>
-      <a class="btn btn-gold" href="app.html">Get the app</a>
-  </div></details>
+  <a class="brand" href="./"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a>
+  <nav class="pill" aria-label="Main"><a href="./">Home</a><a href="programme.html">Today</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><details class="more"><summary>More</summary><div class="menu"><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html">My receipts</a><a href="app.html">Get the app</a><a href="staff.html" aria-current="page">Staff sign in</a></div></details></nav>
+  <div class="nav-cta"><a class="btn btn-light btn-sm" href="staff.html">Staff</a><a class="btn btn-dark btn-sm" href="app.html">Get the app</a>
+  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu"><a href="./">Home</a><a href="programme.html">Today</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="give.html">Give</a><a href="shop.html">Shop</a><a href="announcements.html">News</a><a href="lesson.html">Sabbath School lesson</a><a href="about.html">Visit us</a><a href="receipts.html">My receipts</a><a href="app.html">Get the app</a><a href="staff.html" aria-current="page">Staff sign in</a></div></details></div>
 </div></header>
 <main>
 <div class="head"><div class="wrap">
@@ -108,21 +94,27 @@ textarea{width:100%;font:600 16px Jakarta,sans-serif;color:var(--blue);padding:1
   <div id="root"></div>
 </div>
 </main>
-<footer><div class="wrap foot">
-  <div><strong>Lusaka Central SDA Church</strong><br>Seventh-day Adventist Church, Lusaka, Zambia<br><span class="hint-l">Sabbath School 09:00 · Divine Service 11:00</span></div>
-  <div><strong>Worship</strong><br><a href="programme.html">This Sabbath</a><br><a href="hymns.html">Hymnal</a><br><a href="sermons.html">Sermons</a><br><a href="lesson.html">Lesson</a></div>
-  <div><strong>Church</strong><br><a href="announcements.html">News</a><br><a href="give.html">Give</a><br><a href="shop.html">Shop</a><br><a href="about.html">Visit us</a></div>
-  <div><strong>More</strong><br><a href="app.html">Get the app</a><br><a href="staff.html">Staff sign in</a><br><a href="egw.html">Ellen G. White</a></div>
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="brand" href="./" style="margin-bottom:14px"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a><p>Worshipping, learning and serving together in Lusaka, Zambia.</p><p style="margin-top:10px;color:var(--ink)"><b>Sabbath School 09:00 · Divine Service 11:00</b></p></div>
+    <div><strong>Worship</strong><a href="programme.html">Today's programme</a><a href="hymns.html">Hymnal</a><a href="bible.html">Bible</a><a href="lesson.html">Lesson</a></div>
+    <div><strong>Church</strong><a href="announcements.html">News</a><a href="receipts.html">My receipts</a><a href="give.html">Give</a><a href="shop.html">Shop</a></div>
+    <div><strong>Connect</strong><a href="about.html">Visit us</a><a href="app.html">Get the app</a><a href="staff.html">Staff sign in</a></div>
+  </div>
+  <div class="legal"><span>© Lusaka Central SDA Church</span><span>Names, numbers and payments on this site are samples for now.</span></div>
 </div></footer>
 <script src="assets/church.js"></script>
 <script>
 const ROLES = {
+  admin: { name: 'Church admin', who: 'Admin office', tabs: ['overview', 'members', 'attendance', 'giving', 'orders', 'news', 'programme', 'sermons', 'team'] },
   pastor: { name: 'Pastor', who: 'Pastor S. Phiri', tabs: ['overview', 'members', 'attendance', 'giving', 'orders', 'news', 'programme', 'sermons'] },
   clerk: { name: 'Church clerk', who: 'Sis. R. Chanda', tabs: ['overview', 'members', 'attendance', 'news', 'programme'] },
   treasurer: { name: 'Treasurer', who: 'Bro. J. Musonda', tabs: ['overview', 'giving', 'orders'] },
   media: { name: 'Media team', who: 'Bro. D. Lungu', tabs: ['overview', 'news', 'sermons', 'programme'] },
 };
-const TABS = { overview: 'Overview', members: 'Members', attendance: 'Attendance', giving: 'Giving', orders: 'Shop orders', news: 'News', programme: 'Programme', sermons: 'Sermons' };
+const HIDE = ['sermons']; // hidden for now (jay, 2027-01-02)
+Object.values(ROLES).forEach((r) => { r.tabs = r.tabs.filter((t) => !HIDE.includes(t)); });
+const TABS = { overview: 'Dashboard', members: 'Members', attendance: 'Attendance', giving: 'Tithes & offerings', orders: 'Shop buyers', news: 'News', programme: "Today's programme", sermons: 'Sermons', team: 'Team & roles' };
 const $ = (id) => document.getElementById(id);
 const root = $('root');
 const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200); };
@@ -176,7 +168,7 @@ function login() {
   root.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => { $('em').value = b.dataset.r + '@demo'; $('pw').value = 'sabbath'; $('f').requestSubmit(); });
   $('f').onsubmit = (e) => {
     e.preventDefault();
-    const role = ($('em').value.trim().toLowerCase().match(/^(pastor|clerk|treasurer|media)@demo$/) || [])[1];
+    const role = ($('em').value.trim().toLowerCase().match(/^(admin|pastor|clerk|treasurer|media)@demo$/) || [])[1];
     if (!role || $('pw').value !== 'sabbath') { $('e').textContent = 'That email or password is not right. For the demo, pick an account below.'; return; }
     sessionStorage.setItem('lc-role', role); show(role, 'overview');
   };
@@ -203,31 +195,57 @@ function show(role, tab) {
 const PANES = {
   overview(el, role) {
     const r = ROLES[role], m = all.members(), att = store.get('attendance', {});
+    const can = (t) => r.tabs.includes(t);
     const last = Object.keys(att).sort().at(-1);
-    const month = new Date().toISOString().slice(0, 7);
-    const gifts = all.gifts().filter((g) => g.date >= since30() && (g.currency || 'ZMW') === 'ZMW');
+    const gifts = all.gifts().filter((g) => (g.currency || 'ZMW') === 'ZMW');
+    const g30 = gifts.filter((g) => g.date >= since30());
+    const tithe30 = g30.filter((g) => /tithe/i.test(g.fund)).reduce((s, g) => s + Number(g.amount), 0);
     const open = all.orders().filter((o) => o.status !== 'Collected');
     const stats = [];
-    if (r.tabs.includes('members')) stats.push(['Members', m.length, 'On the register'], ['Last Sabbath', last ? `${att[last].length}` : '0', last ? `present on ${niceDate(last)}` : '']);
-    if (r.tabs.includes('giving')) stats.push(['Given, last 30 days', K(gifts.reduce((s, g) => s + Number(g.amount), 0)), `${gifts.length} gifts`]);
-    if (r.tabs.includes('orders')) stats.push(['Open orders', open.length, 'to prepare or collect']);
-    if (r.tabs.includes('news')) stats.push(['News posted', store.get('news', []).length, 'by staff on this device']);
-    if (r.tabs.includes('sermons')) stats.push(['Sermons', store.get('sermons', []).length, 'added by staff']);
-    const missing = r.tabs.includes('attendance') ? missingMembers() : [];
+    if (can('members')) stats.push(['Members', m.length, 'on the register'], ['Last Sabbath', last ? att[last].length : 0, last ? `present, ${niceDate(last, { day: 'numeric', month: 'short' })}` : '']);
+    if (can('giving')) stats.push(['Given, 30 days', K(g30.reduce((s, g) => s + Number(g.amount), 0)), `${g30.length} gifts`], ['Tithe, 30 days', K(tithe30), 'returned']);
+    if (can('orders')) stats.push(['Open orders', open.length, 'to prepare or collect']);
+    if (can('news')) stats.push(['News posted', store.get('news', []).length, 'by staff']);
+    // weekly giving chart (last 8 weeks)
+    const weeks = Array.from({ length: 8 }, (_, k) => { const e = new Date(); e.setDate(e.getDate() - 7 * (7 - k)); const st = new Date(e); st.setDate(st.getDate() - 6); return [st.toISOString().slice(0, 10), e.toISOString().slice(0, 10)]; });
+    const wsum = weeks.map(([a, b]) => gifts.filter((g) => g.date >= a && g.date <= b).reduce((s, g) => s + Number(g.amount), 0));
+    const wmax = Math.max(1, ...wsum);
+    const gchart = `<div class="box"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h2>Giving by week</h2><span class="hint">Kwacha, last 8 weeks</span></div>
+      <div class="chart">${wsum.map((v, k) => `<div class="c"><b>${v ? K(v) : ''}</b><i style="height:${Math.max(4, (v / wmax) * 120)}px"></i><small>${niceDate(weeks[k][1], { day: 'numeric', month: 'short' })}</small></div>`).join('')}</div></div>`;
+    const days = sabbathsBack(6).reverse();
+    const amax = Math.max(1, m.length);
+    const achart = `<div class="box"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h2>Attendance</h2><span class="hint">Last 6 Sabbaths</span></div>
+      <div class="chart">${days.map((d) => { const n = (att[d] || []).length; return `<div class="c"><b>${n}</b><i style="height:${Math.max(4, (n / amax) * 120)}px"></i><small>${niceDate(d, { day: 'numeric', month: 'short' })}</small></div>`; }).join('')}</div></div>`;
+    // activity feed
+    const feed = [];
+    if (can('giving')) all.gifts().slice(0, 6).forEach((g) => feed.push([g.date, '#DCF1E8', '#0E8C6B', 'K', `<b>${esc(g.name || 'Anonymous')}</b> gave ${K(g.amount)} · ${esc(g.fund)}`, g.site ? 'website receipt' : esc(g.method)]));
+    if (can('orders')) all.orders().slice(0, 4).forEach((o) => feed.push([o.date, '#FCF0D8', '#8A5E0C', '🛍', `<b>${esc(o.name || 'Customer')}</b> ordered ${esc((o.items || []).join(', '))}`, esc(o.status)]));
+    if (can('news')) store.get('news', []).slice(0, 3).forEach((n) => feed.push([n.date, '#E8F4EE', '#0A2922', '📣', `News posted: <b>${esc(n.title)}</b>`, 'on the website']));
+    feed.sort((a, b) => b[0].localeCompare(a[0]));
+    const feedBox = feed.length ? `<div class="box"><h2>Latest activity</h2><div class="feed">${feed.slice(0, 8).map(([d, bg, fg, ic, t, sub]) => `<div><i style="background:${bg};color:${fg}">${ic}</i><span>${t}<br><small>${esc(niceDate(d, { day: 'numeric', month: 'short' }))} · ${sub}</small></span></div>`).join('')}</div></div>` : '';
+    const missing = can('attendance') ? missingMembers() : [];
+    const missBox = missing.length ? `<div class="box"><h2>Members to visit</h2><p class="hint">Away 3 or more Sabbaths in a row. A call or visit can make a big difference.</p>
+        <table class="tbl" style="margin-top:10px">${missing.map((x) => `<tr><td><b>${esc(x.name)}</b><br><span class="hint">${esc(x.dept)}</span></td><td>${esc(x.phone)}</td><td><span class="tag bad">${x.weeks} Sabbaths</span></td></tr>`).join('')}</table></div>` : '';
+    const ordBox = can('orders') && open.length ? `<div class="box"><h2>Orders waiting</h2>${open.slice(0, 5).map((o) => `<div class="row"><span>${esc(o.name)} · ${esc((o.items || []).join(', '))}</span><b>${esc(o.status)}</b></div>`).join('')}<p style="margin-top:12px"><button class="link" data-go="orders">See all buyers</button></p></div>` : '';
     el.innerHTML = `<div class="stats">${stats.slice(0, 4).map(([a, b, c]) => `<div class="stat"><small>${a}</small><b>${b}</b><span>${c}</span></div>`).join('')}</div>
-      ${missing.length ? `<div class="box"><h2>Members to visit</h2><p class="hint">Away for 3 or more Sabbaths in a row. A call or visit can make a big difference.</p>
-        <table class="tbl" style="margin-top:10px">${missing.map((x) => `<tr><td><b>${esc(x.name)}</b><br><span class="hint">${esc(x.dept)}</span></td><td>${esc(x.phone)}</td><td><span class="pill bad">${x.weeks} Sabbaths</span></td></tr>`).join('')}</table></div>` : ''}
-      ${r.tabs.includes('orders') && open.length ? `<div class="box"><h2>Orders waiting</h2>${open.slice(0, 4).map((o) => `<div class="row"><span>${esc(o.name)} · ${esc(o.items.join(', '))}</span><b>${esc(o.status)}</b></div>`).join('')}</div>` : ''}
-      <div class="box"><h2>What you can do</h2><p class="hint">Use the menu to open each part of your work.</p>
-        <div class="row"><span>Your role</span><b>${esc(r.name)}</b></div>${r.tabs.slice(1).map((t) => `<div class="row"><span>${TABS[t]}</span><b><button class="link" data-go="${t}">Open</button></b></div>`).join('')}</div>`;
+      <div class="grid2"><div>${can('giving') ? gchart : ''}${can('attendance') ? achart : ''}${missBox}</div><div>${feedBox}${ordBox}</div></div>`;
     el.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => show(role, b.dataset.go));
+  },
+
+  team(el) {
+    const rows = Object.entries(ROLES).map(([k, r]) => `<tr><td><b>${esc(r.who)}</b><br><span class="hint">${k}@demo</span></td><td>${esc(r.name)}</td><td>${r.tabs.filter((t) => t !== 'overview').map((t) => `<span class="tag" style="margin:2px">${TABS[t]}</span>`).join(' ')}</td></tr>`).join('');
+    el.innerHTML = `<div class="box"><h2>Team and roles</h2><p class="hint">Each person only sees the parts of church work that belong to their role. The church admin sees everything.</p>
+      <div class="scroll"><table class="tbl" style="margin-top:12px"><thead><tr><th>Person</th><th>Role</th><th>Can see</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <form class="box" id="inv"><h2>Add a staff member</h2><div class="form-grid"><div><label for="iv">Email</label><input id="iv" type="email" placeholder="name@example.com"></div><div><label for="ir">Role</label><select id="ir">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.name}</option>`).join('')}</select></div></div>
+      <p class="hint" style="margin-top:10px">Once the church database is set up, this sends them an invitation to sign in.</p><p class="err" id="ie"></p><button class="btn btn-gold">Send invitation</button></form>`;
+    $('inv').onsubmit = (e) => { e.preventDefault(); if (!/.+@.+\..+/.test($('iv').value)) { $('ie').textContent = 'Enter an email address.'; return; } $('ie').textContent = ''; $('inv').reset(); toast('Invitation ready (demo)'); };
   },
 
   members(el) {
     let q = '';
     const draw = () => {
       const list = all.members().filter((m) => (m.name + m.dept + m.phone).toLowerCase().includes(q));
-      $('mt').innerHTML = list.map((m) => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.phone)}</td><td>${esc(m.dept)}</td><td><span class="pill ${m.status === 'Baptised' ? 'ok' : 'warn'}">${esc(m.status)}</span></td><td>${esc(m.since)}</td></tr>`).join('') || '<tr><td colspan="5" class="hint">No one matches.</td></tr>';
+      $('mt').innerHTML = list.map((m) => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.phone)}</td><td>${esc(m.dept)}</td><td><span class="tag ${m.status === 'Baptised' ? 'ok' : 'warn'}">${esc(m.status)}</span></td><td>${esc(m.since)}</td></tr>`).join('') || '<tr><td colspan="5" class="hint">No one matches.</td></tr>';
       $('mc').textContent = `${list.length} of ${all.members().length}`;
     };
     el.innerHTML = `<div class="box"><h2>Church register</h2><p class="hint">Private: only the pastor and the clerk can see this list.</p>
@@ -282,7 +300,8 @@ const PANES = {
       const max = Math.max(1, ...Object.values(byFund));
       const sym = cur === 'ZMW' ? 'K' : '$';
       $('gf').innerHTML = Object.entries(byFund).sort((a, b) => b[1] - a[1]).map(([f, v]) => `<div class="bar-row"><span>${esc(f)}</span><i style="width:${(v / max) * 100}%"></i><b>${sym}${v.toLocaleString()}</b></div>`).join('') || '<p class="hint">Nothing given in this currency in the last 30 days.</p>';
-      $('gt').innerHTML = gifts.slice(0, 25).map((g) => `<tr><td>${esc(niceDate(g.date, { day: 'numeric', month: 'short' }))}</td><td><b>${esc(g.name || 'Anonymous')}</b>${g.site ? ' <span class="pill ok">website</span>' : ''}</td><td>${esc(g.fund)}</td><td>${esc(g.method)}</td><td style="text-align:right"><b>${sym}${Number(g.amount).toLocaleString()}</b></td><td class="hint">${esc(g.ref)}</td></tr>`).join('');
+      $('gt').innerHTML = gifts.slice(0, 25).map((g, gi) => `<tr class="click" data-g="${gi}"><td>${esc(niceDate(g.date, { day: 'numeric', month: 'short' }))}</td><td><b>${esc(g.name || 'Anonymous')}</b>${g.site ? ' <span class="tag ok">website</span>' : ''}</td><td>${esc(g.fund)}</td><td>${esc(g.method)}</td><td style="text-align:right"><b>${sym}${Number(g.amount).toLocaleString()}</b></td><td class="hint">${esc(g.ref)}</td></tr>`).join('');
+      $('gt').querySelectorAll('[data-g]').forEach((tr) => tr.onclick = () => receiptModal(gifts[tr.dataset.g]));
     };
     el.innerHTML = `<div class="box"><h2>Last 30 days by fund</h2><div class="tools"><select id="gc" style="max-width:200px"><option value="ZMW">Kwacha (K)</option><option value="USD">US dollars ($)</option></select><button class="btn btn-blue" id="gadd">Record cash gift</button><button class="btn btn-ghost" id="gcsv">Download CSV</button></div><div class="bars" id="gf"></div></div>
       <form id="gfm" class="box" hidden><h2>Record a gift given in cash or envelope</h2><div class="form-grid">
@@ -309,8 +328,9 @@ const PANES = {
     const next = { Unpaid: 'Paid', Paid: 'Ready', Ready: 'Collected' };
     const draw = () => {
       const list = all.orders();
-      $('ot').innerHTML = list.map((o, i) => `<tr><td><b>${esc(o.name || 'Customer')}</b>${o.site ? ' <span class="pill ok">website</span>' : ''}<br><span class="hint">${esc(o.ref)} · ${esc(niceDate(o.date, { day: 'numeric', month: 'short' }))}</span></td><td>${(o.items || []).map(esc).join('<br>')}</td><td>${K(o.amount)}<br><span class="hint">${esc(o.method)}</span></td>
-        <td><span class="pill ${o.status === 'Collected' ? 'ok' : o.status === 'Unpaid' ? 'bad' : 'warn'}">${esc(o.status)}</span>${next[o.status] ? `<br><button class="link" data-i="${i}" style="margin-top:6px">Mark ${next[o.status].toLowerCase()}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="hint">No orders yet.</td></tr>';
+      $('ot').innerHTML = list.map((o, i) => `<tr><td><b>${esc(o.name || 'Customer')}</b>${o.site ? ' <span class="tag ok">website</span>' : ''}<br><span class="hint">${esc(o.ref)} · ${esc(niceDate(o.date, { day: 'numeric', month: 'short' }))}</span><br><button class="link" data-r="${i}">View receipt</button></td><td>${(o.items || []).map(esc).join('<br>')}</td><td>${K(o.amount)}<br><span class="hint">${esc(o.method)}</span></td>
+        <td><span class="tag ${o.status === 'Collected' ? 'ok' : o.status === 'Unpaid' ? 'bad' : 'warn'}">${esc(o.status)}</span>${next[o.status] ? `<br><button class="link" data-i="${i}" style="margin-top:6px">Mark ${next[o.status].toLowerCase()}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="hint">No orders yet.</td></tr>';
+      $('ot').querySelectorAll('[data-r]').forEach((b) => b.onclick = () => receiptModal(list[b.dataset.r]));
       $('ot').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => {
         const o = list[b.dataset.i]; o.status = next[o.status];
         const key = o.site ? 'orders' : 'staff-orders';
@@ -318,7 +338,7 @@ const PANES = {
         draw(); toast(`${o.ref} marked ${o.status.toLowerCase()}`);
       });
     };
-    el.innerHTML = `<div class="box"><h2>Shop orders</h2><p class="hint">Members collect their orders at church on Sabbath. Orders placed on the website on this device show a "website" tag.</p>
+    el.innerHTML = `<div class="box"><h2>Shop orders</h2><p class="hint">Everyone who bought from the church shop. Members collect their orders at church on Sabbath. Orders placed on the website on this device show a "website" tag.</p>
       <div class="scroll"><table class="tbl" style="margin-top:10px"><thead><tr><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="ot"></tbody></table></div></div>`;
     draw();
   },
@@ -326,7 +346,7 @@ const PANES = {
   news(el) {
     const draw = async () => {
       const list = await loadNews();
-      $('nl').innerHTML = list.map((a) => `<div class="row"><span><b style="color:var(--blue)">${esc(a.title)}</b>${a.pin ? ' <span class="pill warn">Pinned</span>' : ''}<br>${esc(niceDate(a.date))}</span><b><button class="link" data-del="${esc(a.id)}">Remove</button></b></div>`).join('');
+      $('nl').innerHTML = list.map((a) => `<div class="row"><span><b style="color:var(--blue)">${esc(a.title)}</b>${a.pin ? ' <span class="tag warn">Pinned</span>' : ''}<br>${esc(niceDate(a.date))}</span><b><button class="link" data-del="${esc(a.id)}">Remove</button></b></div>`).join('');
       $('nl').querySelectorAll('[data-del]').forEach((b) => b.onclick = () => {
         const id = b.dataset.del;
         const added = store.get('news', []);
@@ -352,7 +372,7 @@ const PANES = {
   async programme(el) {
     const p = await loadProgramme();
     const duty = Object.fromEntries((p?.duty) || []);
-    el.innerHTML = `<form class="box" id="pf"><h2>This Sabbath</h2><p class="hint">Changes show on the home page and the programme page. The full order of service is edited in programme.json each week.</p>
+    el.innerHTML = `<form class="box" id="pf"><h2>Today's programme</h2><p class="hint">Changes show on the home page and the programme page. The full order of service is edited in programme.json each week.</p>
       <div class="form-grid"><div><label for="pd">Date</label><input id="pd" type="date" value="${esc(p?.date || lastSabbath())}"></div><div><label for="ps">Sunset</label><input id="ps" value="${esc(p?.sunset || '')}" placeholder="18:58"></div></div>
       <label for="pt">Sermon title</label><input id="pt" value="${esc(p?.title || '')}">
       <label for="pth">Theme or text</label><input id="pth" value="${esc(p?.theme || '')}">
@@ -386,6 +406,18 @@ const PANES = {
   },
 };
 
+function receiptModal(r) {
+  const d = document.createElement('div'); d.className = 'modal';
+  const sym = r.currency === 'USD' ? '$' : 'K';
+  d.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="tag">${esc(r.ref)}</span><button class="link" data-x>Close</button></div>
+    <p class="hint" style="margin-top:14px">Receipt${r.site ? ' from the website' : ''}</p><div style="font-size:38px;font-weight:800;letter-spacing:-.03em">${sym}${Number(r.amount).toLocaleString()}</div>
+    <div style="margin-top:10px"><div class="row"><span>From</span><b>${esc(r.name || 'Anonymous')}</b></div><div class="row"><span>For</span><b>${esc(r.fund || r.purpose || 'Shop order')}</b></div>
+    ${r.items ? `<div class="row"><span>Items</span><b>${r.items.map(esc).join('<br>')}</b></div>` : ''}<div class="row"><span>Paid with</span><b>${esc(r.method)}</b></div><div class="row"><span>Date</span><b>${esc(niceDate(r.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</b></div>
+    ${r.status ? `<div class="row"><span>Status</span><b>${esc(r.status)}</b></div>` : ''}</div>
+    <button class="btn btn-ghost btn-wide" style="margin-top:16px" onclick="print()">Print</button></div>`;
+  d.onclick = (e) => { if (e.target === d || e.target.dataset.x !== undefined) d.remove(); };
+  document.body.append(d);
+}
 function missingMembers() {
   const att = store.get('attendance', {});
   const days = Object.keys(att).sort().reverse();
@@ -400,5 +432,6 @@ seed();
 const role = sessionStorage.getItem('lc-role');
 role && ROLES[role] ? show(role, location.hash.slice(1)) : login();
 </script>
+<script src="assets/ui.js"></script>
 </body>
 </html>

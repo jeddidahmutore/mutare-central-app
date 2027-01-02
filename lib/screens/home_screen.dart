@@ -21,6 +21,10 @@ import 'quarterly_screen.dart';
 import 'shop_screen.dart';
 import 'videos_screen.dart';
 
+/// Sections hidden from the menus for now (jay, 2027-01-02). Their links
+/// still work. Remove a route from this set to show it again.
+const hiddenSections = {'/videos', '/egw'};
+
 class _Section {
   const _Section(this.route, this.label, this.icon, this.builder);
   final String route;
@@ -122,7 +126,7 @@ class _MainShellState extends State<MainShell> {
     HymnsScreen(),
     BibleScreen(),
     QuarterlyScreen(),
-    VideosScreen(),
+    GivingScreen(),
   ];
 
   @override
@@ -150,9 +154,9 @@ class _MainShellState extends State<MainShell> {
             Icons.menu_book_rounded,
           ),
           ChurchNavItem(
-            'Sermons',
-            Icons.play_circle_outline_rounded,
-            Icons.play_circle_rounded,
+            'Give',
+            Icons.volunteer_activism_outlined,
+            Icons.volunteer_activism_rounded,
           ),
         ],
       ),
@@ -304,7 +308,9 @@ class HomeScreen extends StatelessWidget {
             crossAxisSpacing: 12,
             childAspectRatio: 1.05,
             children: [
-              for (final s in _sections)
+              for (final s in _sections.where(
+                (s) => !hiddenSections.contains(s.route),
+              ))
                 _QuickLink(section: s, onTap: () => open(s.route)),
             ],
           ),
@@ -325,18 +331,23 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
-        SliverToBoxAdapter(
-          child: SectionHeader('Latest sermon', onMore: () => open('/videos')),
-        ),
-        SliverToBoxAdapter(
-          child: _FirstN<ChurchVideo>(
-            stream: repo.videos(),
-            builder: (v) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: VideoCard(video: v),
+        if (!hiddenSections.contains('/videos')) ...[
+          SliverToBoxAdapter(
+            child: SectionHeader(
+              'Latest sermon',
+              onMore: () => open('/videos'),
             ),
           ),
-        ),
+          SliverToBoxAdapter(
+            child: _FirstN<ChurchVideo>(
+              stream: repo.videos(),
+              builder: (v) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: VideoCard(video: v),
+              ),
+            ),
+          ),
+        ],
         SliverToBoxAdapter(
           child: SectionHeader(
             'Church projects',
