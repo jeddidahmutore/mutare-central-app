@@ -107,47 +107,24 @@
 .appband .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:26px}
 @media(max-width:520px){.appband{grid-template-columns:1fr}.appband .phone{display:none}}
 
-/* emerald hero band + compact phone layout */
-.crest{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--amber)}
-.crest svg{width:30px;height:30px;flex:none}
-.crest .rule{height:1px;width:56px;background:linear-gradient(90deg,transparent,var(--amber))}
-.crest .rule.r{transform:scaleX(-1)}
-.crest-t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
-.crest-t b{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#F4D892}
-.crest-t em{font-family:Lora,Georgia,serif;font-style:italic;font-size:15px;color:rgba(255,255,255,.75)}
-.hero{background:var(--deep);color:#fff;position:relative;overflow:hidden;isolation:isolate;border-radius:0 0 40px 40px;padding-bottom:40px}
-.hero:before{content:"";position:absolute;inset:0;background:var(--chitenge);z-index:-1;-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 70%);mask-image:linear-gradient(180deg,#000 0%,transparent 70%)}
-.hero:after{content:"";position:absolute;width:520px;height:520px;left:50%;top:-260px;margin-left:-260px;border-radius:50%;background:radial-gradient(circle,rgba(25,176,138,.45),transparent 65%);z-index:-1;animation:glow 10s ease-in-out infinite}
-.hero h1{color:#fff}.hero h1 .serif{color:var(--amber)}
-.hero .lead{color:rgba(255,255,255,.78)}
-.hero .eyebrow{background:rgba(255,255,255,.08);border-color:rgba(228,168,58,.35);color:#F4D892}.hero .eyebrow i{background:var(--amber)}
-.hero .btn-dark{background:var(--amber);color:#1B1305;box-shadow:0 10px 26px rgba(228,168,58,.3)}
-.hero .btn-light{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25);box-shadow:none}
-.hero .scene{border-color:rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.35)}
-.hero .float{color:var(--ink)}
-.hero .stat b{color:#fff}.hero .stat span{color:rgba(255,255,255,.65)}
-.hero .stats{margin-top:70px}
-.tile:nth-of-type(2) .ic{background:var(--amber-soft)}.tile:nth-of-type(2) .ic svg{fill:#B7791F}
-.tile:nth-of-type(3) .ic{background:#DDF1F2}.tile:nth-of-type(3) .ic svg{fill:var(--teal)}
-.tile:nth-of-type(4) .ic{background:#FBE7D8}.tile:nth-of-type(4) .ic svg{fill:var(--copper)}
-.tile:nth-of-type(5) .ic{background:var(--accent-soft)}.tile:nth-of-type(5) .ic svg{fill:var(--accent)}
-.t-hymn{background:linear-gradient(160deg,#FBF0D9,#F3FAF6 75%)}
-.t-hymn .num{color:#B7791F}
-.today .big .btn-light{background:var(--amber);color:#1B1305;border:0}
-.quote p{color:var(--ink)}.quote cite{color:var(--accent)}
-.appband{background:linear-gradient(135deg,#FBF0D9,#DCF1E8)}
+/* simple church label + compact phone layout */
+.crest{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--accent)}
+.crest .rule{height:1px;width:48px;background:var(--line)}
+.crest-t{display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.crest-t b{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.crest-t em{font-family:Lora,Georgia,serif;font-style:italic;font-size:15px;color:var(--muted)}
 @media(max-width:600px){
-  .hero{padding:22px 0 22px;border-radius:0 0 28px 28px;text-align:left}
-  .crest{justify-content:flex-start;gap:10px}.crest .rule:not(.r){display:none}.crest .rule.r{width:40px;transform:none;background:linear-gradient(90deg,var(--amber),transparent)}.crest svg{width:26px;height:26px}.crest-t b{font-size:10.5px;letter-spacing:.13em}.crest-t em{font-size:13.5px}
+  .hero{padding:20px 0 0;text-align:left}
+  .crest{justify-content:flex-start}.crest .rule{display:none}.crest-t{align-items:flex-start}.crest-t b{font-size:10.5px;letter-spacing:.13em}.crest-t em{font-size:13.5px}
   .hero h1{margin:12px 0 8px;font-size:32px}
   .hero .cta{margin-top:16px;justify-content:flex-start;gap:8px}
   .hero .cta .btn{flex:1}
   .stage{margin-top:20px}
   .scene{aspect-ratio:16/9!important;border-radius:20px!important}
   .floats-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-  .float{margin:0!important;padding:10px!important;border-radius:16px!important;text-align:center;min-width:0;background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:none!important;color:#fff}
+  .float{margin:0!important;padding:10px!important;border-radius:16px!important;text-align:center;min-width:0;box-shadow:none!important}
   .float .ic{float:none;margin:0 auto 6px;width:32px;height:32px;border-radius:10px}
-  .float small{color:#F4D892;font-size:9.5px;letter-spacing:.08em}
+  .float small{font-size:9.5px;letter-spacing:.08em}
   .float b{font-size:12.5px;line-height:1.25}
   .float span:not(.ic){display:none}
   .hero .stats{grid-template-columns:repeat(4,1fr);margin-top:18px;gap:4px}
@@ -201,7 +178,7 @@
 <main>
 <section class="hero">
   <div class="wrap">
-    <div class="crest reveal"><span class="rule"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11.2 6.5h1.6v3.3h3v1.6h-3v6.1h-1.6v-6.1h-3V9.8h3z" fill="currentColor"/></svg><span class="crest-t"><b>Seventh-day Adventist Church</b><em>Lusaka, Zambia</em></span><span class="rule r"></span></div>
+    <div class="crest reveal"><span class="rule"></span><span class="crest-t"><b>Seventh-day Adventist Church</b><em>Lusaka, Zambia</em></span><span class="rule r"></span></div>
     <h1 class="reveal">A place to <span class="serif">belong</span>, every Sabbath.</h1>
     <p class="lead reveal">Worship with us, follow today's programme, sing from the hymnal and give, all from one place.</p>
     <div class="cta reveal">
