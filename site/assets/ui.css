@@ -246,3 +246,12 @@ footer .legal{border-top-color:rgba(255,255,255,.1)}
   footer .legal{margin-top:18px;padding-top:12px}
   .steps{margin-bottom:12px}
 }
+
+/* kickers: gold diamond mark instead of a pill with a dot */
+.head .kicker,.phead .eyebrow,.hero .eyebrow{background:none;border:0;padding:0;color:#F4D892}
+.head .kicker:before,.phead .eyebrow i{width:9px;height:9px;border-radius:1px;transform:rotate(45deg);background:none;border:1.5px solid var(--amber);box-shadow:inset 0 0 0 2px #0B3A30,inset 0 0 0 5px var(--amber)}
+.eyebrow,.kicker{gap:10px}
+.eyebrow i{border-radius:1px;transform:rotate(45deg)}
+.eyebrow,.kicker{background:none!important;border:0!important;padding:0!important;color:var(--accent)}
+.eyebrow i,.kicker:before{width:9px!important;height:9px!important;border-radius:1px!important;transform:rotate(45deg);background:none!important;border:1.5px solid var(--amber);box-shadow:inset 0 0 0 5px var(--amber)}
+.head .kicker,.phead .eyebrow,.hero .eyebrow,.deep .eyebrow{color:#F4D892}
