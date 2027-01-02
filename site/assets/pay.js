@@ -10,7 +10,9 @@ const Church = {
   name: 'Lusaka Central SDA Church',
   payee: 'LUSAKA CENTRAL SDA',
   symbols: { ZMW: 'K', USD: '$' },
-  // Zambian mobile money. Prefixes are the first three digits of a local number.
+  // Zambian mobile money. The merchant code is used behind the scenes when the
+  // payment request is sent; givers never see or type it.
+  // Prefixes are the first three digits of a local number.
   momo: {
     'MTN MoMo': { short: 'MTN', bg: '#FFCB05', fg: '#0B2A6F', prefixes: ['096', '076'], code: '000111 (demo)' },
     'Airtel Money': { short: 'AM', bg: '#E40000', fg: '#fff', prefixes: ['097', '077', '057'], code: '000222 (demo)' },
@@ -53,6 +55,7 @@ function startPayment(el, opts) {
   const totalSteps = (opts.stepsBefore || 0) + 4;
   const bar = (n) => `<div class="steps" aria-hidden="true">${Array.from({ length: totalSteps }, (_, i) =>
     `<span class="${i < (opts.stepsBefore || 0) + n ? 'on' : ''}"></span>`).join('')}</div>`;
+  const splitRows = () => (opts.split && opts.split.length > 1 ? opts.split.map((l) => ['&nbsp;&nbsp;' + esc(l.fund), money(l.amount, opts.currency)]) : []);
   const amountLine = `<p class="hint">${esc(opts.purpose)} · <b>${money(opts.amount, opts.currency)}</b></p>`;
   const focusFirst = () => { const f = el.querySelector('input,select,button'); if (f) f.focus({ preventScroll: true }); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
@@ -156,8 +159,8 @@ function startPayment(el, opts) {
 
   // Step 3: check everything
   function confirm() {
-    const rows = [['For', esc(opts.purpose)], ['Amount', `<b>${money(opts.amount, opts.currency)}</b>`], ['Pay with', esc(s.method)]];
-    if (Church.momo[s.method]) rows.push(['From number', showNumber(s.phone)], ['To', `${Church.payee} · code ${Church.momo[s.method].code}`]);
+    const rows = [['For', esc(opts.purpose)], ...splitRows(), [opts.split && opts.split.length > 1 ? 'Total' : 'Amount', `<b>${money(opts.amount, opts.currency)}</b>`], ['Pay with', esc(s.method)]];
+    if (Church.momo[s.method]) rows.push(['From number', showNumber(s.phone)], ['To', Church.name]);
     if (s.method === 'Bank transfer') { const b = Church.banks[s.bank]; rows.push(['From account', mask(s.account)], ['To', `${esc(b.bank)} ${esc(b.number)}`]); }
     if (s.method === 'Cash on collection') rows.push(['Phone', showNumber(s.phone)]);
     rows.push(['Name', esc(s.name)]);
@@ -191,14 +194,14 @@ function startPayment(el, opts) {
     const cash = s.method === 'Cash on collection';
     // Demo: keep a copy so the staff pages on this device can show it.
     try {
-      const rec = { ref, purpose: opts.purpose, fund: opts.fund || opts.purpose, amount: opts.amount, currency: opts.currency, method: s.method, name: s.name, date: new Date().toISOString().slice(0, 10) };
+      const rec = { ref, purpose: opts.purpose, fund: opts.fund || opts.purpose, ...(opts.split ? { split: opts.split } : {}), amount: opts.amount, currency: opts.currency, method: s.method, name: s.name, date: new Date().toISOString().slice(0, 10) };
       const key = opts.items ? 'lc-orders' : 'lc-payments';
       const list = JSON.parse(localStorage.getItem(key) || '[]');
       list.unshift(opts.items ? { ...rec, items: opts.items, status: cash ? 'Unpaid' : 'Paid' } : rec);
       localStorage.setItem(key, JSON.stringify(list.slice(0, 200)));
     } catch (e) { /* storage full or blocked: the receipt still shows */ }
     const when = new Date().toLocaleString('en-ZM', { dateStyle: 'medium', timeStyle: 'short' });
-    const rows = [['Reference', `<b>${ref}</b>`], ['For', esc(opts.purpose)], ['Amount', money(opts.amount, opts.currency)], ['Paid with', esc(s.method)],
+    const rows = [['Reference', `<b>${ref}</b>`], ['For', esc(opts.purpose)], ...splitRows(), [opts.split && opts.split.length > 1 ? 'Total' : 'Amount', `<b>${money(opts.amount, opts.currency)}</b>`], ['Paid with', esc(s.method)],
       ...(Church.momo[s.method] ? [['Number', showNumber(s.phone)]] : []),
       ...(s.method === 'Bank transfer' ? [['From account', mask(s.account)]] : []),
       ['Name', esc(s.name)], ['Date', when], ['Status', cash ? 'Pay when you collect' : 'Received (demo)']];

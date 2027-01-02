@@ -13,11 +13,28 @@
 .list a,.list button.li{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 4px;font:700 16px Jakarta,sans-serif;color:var(--blue);text-decoration:none;cursor:pointer}
 .list .li:hover,.list a:hover{background:var(--page)}
 .list small{color:var(--soft);font-weight:600}
-.num{min-width:38px;height:38px;border-radius:12px;background:var(--blue);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.num{min-width:38px;height:38px;border-radius:12px;background:var(--mist);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
 .verse{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0}
 .chorus{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0;padding-left:16px;border-left:4px solid var(--gold);font-style:italic}
 .cur{background:var(--mist)!important;border-radius:12px}
 .vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;margin-top:10px;background:#000}
+.ann{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.ann details{border-bottom:1px solid var(--line)}
+.ann details:last-child{border-bottom:0}
+.ann summary{list-style:none;display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
+.ann summary::-webkit-details-marker{display:none}
+.ann .d{flex:none;width:46px;text-align:center;border-radius:12px;background:var(--mist);padding:6px 0;line-height:1.05}
+.ann .d b{display:block;font-size:17px;color:var(--ink)}
+.ann .d small{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.ann .t{flex:1;min-width:0}
+.ann .t strong{display:block;font-size:16px;line-height:1.3;color:var(--ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ann .t span{font-size:13px;color:var(--muted)}
+.ann .pin{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 8px;margin-right:6px;vertical-align:1px}
+.ann .chev{flex:none;width:20px;height:20px;color:var(--muted);transition:transform .2s}
+.ann details[open] .t>span{display:none}
+.ann details[open] .chev{transform:rotate(180deg)}
+.ann .body{padding:0 16px 16px 74px;color:var(--ink2);line-height:1.6}
+@media(max-width:420px){.ann .body{padding-left:16px}}
 </style>
 </head>
 <body><header class="nav"><div class="wrap">
@@ -51,7 +68,12 @@
 <script>
 (async () => {
   const ann = await loadNews();
-  document.getElementById('ann').innerHTML = ann.map((a) => `<div class="box">${a.pin ? '<p class="kicker" style="color:var(--accent)">Pinned</p>' : ''}<h2>${esc(a.title)}</h2><p class="hint">${esc(niceDate(a.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</p><p style="margin-top:8px">${esc(a.body)}</p></div>`).join('') || '<p class="hint">No news yet.</p>';
+  const CHEV = '<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 8 5 5 5-5"/></svg>';
+  document.getElementById('ann').innerHTML = ann.length ? '<div class="ann">' + ann.map((a) => {
+    const d = new Date(a.date);
+    const day = isNaN(d) ? '' : d.getDate(), mon = isNaN(d) ? '' : d.toLocaleDateString('en-ZM', { month: 'short' });
+    return `<details><summary><span class="d"><b>${day}</b><small>${mon}</small></span><span class="t"><strong>${a.pin ? '<span class="pin">Pinned</span>' : ''}${esc(a.title)}</strong><span>Tap to read</span></span>${CHEV}</summary><div class="body">${esc(a.body)}</div></details>`;
+  }).join('') + '</div>' : '<p class="hint">No news yet.</p>';
 })();
 </script>
 <script src="assets/ui.js"></script>

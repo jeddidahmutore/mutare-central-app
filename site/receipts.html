@@ -72,7 +72,7 @@ function show(r) {
     <div class="head2"><div><b>Lusaka Central SDA Church</b><br><span class="muted small">Official receipt (demo)</span></div><span class="tag">${esc(r.ref)}</span></div>
     <div class="big2">${sym(r.currency)}${Number(r.amount).toLocaleString()}</div><span class="stamp">${r.status === 'Unpaid' ? 'Order placed, pay when you collect' : 'Received by the church'}</span>
     <div style="margin-top:16px">
-      <div class="row"><span>For</span><b>${esc(r.purpose || r.fund)}</b></div>
+      ${r.split && r.split.length > 1 ? r.split.map((l) => `<div class="row"><span>${esc(l.fund)}</span><b>${sym(r.currency)}${Number(l.amount).toLocaleString()}</b></div>`).join('') : `<div class="row"><span>For</span><b>${esc(r.purpose || r.fund)}</b></div>`}
       ${r.items ? `<div class="row"><span>Items</span><b>${r.items.map(esc).join('<br>')}</b></div>` : ''}
       <div class="row"><span>Paid with</span><b>${esc(r.method)}</b></div>
       <div class="row"><span>Name</span><b>${esc(r.name || 'Anonymous')}</b></div>

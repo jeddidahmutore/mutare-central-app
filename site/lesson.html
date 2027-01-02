@@ -13,10 +13,14 @@
 .list a,.list button.li{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 4px;font:700 16px Jakarta,sans-serif;color:var(--blue);text-decoration:none;cursor:pointer}
 .list .li:hover,.list a:hover{background:var(--page)}
 .list small{color:var(--soft);font-weight:600}
-.num{min-width:38px;height:38px;border-radius:12px;background:var(--blue);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.num{min-width:38px;height:38px;border-radius:12px;background:var(--mist);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
 .verse{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0}
 .chorus{font-family:Lora,Georgia,serif;font-size:19px;line-height:1.7;white-space:pre-line;margin:14px 0;padding-left:16px;border-left:4px solid var(--gold);font-style:italic}
 .cur{background:var(--mist)!important;border-radius:12px}
+.cur .num{background:var(--ink);color:#fff}
+.more-weeks{display:block;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--paper);font:700 15px Jakarta,sans-serif;color:var(--ink);cursor:pointer}
+.list a.off{display:none}
+.list.all a.off{display:flex}
 .vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;margin-top:10px;background:#000}
 </style>
 </head>
@@ -36,6 +40,7 @@
 
     <div class="box">
       <div class="list" id="weeks"></div>
+      <button class="more-weeks" id="allweeks" type="button">Show all 13 weeks</button>
       <p class="hint" style="margin-top:12px">Lesson text © General Conference of Seventh-day Adventists, read on ssnet.org.</p>
     </div>
   </div>
@@ -56,15 +61,22 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":
   const weeks = ["Interpreting Apocalyptic Prophecies", "Daniel 2 and 7: The ABCs of Apocalyptic Prophecies", "The Son of Man and the Final Judgment", "Daniel 8: The Prince of the Heavenly Host", "Daniel 9: The Coming of the Messiah", "The Eschatological Day of Atonement", "Matthew 24: Jesus' Sermon on Apocalyptic Prophecy", "The Child, the Church, and the Dragon: Revelation 12", "The Dragon Against the Remnant: Part 1", "The Dragon Against the Remnant: Part 2", "The Three Angels' Messages: Revelation 14:1-12", "The Climax of Apocalyptic Expectation: The Blessed Hope", "Preparing for the Apocalyptic Consummation"];
   const first = new Date(2026, 11, 26);
   const today = new Date(); today.setHours(0, 0, 0, 0);
+  const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg>';
+  let curI = weeks.findIndex((w, i) => { const s = new Date(first); s.setDate(first.getDate() + i * 7); const e = new Date(s); e.setDate(s.getDate() + 6); return today >= s && today <= e; });
+  if (curI < 0) curI = today < first ? 0 : weeks.length - 1;
+  const lo = Math.max(0, Math.min(curI - 1, weeks.length - 3)), hi = lo + 2;
   document.getElementById('weeks').innerHTML = weeks.map((w, i) => {
     const start = new Date(first); start.setDate(first.getDate() + i * 7);
     const end = new Date(start); end.setDate(start.getDate() + 6);
     const nn = String(i + 1).padStart(2, '0');
-    const cur = today >= start && today <= end;
+    const cur = i === curI && today >= start && today <= end;
     const f = (d) => d.toLocaleDateString('en-ZM', { day: 'numeric', month: 'short' });
-    return `<a class="${cur ? 'cur' : ''}" href="https://www.ssnet.org/lessons/27a/27aless${nn}.html" target="_blank" rel="noopener">
-      <span style="display:flex;gap:12px;align-items:center"><span class="num">${i + 1}</span><span>${esc(w)}<br><small>${f(start)} – ${f(end)}${cur ? ' · This week' : ''}</small></span></span><small>Read ↗</small></a>`;
+    const cls = [cur ? 'cur' : '', i < lo || i > hi ? 'off' : ''].join(' ').trim();
+    return `<a class="${cls}" href="https://www.ssnet.org/lessons/27a/27aless${nn}.html" target="_blank" rel="noopener">
+      <span style="display:flex;gap:12px;align-items:center"><span class="num">${i + 1}</span><span>${esc(w)}<br><small>${f(start)} – ${f(end)}${cur ? ' · This week' : ''}</small></span></span><span class="go">Read ${ARROW}</span></a>`;
   }).join('');
+  const btn = document.getElementById('allweeks'), list = document.getElementById('weeks');
+  btn.onclick = () => { const all = list.classList.toggle('all'); btn.textContent = all ? 'Show fewer weeks' : 'Show all 13 weeks'; };
 })();
 </script>
 <script src="assets/ui.js"></script>

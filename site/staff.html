@@ -147,7 +147,7 @@ function seed() {
 }
 const all = {
   members: () => store.get('members', []),
-  gifts: () => [...store.get('payments', []).map((p) => ({ ...p, fund: p.fund || p.purpose, site: true })), ...store.get('gifts', [])],
+  gifts: () => [...store.get('payments', []).flatMap((p) => (p.split && p.split.length ? p.split.map((l) => ({ ...p, fund: l.fund, amount: l.amount, total: p.amount })) : [{ ...p, fund: p.fund || p.purpose }]).map((x) => ({ ...x, site: true }))), ...store.get('gifts', [])],
   orders: () => [...store.get('orders', []).map((o) => ({ ...o, site: true })), ...store.get('staff-orders', [])],
 };
 
@@ -410,8 +410,8 @@ function receiptModal(r) {
   const d = document.createElement('div'); d.className = 'modal';
   const sym = r.currency === 'USD' ? '$' : 'K';
   d.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="tag">${esc(r.ref)}</span><button class="link" data-x>Close</button></div>
-    <p class="hint" style="margin-top:14px">Receipt${r.site ? ' from the website' : ''}</p><div style="font-size:38px;font-weight:800;letter-spacing:-.03em">${sym}${Number(r.amount).toLocaleString()}</div>
-    <div style="margin-top:10px"><div class="row"><span>From</span><b>${esc(r.name || 'Anonymous')}</b></div><div class="row"><span>For</span><b>${esc(r.fund || r.purpose || 'Shop order')}</b></div>
+    <p class="hint" style="margin-top:14px">Receipt${r.site ? ' from the website' : ''}</p><div style="font-size:38px;font-weight:800;letter-spacing:-.03em">${sym}${Number(r.total || r.amount).toLocaleString()}</div>
+    <div style="margin-top:10px"><div class="row"><span>From</span><b>${esc(r.name || 'Anonymous')}</b></div>${r.split && r.split.length > 1 ? r.split.map((l) => `<div class="row"><span>${esc(l.fund)}</span><b>${sym}${Number(l.amount).toLocaleString()}</b></div>`).join('') : `<div class="row"><span>For</span><b>${esc(r.fund || r.purpose || 'Shop order')}</b></div>`}
     ${r.items ? `<div class="row"><span>Items</span><b>${r.items.map(esc).join('<br>')}</b></div>` : ''}<div class="row"><span>Paid with</span><b>${esc(r.method)}</b></div><div class="row"><span>Date</span><b>${esc(niceDate(r.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</b></div>
     ${r.status ? `<div class="row"><span>Status</span><b>${esc(r.status)}</b></div>` : ''}</div>
     <button class="btn btn-ghost btn-wide" style="margin-top:16px" onclick="print()">Print</button></div>`;

@@ -9,6 +9,33 @@
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="assets/ui.css">
 <link rel="stylesheet" href="assets/compat.css">
+<style>
+.cur-row{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}
+.seg.mini{display:inline-flex;background:var(--sand);border-radius:999px;padding:4px;gap:2px}
+.seg.mini button{border:0;background:none;padding:7px 12px;border-radius:999px;font:700 13px Jakarta,sans-serif;color:var(--ink2);cursor:pointer}
+.seg.mini button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow-sm)}
+.funds{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.fund{border:1px solid var(--line);border-radius:18px;background:var(--paper);transition:border-color .2s,box-shadow .2s}
+.fund.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.fund-head{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.tickbox{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center}
+.fund.on .tickbox{background:var(--accent);border-color:var(--accent)}
+.tickbox svg{width:18px;height:18px;fill:#fff}
+.fund-name{flex:1;font-weight:800;font-size:16px}
+.fund-name small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.fund-amt{font-weight:800;color:var(--accent);font-size:16px}
+.fund-body{padding:0 14px 14px}
+.amt-input{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg)}
+.amt-input span{font-weight:800;font-size:22px;color:var(--muted)}
+.amt-input input{border:0!important;background:none!important;box-shadow:none!important;font-size:24px!important;font-weight:800;padding:12px 0!important;margin:0!important;outline:none}
+.fund-body .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip.sm{padding:9px 0;font-size:14px;text-align:center}
+.totalbar{position:sticky;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 12px 12px 18px;border-radius:20px;background:var(--ink);color:#fff;box-shadow:var(--shadow)}
+.totalbar small{display:block;font-size:12px;opacity:.7;font-weight:700}
+.totalbar b{font-size:22px}
+.totalbar .btn{background:#fff!important;color:var(--ink)!important}
+.totalbar .btn:disabled{opacity:.45}
+</style>
 </head>
 <body><header class="nav"><div class="wrap">
   <a class="brand" href="./"><img src="img/icon-192.png" alt=""><span>Lusaka Central<small>Seventh-day Adventist Church</small></span></a>
@@ -28,21 +55,16 @@
       <div class="steps" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
       <div class="box">
         <h2>What are you giving?</h2>
-        <label>Fund</label>
-        <div class="chips" id="funds" role="group" aria-label="Fund"></div>
-        <label for="amount">Amount</label>
-        <div style="display:flex;gap:10px">
-          <select id="currency" style="width:auto" aria-label="Currency"><option value="ZMW">ZMW (K)</option><option value="USD">USD ($)</option></select>
-          <input id="amount" inputmode="decimal" placeholder="0.00" aria-describedby="amount-err">
-        </div>
-        <div class="chips" id="quick" aria-label="Quick amounts"></div>
+        <p class="hint">Tap each fund you want to give to and type how much. You can give to several at once and pay one time.</p>
+        <div class="cur-row"><span class="hint">Currency</span><div class="seg mini" id="cur"><button type="button" data-c="ZMW" aria-pressed="true">Kwacha K</button><button type="button" data-c="USD" aria-pressed="false">Dollar $</button></div></div>
+        <div class="funds" id="funds"></div>
         <div class="err" id="amount-err"></div>
-        <div class="actions"><button class="btn btn-gold" id="next">Continue</button></div>
+        <div class="totalbar"><span><small>Total</small><b id="total">K0</b></span><button class="btn btn-gold" id="next" disabled>Continue</button></div>
       </div>
     </div>
     <div class="box" id="bank">
-      <h2>Church payment details</h2>
-      <p class="hint">Use your reference number when you pay so the treasurer can match your gift.</p>
+      <h2>Paying at the bank instead?</h2>
+      <p class="hint">Mobile money needs nothing from you but your number: the church's payment code is already in the system. For a transfer in your banking app, use one of these accounts and put your name and "tithe" or "offering" as the reference.</p>
       <div id="details"></div>
     </div>
   </div>
@@ -59,42 +81,56 @@
 <script src="assets/pay.js"></script>
 <script>
 (() => {
-  const funds = ['Tithe', 'Offering', 'Building fund', 'Evangelism', 'Welfare'];
-  const quick = { ZMW: [50, 100, 200, 500, 1000], USD: [5, 10, 20, 50, 100] };
-  let fund = funds[0];
+  const FUNDS = [['Tithe', 'A tenth of your increase'], ['Offering', 'Church budget and local work'], ['Building fund', 'New church hall'], ['Evangelism', 'Outreach and crusades'], ['Welfare', 'Helping members in need']];
+  const QUICK = { ZMW: [50, 100, 200, 500], USD: [5, 10, 20, 50] };
   const $ = (id) => document.getElementById(id);
-  const fundsEl = $('funds');
-  funds.forEach((f) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip'; b.textContent = f; b.setAttribute('aria-pressed', f === fund);
-    b.onclick = () => { fund = f; [...fundsEl.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); };
-    fundsEl.appendChild(b);
-  });
-  const drawQuick = () => {
-    const cur = $('currency').value; $('quick').innerHTML = '';
-    quick[cur].forEach((a) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip'; b.textContent = money(a, cur).replace('.00', '');
-      b.onclick = () => { $('amount').value = a; $('amount-err').textContent = ''; };
-      $('quick').appendChild(b);
+  let cur = 'ZMW';
+  const amt = {};            // fund -> amount (only funds that are ticked)
+  const sym = () => Church.symbols[cur];
+  const draw = () => {
+    $('funds').innerHTML = FUNDS.map(([f, sub]) => {
+      const on = f in amt;
+      return `<div class="fund${on ? ' on' : ''}" data-f="${f}">
+        <button type="button" class="fund-head" aria-expanded="${on}"><span class="tickbox">${on ? TICK : ''}</span><span class="fund-name">${f}<small>${sub}</small></span><span class="fund-amt">${on && amt[f] ? sym() + Number(amt[f]).toLocaleString() : ''}</span></button>
+        ${on ? `<div class="fund-body"><div class="amt-input"><span>${sym()}</span><input inputmode="decimal" placeholder="How much?" aria-label="Amount for ${f}" value="${amt[f] || ''}"></div>
+        <div class="chips">${QUICK[cur].map((q) => `<button type="button" class="chip sm" data-q="${q}">${sym()}${q}</button>`).join('')}</div></div>` : ''}
+      </div>`;
+    }).join('');
+    $('funds').querySelectorAll('.fund').forEach((row) => {
+      const f = row.dataset.f;
+      row.querySelector('.fund-head').onclick = () => {
+        if (f in amt) delete amt[f]; else amt[f] = '';
+        draw(); const i = $('funds').querySelector(`[data-f="${f}"] input`); if (i) i.focus();
+      };
+      const inp = row.querySelector('input');
+      if (inp) {
+        inp.oninput = () => { amt[f] = inp.value.replace(/[^\d.]/g, ''); row.querySelector('.fund-amt').textContent = amt[f] ? sym() + Number(amt[f]).toLocaleString() : ''; total(); };
+        row.querySelectorAll('[data-q]').forEach((q) => q.onclick = () => { inp.value = q.dataset.q; inp.oninput(); });
+      }
     });
+    total();
   };
-  $('currency').onchange = drawQuick; drawQuick();
-  const step1 = $('flow').innerHTML;
+  const lines = () => Object.entries(amt).map(([fund, a]) => ({ fund, amount: parseFloat(a) })).filter((l) => l.amount > 0);
+  const total = () => {
+    const t = lines().reduce((s, l) => s + l.amount, 0);
+    $('total').textContent = sym() + t.toLocaleString('en-ZM', { maximumFractionDigits: 2 });
+    $('next').disabled = !(t > 0); $('amount-err').textContent = '';
+  };
+  $('cur').querySelectorAll('button').forEach((b) => b.onclick = () => { cur = b.dataset.c; $('cur').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); });
+  amt.Tithe = '';
+  draw();
   $('next').onclick = () => {
-    const amount = parseFloat(String($('amount').value).replace(/[^\d.]/g, ''));
-    if (!(amount > 0)) { $('amount-err').textContent = 'Enter an amount.'; $('amount').focus(); return; }
-    const currency = $('currency').value;
+    const split = lines();
+    if (!split.length) { $('amount-err').textContent = 'Type an amount for at least one fund.'; return; }
+    const amount = split.reduce((s, l) => s + l.amount, 0);
     startPayment($('flow'), {
-      amount, currency, purpose: fund, stepsBefore: 1,
+      amount, currency: cur, split, purpose: split.map((l) => l.fund).join(' + '), stepsBefore: 1,
       method: location.hash === '#bank' ? 'Bank transfer' : null,
       onBack: () => location.reload(),
     });
   };
-  // Payment details list
-  $('details').innerHTML =
-    Object.entries(Church.momo).map(([n, m]) => `<div class="row"><span>${n}</span><b>Merchant code ${m.code}</b></div>`).join('') +
-    Church.banks.map((b) => `<div class="row"><span>${b.bank} (${b.currency})</span><b>${b.number}<br><small style="font-weight:600">${b.accountName} · ${b.branch}</small></b></div>`).join('');
+  // Bank accounts only. Mobile money merchant codes stay inside the system (Church.momo in pay.js).
+  $('details').innerHTML = Church.banks.map((b) => `<div class="row"><span>${b.bank} (${b.currency})</span><b>${b.number}<br><small style="font-weight:600">${b.accountName} · ${b.branch}</small></b></div>`).join('');
 })();
 </script>
 <script src="assets/ui.js"></script>
