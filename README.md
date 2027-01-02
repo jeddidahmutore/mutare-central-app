@@ -124,6 +124,10 @@ and the web app, and publishes them together on GitHub Pages:
 - `https://<owner>.github.io/<repo>/downloads/lusaka-central.apk` - the Android install file
 - `give.html`, `shop.html` - giving and church shop on the website (DEMO payment steps in `site/assets/pay.js`; demo accounts at the top of that file)
 - `preview.html` - the app shown inside a phone frame
+- `staff.html` - staff area (pastor, clerk, treasurer, media). DEMO: sample people, saved in the browser only, demo logins role@demo / sabbath
+- `about.html` - plan your visit; `app.html` - app download page
+- `data/announcements.json`, `data/events.json` - news and events shown on the home page
+- Top menu and footer are shared: edit `tool/site_chrome.py` and run `python3 tool/site_chrome.py`
 - `programme.html` - this Sabbath's programme, read from `site/programme.json` (edit that file each week; `img/qr-programme.svg` opens it)
 
 Turn it on once in the repo: **Settings > Pages > Source: GitHub Actions**. Free accounts need the repo to be public.

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff · Lusaka Central SDA Church</title>
+<meta name="description" content="Sign-in area for the pastor, clerk, treasurer and media team of Lusaka Central SDA Church.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#071B4A">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.login{max-width:440px;margin:0 auto}
+.acct{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acct button{text-align:left;background:var(--page);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:700 14px Jakarta,sans-serif;color:var(--blue);cursor:pointer}
+.acct button small{display:block;color:var(--soft);font-weight:600;font-size:12px}
+.acct button:hover{border-color:var(--blue)}
+.shell{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
+.side{position:sticky;top:84px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px}
+.side .who{padding:12px 12px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.side .who b{display:block}
+.side .who small{color:var(--soft);font-weight:700}
+.side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:11px 12px;font:700 15px Jakarta,sans-serif;color:var(--blue);cursor:pointer}
+.side button:hover{background:var(--page)}
+.side button[aria-current]{background:var(--blue);color:#fff}
+.side button[aria-current] .n{background:var(--gold);color:var(--blue)}
+.side .n{margin-left:auto;background:var(--page);border-radius:999px;padding:1px 8px;font-size:12px}
+.side .out{color:#B3261E;margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;display:flex;overflow-x:auto;gap:4px;padding:6px}.side .who{display:none}.side button{white-space:nowrap;width:auto}.side .out{border-top:0;margin-top:0}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+.stat small{color:var(--soft);font-weight:700;font-size:13px}
+.stat b{display:block;font-size:28px;letter-spacing:-.02em}
+.stat span{font-size:13px;font-weight:700;color:#1E7B3A}
+@media(max-width:860px){.stats{grid-template-columns:1fr 1fr}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.tools input,.tools select{width:auto;flex:1;min-width:160px;padding:11px 14px;font-size:15px}
+.tools .btn{padding:11px 18px;font-size:15px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);padding:10px 8px;border-bottom:2px solid var(--line)}
+.tbl td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:hover td{background:#FAFBFE}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--page)}
+.pill.ok{background:#E3F4E8;color:#1E7B3A}
+.pill.warn{background:#FFF1D6;color:#8A5E0C}
+.pill.bad{background:#FDE7E5;color:#B3261E}
+.att{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.att label{display:flex;align-items:center;gap:10px;margin:0;background:var(--page);border:2px solid transparent;border-radius:14px;padding:10px 12px;font-weight:700;cursor:pointer}
+.att input{width:20px;height:20px;accent-color:var(--blue)}
+.att label:has(input:checked){border-color:var(--blue);background:#fff}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar-row{display:grid;grid-template-columns:130px 1fr 110px;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.bar-row i{display:block;height:12px;border-radius:6px;background:var(--gold)}
+.bar-row b{text-align:right}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:90px 1fr 90px}}
+textarea{width:100%;font:600 16px Jakarta,sans-serif;color:var(--blue);padding:12px 14px;border-radius:14px;border:2px solid var(--line);min-height:110px}
+.link{background:none;border:0;color:var(--blue);font:800 14px Jakarta,sans-serif;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;cursor:pointer;padding:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--blue);color:#fff;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 12px 30px rgba(7,27,74,.3);z-index:30}
+</style>
+<link rel="stylesheet" href="assets/chrome.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="./">Home</a>
+    <a href="programme.html">This Sabbath</a>
+    <a href="hymns.html">Hymnal</a>
+    <a href="sermons.html">Sermons</a>
+    <a href="announcements.html">News</a>
+    <a href="give.html">Give</a>
+    <a href="shop.html">Shop</a>
+    <details class="more"><summary>More</summary><div class="menu">
+      <a href="bible.html">Bible</a>
+      <a href="lesson.html">Sabbath School lesson</a>
+      <a href="egw.html">Ellen G. White</a>
+      <a href="about.html">Visit us</a>
+      <a href="staff.html" aria-current="page">Staff sign in</a>
+    </div></details>
+    <a class="btn btn-gold" href="app.html">Get the app</a>
+  </nav>
+  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu">
+      <a href="./">Home</a>
+      <a href="programme.html">This Sabbath</a>
+      <a href="hymns.html">Hymnal</a>
+      <a href="sermons.html">Sermons</a>
+      <a href="announcements.html">News</a>
+      <a href="give.html">Give</a>
+      <a href="shop.html">Shop</a>
+      <a href="bible.html">Bible</a>
+      <a href="lesson.html">Sabbath School lesson</a>
+      <a href="egw.html">Ellen G. White</a>
+      <a href="about.html">Visit us</a>
+      <a href="staff.html" aria-current="page">Staff sign in</a>
+      <a class="btn btn-gold" href="app.html">Get the app</a>
+  </div></details>
+</div></header>
+<main>
+<div class="head"><div class="wrap">
+  <p class="kicker">Church staff</p>
+  <h1 id="h1">Staff <em>sign in</em></h1>
+  <p id="lead">For the pastor, clerk, treasurer and media team. Each person sees only the parts of church work that belong to their role.</p>
+</div></div>
+<div class="wrap">
+  <div class="demo"><b>Demo</b><span>This staff area uses sample people and sample money. Changes are saved only in this browser. Real sign-in, with each person's own account, starts once the church's Firebase database is set up.</span></div>
+  <div id="root"></div>
+</div>
+</main>
+<footer><div class="wrap foot">
+  <div><strong>Lusaka Central SDA Church</strong><br>Seventh-day Adventist Church, Lusaka, Zambia<br><span class="hint-l">Sabbath School 09:00 · Divine Service 11:00</span></div>
+  <div><strong>Worship</strong><br><a href="programme.html">This Sabbath</a><br><a href="hymns.html">Hymnal</a><br><a href="sermons.html">Sermons</a><br><a href="lesson.html">Lesson</a></div>
+  <div><strong>Church</strong><br><a href="announcements.html">News</a><br><a href="give.html">Give</a><br><a href="shop.html">Shop</a><br><a href="about.html">Visit us</a></div>
+  <div><strong>More</strong><br><a href="app.html">Get the app</a><br><a href="staff.html">Staff sign in</a><br><a href="egw.html">Ellen G. White</a></div>
+</div></footer>
+<script src="assets/church.js"></script>
+<script>
+const ROLES = {
+  pastor: { name: 'Pastor', who: 'Pastor S. Phiri', tabs: ['overview', 'members', 'attendance', 'giving', 'orders', 'news', 'programme', 'sermons'] },
+  clerk: { name: 'Church clerk', who: 'Sis. R. Chanda', tabs: ['overview', 'members', 'attendance', 'news', 'programme'] },
+  treasurer: { name: 'Treasurer', who: 'Bro. J. Musonda', tabs: ['overview', 'giving', 'orders'] },
+  media: { name: 'Media team', who: 'Bro. D. Lungu', tabs: ['overview', 'news', 'sermons', 'programme'] },
+};
+const TABS = { overview: 'Overview', members: 'Members', attendance: 'Attendance', giving: 'Giving', orders: 'Shop orders', news: 'News', programme: 'Programme', sermons: 'Sermons' };
+const $ = (id) => document.getElementById(id);
+const root = $('root');
+const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200); };
+const K = (n) => 'K' + Number(n).toLocaleString('en-ZM', { maximumFractionDigits: 0 });
+const since30 = () => { const d = new Date(); d.setDate(d.getDate() - 30); return d.toISOString().slice(0, 10); };
+const lastSabbath = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 1) % 7)); return d.toISOString().slice(0, 10); };
+const sabbathsBack = (n) => Array.from({ length: n }, (_, i) => { const d = new Date(lastSabbath() + 'T12:00:00'); d.setDate(d.getDate() - 7 * i); return d.toISOString().slice(0, 10); });
+
+// ---------- sample data (created once per browser) ----------
+function seed() {
+  if (store.get('seeded', 0) === 3) return;
+  const names = ['Mwila Banda', 'Chanda Mulenga', 'Bwalya Phiri', 'Mutale Zulu', 'Natasha Tembo', 'Kelvin Mwansa', 'Grace Nkhoma', 'Chileshe Daka', 'Joseph Sakala', 'Ruth Kapasa', 'Emmanuel Ngoma', 'Precious Lungu', 'Mapalo Chirwa', 'Thandiwe Mumba', 'Brian Musonda', 'Esther Chisenga', 'Daniel Kabwe', 'Memory Mbewe', 'Patrick Siame', 'Faith Kunda', 'Samuel Mutale', 'Agnes Mwale', 'Moses Simwanza', 'Lydia Nyirenda'];
+  const depts = ['Adult Sabbath School', 'Youth', 'Pathfinders', 'Choir', 'Deacons', 'Women\'s Ministries', 'Men\'s Ministries', 'Children'];
+  const members = names.map((n, i) => ({ id: 'm' + (i + 1), name: n, phone: '097' + String(1000000 + i * 37311).slice(0, 7), dept: depts[i % depts.length], status: i % 9 === 8 ? 'Transferred in' : 'Baptised', since: 2008 + (i % 17) }));
+  const att = {};
+  sabbathsBack(6).forEach((d, w) => { att[d] = members.filter((m, i) => !((i === 4 || i === 13) && w < 4) && (i + w) % 7 !== 3).map((m) => m.id); });
+  const funds = ['Tithe', 'Offering', 'Building fund', 'Evangelism', 'Welfare'];
+  const methods = ['MTN MoMo', 'Airtel Money', 'Bank transfer', 'Zamtel Kwacha', 'Cash'];
+  const gifts = [];
+  for (let i = 0; i < 40; i++) { const d = new Date(); d.setDate(d.getDate() - i * 1.5); gifts.push({ ref: 'LC' + (74120 + i * 13), date: d.toISOString().slice(0, 10), name: names[(i * 5) % names.length], fund: funds[i % 5 === 0 ? 0 : i % 5], method: methods[i % 5], amount: [500, 150, 300, 200, 100][i % 5] + (i % 3) * 50, currency: 'ZMW' }); }
+  const orders = [
+    { ref: 'LC80311', date: sabbathsBack(1)[0], name: 'Chanda Mulenga', items: ['1 × Pathfinder uniform (M)', '2 × Friend badge'], amount: 760, currency: 'ZMW', method: 'MTN MoMo', status: 'Paid' },
+    { ref: 'LC80327', date: sabbathsBack(1)[0], name: 'Kelvin Mwansa', items: ['1 × Steps to Christ'], amount: 95, currency: 'ZMW', method: 'Cash on collection', status: 'Unpaid' },
+    { ref: 'LC80342', date: sabbathsBack(2)[1], name: 'Grace Nkhoma', items: ['1 × KJV Bible (large print)', '1 × The Desire of Ages'], amount: 540, currency: 'ZMW', method: 'Airtel Money', status: 'Ready' },
+    { ref: 'LC80356', date: sabbathsBack(2)[1], name: 'Joseph Sakala', items: ['3 × Adventurer scarf'], amount: 225, currency: 'ZMW', method: 'Bank transfer', status: 'Collected' },
+  ];
+  store.set('members', members); store.set('attendance', att); store.set('gifts', gifts); store.set('staff-orders', orders);
+  store.set('sermons', [{ title: 'A New Beginning in Christ', speaker: 'Pastor S. Phiri', date: lastSabbath(), url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE', kind: 'Sermon' }]);
+  store.set('seeded', 3);
+}
+const all = {
+  members: () => store.get('members', []),
+  gifts: () => [...store.get('payments', []).map((p) => ({ ...p, fund: p.fund || p.purpose, site: true })), ...store.get('gifts', [])],
+  orders: () => [...store.get('orders', []).map((o) => ({ ...o, site: true })), ...store.get('staff-orders', [])],
+};
+
+// ---------- sign in ----------
+function login() {
+  document.title = 'Staff sign in · Lusaka Central SDA Church';
+  root.innerHTML = `<div class="box login">
+    <h2>Sign in</h2><p class="hint">Use your church staff email.</p>
+    <form id="f" novalidate>
+      <label for="em">Email</label><input id="em" type="email" autocomplete="username" placeholder="you@lusakacentral.org">
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+      <p class="err" id="e"></p>
+      <button class="btn btn-gold btn-wide" style="margin-top:8px">Sign in</button>
+    </form>
+    <p class="hint" style="margin-top:18px"><b>Try a demo account</b> (tap one to sign in straight away):</p>
+    <div class="acct">${Object.entries(ROLES).map(([k, r]) => `<button data-r="${k}">${r.name}<small>${k}@demo</small></button>`).join('')}</div>
+  </div>`;
+  root.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => { $('em').value = b.dataset.r + '@demo'; $('pw').value = 'sabbath'; $('f').requestSubmit(); });
+  $('f').onsubmit = (e) => {
+    e.preventDefault();
+    const role = ($('em').value.trim().toLowerCase().match(/^(pastor|clerk|treasurer|media)@demo$/) || [])[1];
+    if (!role || $('pw').value !== 'sabbath') { $('e').textContent = 'That email or password is not right. For the demo, pick an account below.'; return; }
+    sessionStorage.setItem('lc-role', role); show(role, 'overview');
+  };
+}
+
+// ---------- shell ----------
+function show(role, tab) {
+  const r = ROLES[role];
+  if (!r.tabs.includes(tab)) tab = 'overview';
+  $('h1').innerHTML = `${TABS[tab]} <em>· ${r.name}</em>`;
+  $('lead').textContent = `Signed in as ${r.who}. You can see: ${r.tabs.map((t) => TABS[t]).join(', ')}.`;
+  document.title = `${TABS[tab]} · Staff · Lusaka Central SDA Church`;
+  const counts = { orders: all.orders().filter((o) => !['Collected'].includes(o.status)).length, members: all.members().length };
+  root.innerHTML = `<div class="shell"><nav class="side" aria-label="Staff">
+      <div class="who"><b>${esc(r.who)}</b><small>${esc(r.name)}</small></div>
+      ${r.tabs.map((t) => `<button data-t="${t}" ${t === tab ? 'aria-current="page"' : ''}>${TABS[t]}${counts[t] ? `<span class="n">${counts[t]}</span>` : ''}</button>`).join('')}
+      <button class="out" id="out">Sign out</button></nav><div id="pane"></div></div>`;
+  root.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { show(role, b.dataset.t); history.replaceState(null, '', '#' + b.dataset.t); });
+  $('out').onclick = () => { sessionStorage.removeItem('lc-role'); history.replaceState(null, '', location.pathname); $('h1').innerHTML = 'Staff <em>sign in</em>'; login(); };
+  PANES[tab]($('pane'), role);
+}
+
+// ---------- panes ----------
+const PANES = {
+  overview(el, role) {
+    const r = ROLES[role], m = all.members(), att = store.get('attendance', {});
+    const last = Object.keys(att).sort().at(-1);
+    const month = new Date().toISOString().slice(0, 7);
+    const gifts = all.gifts().filter((g) => g.date >= since30() && (g.currency || 'ZMW') === 'ZMW');
+    const open = all.orders().filter((o) => o.status !== 'Collected');
+    const stats = [];
+    if (r.tabs.includes('members')) stats.push(['Members', m.length, 'On the register'], ['Last Sabbath', last ? `${att[last].length}` : '0', last ? `present on ${niceDate(last)}` : '']);
+    if (r.tabs.includes('giving')) stats.push(['Given, last 30 days', K(gifts.reduce((s, g) => s + Number(g.amount), 0)), `${gifts.length} gifts`]);
+    if (r.tabs.includes('orders')) stats.push(['Open orders', open.length, 'to prepare or collect']);
+    if (r.tabs.includes('news')) stats.push(['News posted', store.get('news', []).length, 'by staff on this device']);
+    if (r.tabs.includes('sermons')) stats.push(['Sermons', store.get('sermons', []).length, 'added by staff']);
+    const missing = r.tabs.includes('attendance') ? missingMembers() : [];
+    el.innerHTML = `<div class="stats">${stats.slice(0, 4).map(([a, b, c]) => `<div class="stat"><small>${a}</small><b>${b}</b><span>${c}</span></div>`).join('')}</div>
+      ${missing.length ? `<div class="box"><h2>Members to visit</h2><p class="hint">Away for 3 or more Sabbaths in a row. A call or visit can make a big difference.</p>
+        <table class="tbl" style="margin-top:10px">${missing.map((x) => `<tr><td><b>${esc(x.name)}</b><br><span class="hint">${esc(x.dept)}</span></td><td>${esc(x.phone)}</td><td><span class="pill bad">${x.weeks} Sabbaths</span></td></tr>`).join('')}</table></div>` : ''}
+      ${r.tabs.includes('orders') && open.length ? `<div class="box"><h2>Orders waiting</h2>${open.slice(0, 4).map((o) => `<div class="row"><span>${esc(o.name)} · ${esc(o.items.join(', '))}</span><b>${esc(o.status)}</b></div>`).join('')}</div>` : ''}
+      <div class="box"><h2>What you can do</h2><p class="hint">Use the menu to open each part of your work.</p>
+        <div class="row"><span>Your role</span><b>${esc(r.name)}</b></div>${r.tabs.slice(1).map((t) => `<div class="row"><span>${TABS[t]}</span><b><button class="link" data-go="${t}">Open</button></b></div>`).join('')}</div>`;
+    el.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => show(role, b.dataset.go));
+  },
+
+  members(el) {
+    let q = '';
+    const draw = () => {
+      const list = all.members().filter((m) => (m.name + m.dept + m.phone).toLowerCase().includes(q));
+      $('mt').innerHTML = list.map((m) => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.phone)}</td><td>${esc(m.dept)}</td><td><span class="pill ${m.status === 'Baptised' ? 'ok' : 'warn'}">${esc(m.status)}</span></td><td>${esc(m.since)}</td></tr>`).join('') || '<tr><td colspan="5" class="hint">No one matches.</td></tr>';
+      $('mc').textContent = `${list.length} of ${all.members().length}`;
+    };
+    el.innerHTML = `<div class="box"><h2>Church register</h2><p class="hint">Private: only the pastor and the clerk can see this list.</p>
+      <div class="tools"><input id="mq" type="search" placeholder="Search name, phone or department"><span class="hint" id="mc"></span><button class="btn btn-blue" id="madd">Add member</button><button class="btn btn-ghost" id="mcsv">Download CSV</button></div>
+      <form id="mf" class="box" hidden style="background:var(--page)"><div class="form-grid">
+        <div><label for="fn">Full name</label><input id="fn" required></div><div><label for="fp">Phone</label><input id="fp" inputmode="tel"></div>
+        <div><label for="fd">Department</label><select id="fd">${['Adult Sabbath School', 'Youth', 'Pathfinders', 'Adventurers', 'Choir', 'Deacons', 'Women\'s Ministries', 'Men\'s Ministries', 'Children'].map((d) => `<option>${d}</option>`).join('')}</select></div>
+        <div><label for="fs">Status</label><select id="fs"><option>Baptised</option><option>Profession of faith</option><option>Transferred in</option><option>Interested</option></select></div></div>
+        <p class="err" id="fe"></p><div class="actions"><button type="button" class="btn btn-ghost" id="fx">Cancel</button><button class="btn btn-gold">Save member</button></div></form>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Phone</th><th>Department</th><th>Status</th><th>Member since</th></tr></thead><tbody id="mt"></tbody></table></div></div>`;
+    $('mq').oninput = (e) => { q = e.target.value.toLowerCase(); draw(); };
+    $('madd').onclick = () => { $('mf').hidden = false; $('fn').focus(); };
+    $('fx').onclick = () => { $('mf').hidden = true; };
+    $('mf').onsubmit = (e) => {
+      e.preventDefault();
+      if (!$('fn').value.trim()) { $('fe').textContent = 'Enter the member\'s name.'; return; }
+      const list = all.members(); list.unshift({ id: 'm' + Date.now(), name: $('fn').value.trim(), phone: $('fp').value.trim(), dept: $('fd').value, status: $('fs').value, since: new Date().getFullYear() });
+      store.set('members', list); $('mf').reset(); $('mf').hidden = true; draw(); toast('Member added');
+    };
+    $('mcsv').onclick = () => csv('members.csv', [['Name', 'Phone', 'Department', 'Status', 'Since'], ...all.members().map((m) => [m.name, m.phone, m.dept, m.status, m.since])]);
+    draw();
+  },
+
+  attendance(el) {
+    const att = store.get('attendance', {});
+    let day = lastSabbath();
+    const draw = () => {
+      const present = new Set(att[day] || []);
+      const m = all.members();
+      $('al').innerHTML = m.map((x) => `<label><input type="checkbox" value="${x.id}" ${present.has(x.id) ? 'checked' : ''}>${esc(x.name)}</label>`).join('');
+      $('ac').textContent = `${present.size} of ${m.length} present`;
+      $('al').querySelectorAll('input').forEach((c) => c.onchange = () => { c.checked ? present.add(c.value) : present.delete(c.value); att[day] = [...present]; store.set('attendance', att); $('ac').textContent = `${present.size} of ${m.length} present`; });
+      const weeks = sabbathsBack(6).reverse();
+      $('ah').innerHTML = weeks.map((d) => { const n = (att[d] || []).length; return `<div class="bar-row"><span>${niceDate(d, { day: 'numeric', month: 'short' })}</span><i style="width:${m.length ? (n / m.length) * 100 : 0}%"></i><b>${n} present</b></div>`; }).join('');
+    };
+    el.innerHTML = `<div class="box"><h2>Mark attendance</h2><p class="hint">Tick each member who is at church. It saves as you tick.</p>
+      <div class="tools"><input type="date" id="ad" value="${day}" style="max-width:220px"><b id="ac"></b><button class="btn btn-ghost" id="aall">Tick everyone</button></div>
+      <div class="att" id="al"></div></div>
+      <div class="box"><h2>Last 6 Sabbaths</h2><div class="bars" id="ah"></div></div>`;
+    $('ad').onchange = (e) => { day = e.target.value; draw(); };
+    $('aall').onclick = () => { att[day] = all.members().map((m) => m.id); store.set('attendance', att); draw(); };
+    draw();
+  },
+
+  giving(el) {
+    let cur = 'ZMW';
+    const draw = () => {
+      const gifts = all.gifts().filter((g) => (g.currency || 'ZMW') === cur);
+      const month = new Date().toISOString().slice(0, 7);
+      const byFund = {};
+      gifts.filter((g) => g.date >= since30()).forEach((g) => { byFund[g.fund] = (byFund[g.fund] || 0) + Number(g.amount); });
+      const max = Math.max(1, ...Object.values(byFund));
+      const sym = cur === 'ZMW' ? 'K' : '$';
+      $('gf').innerHTML = Object.entries(byFund).sort((a, b) => b[1] - a[1]).map(([f, v]) => `<div class="bar-row"><span>${esc(f)}</span><i style="width:${(v / max) * 100}%"></i><b>${sym}${v.toLocaleString()}</b></div>`).join('') || '<p class="hint">Nothing given in this currency in the last 30 days.</p>';
+      $('gt').innerHTML = gifts.slice(0, 25).map((g) => `<tr><td>${esc(niceDate(g.date, { day: 'numeric', month: 'short' }))}</td><td><b>${esc(g.name || 'Anonymous')}</b>${g.site ? ' <span class="pill ok">website</span>' : ''}</td><td>${esc(g.fund)}</td><td>${esc(g.method)}</td><td style="text-align:right"><b>${sym}${Number(g.amount).toLocaleString()}</b></td><td class="hint">${esc(g.ref)}</td></tr>`).join('');
+    };
+    el.innerHTML = `<div class="box"><h2>Last 30 days by fund</h2><div class="tools"><select id="gc" style="max-width:200px"><option value="ZMW">Kwacha (K)</option><option value="USD">US dollars ($)</option></select><button class="btn btn-blue" id="gadd">Record cash gift</button><button class="btn btn-ghost" id="gcsv">Download CSV</button></div><div class="bars" id="gf"></div></div>
+      <form id="gfm" class="box" hidden><h2>Record a gift given in cash or envelope</h2><div class="form-grid">
+        <div><label for="gn">Name (or leave blank)</label><input id="gn"></div><div><label for="ga">Amount (K)</label><input id="ga" inputmode="decimal"></div>
+        <div><label for="gfd">Fund</label><select id="gfd"><option>Tithe</option><option>Offering</option><option>Building fund</option><option>Evangelism</option><option>Welfare</option></select></div>
+        <div><label for="gdt">Date</label><input id="gdt" type="date" value="${lastSabbath()}"></div></div><p class="err" id="ge"></p>
+        <div class="actions"><button type="button" class="btn btn-ghost" id="gx">Cancel</button><button class="btn btn-gold">Save gift</button></div></form>
+      <div class="box"><h2>Recent gifts</h2><p class="hint">Gifts made on the website on this device show a "website" tag.</p><div class="scroll"><table class="tbl"><thead><tr><th>Date</th><th>From</th><th>Fund</th><th>Paid with</th><th style="text-align:right">Amount</th><th>Ref</th></tr></thead><tbody id="gt"></tbody></table></div></div>`;
+    $('gc').onchange = (e) => { cur = e.target.value; draw(); };
+    $('gadd').onclick = () => { $('gfm').hidden = false; $('ga').focus(); };
+    $('gx').onclick = () => { $('gfm').hidden = true; };
+    $('gfm').onsubmit = (e) => {
+      e.preventDefault();
+      const amt = parseFloat($('ga').value.replace(/[^\d.]/g, ''));
+      if (!(amt > 0)) { $('ge').textContent = 'Enter the amount.'; return; }
+      const g = store.get('gifts', []); g.unshift({ ref: 'LC' + String(Date.now()).slice(-5), date: $('gdt').value, name: $('gn').value.trim(), fund: $('gfd').value, method: 'Cash', amount: amt, currency: 'ZMW' });
+      store.set('gifts', g); $('gfm').reset(); $('gfm').hidden = true; cur = 'ZMW'; $('gc').value = 'ZMW'; draw(); toast('Gift recorded');
+    };
+    $('gcsv').onclick = () => csv('giving.csv', [['Date', 'Name', 'Fund', 'Method', 'Amount', 'Currency', 'Ref'], ...all.gifts().map((g) => [g.date, g.name, g.fund, g.method, g.amount, g.currency || 'ZMW', g.ref])]);
+    draw();
+  },
+
+  orders(el, role) {
+    const next = { Unpaid: 'Paid', Paid: 'Ready', Ready: 'Collected' };
+    const draw = () => {
+      const list = all.orders();
+      $('ot').innerHTML = list.map((o, i) => `<tr><td><b>${esc(o.name || 'Customer')}</b>${o.site ? ' <span class="pill ok">website</span>' : ''}<br><span class="hint">${esc(o.ref)} · ${esc(niceDate(o.date, { day: 'numeric', month: 'short' }))}</span></td><td>${(o.items || []).map(esc).join('<br>')}</td><td>${K(o.amount)}<br><span class="hint">${esc(o.method)}</span></td>
+        <td><span class="pill ${o.status === 'Collected' ? 'ok' : o.status === 'Unpaid' ? 'bad' : 'warn'}">${esc(o.status)}</span>${next[o.status] ? `<br><button class="link" data-i="${i}" style="margin-top:6px">Mark ${next[o.status].toLowerCase()}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="hint">No orders yet.</td></tr>';
+      $('ot').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => {
+        const o = list[b.dataset.i]; o.status = next[o.status];
+        const key = o.site ? 'orders' : 'staff-orders';
+        store.set(key, list.filter((x) => !!x.site === (key === 'orders')).map(({ site, ...x }) => x));
+        draw(); toast(`${o.ref} marked ${o.status.toLowerCase()}`);
+      });
+    };
+    el.innerHTML = `<div class="box"><h2>Shop orders</h2><p class="hint">Members collect their orders at church on Sabbath. Orders placed on the website on this device show a "website" tag.</p>
+      <div class="scroll"><table class="tbl" style="margin-top:10px"><thead><tr><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="ot"></tbody></table></div></div>`;
+    draw();
+  },
+
+  news(el) {
+    const draw = async () => {
+      const list = await loadNews();
+      $('nl').innerHTML = list.map((a) => `<div class="row"><span><b style="color:var(--blue)">${esc(a.title)}</b>${a.pin ? ' <span class="pill warn">Pinned</span>' : ''}<br>${esc(niceDate(a.date))}</span><b><button class="link" data-del="${esc(a.id)}">Remove</button></b></div>`).join('');
+      $('nl').querySelectorAll('[data-del]').forEach((b) => b.onclick = () => {
+        const id = b.dataset.del;
+        const added = store.get('news', []);
+        if (added.some((a) => a.id === id)) store.set('news', added.filter((a) => a.id !== id));
+        else store.set('news-removed', [...store.get('news-removed', []), id]);
+        draw(); toast('Removed');
+      });
+    };
+    el.innerHTML = `<form class="box" id="nf"><h2>Post news</h2><p class="hint">It appears on the home page and the News page straight away.</p>
+      <label for="nt">Headline</label><input id="nt" maxlength="90"><label for="nb">Details</label><textarea id="nb"></textarea>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="np" style="width:20px;height:20px">Pin to the top</label>
+      <p class="err" id="ne"></p><button class="btn btn-gold">Post</button> <a class="link" href="announcements.html" target="_blank">See the News page</a></form>
+      <div class="box"><h2>On the website now</h2><div id="nl"></div></div>`;
+    $('nf').onsubmit = (e) => {
+      e.preventDefault();
+      if (!$('nt').value.trim() || !$('nb').value.trim()) { $('ne').textContent = 'Add a headline and some details.'; return; }
+      store.set('news', [{ id: 'n' + Date.now(), title: $('nt').value.trim(), body: $('nb').value.trim(), date: new Date().toISOString().slice(0, 10), pin: $('np').checked }, ...store.get('news', [])]);
+      $('nf').reset(); $('ne').textContent = ''; draw(); toast('Posted');
+    };
+    draw();
+  },
+
+  async programme(el) {
+    const p = await loadProgramme();
+    const duty = Object.fromEntries((p?.duty) || []);
+    el.innerHTML = `<form class="box" id="pf"><h2>This Sabbath</h2><p class="hint">Changes show on the home page and the programme page. The full order of service is edited in programme.json each week.</p>
+      <div class="form-grid"><div><label for="pd">Date</label><input id="pd" type="date" value="${esc(p?.date || lastSabbath())}"></div><div><label for="ps">Sunset</label><input id="ps" value="${esc(p?.sunset || '')}" placeholder="18:58"></div></div>
+      <label for="pt">Sermon title</label><input id="pt" value="${esc(p?.title || '')}">
+      <label for="pth">Theme or text</label><input id="pth" value="${esc(p?.theme || '')}">
+      <div class="form-grid"><div><label for="pp">Preacher</label><input id="pp" value="${esc(duty['Preacher'] || '')}"></div><div><label for="pe">Elder on duty</label><input id="pe" value="${esc(duty['Elder on duty'] || '')}"></div></div>
+      <div class="actions"><a class="btn btn-ghost" href="programme.html" target="_blank">View programme</a><button class="btn btn-gold">Save</button></div></form>`;
+    $('pf').onsubmit = (e) => {
+      e.preventDefault();
+      const np = { ...(p || { parts: [] }), date: $('pd').value, sunset: $('ps').value, title: $('pt').value, theme: $('pth').value };
+      np.duty = [['Preacher', $('pp').value], ['Elder on duty', $('pe').value], ...((p?.duty) || []).filter((d) => !['Preacher', 'Elder on duty'].includes(d[0]))];
+      store.set('programmes', [np, ...store.get('programmes', []).filter((x) => x.date !== np.date)]);
+      toast('Programme saved');
+    };
+  },
+
+  sermons(el) {
+    const draw = () => { $('sl').innerHTML = store.get('sermons', []).map((s, i) => `<div class="row"><span><b style="color:var(--blue)">${esc(s.title)}</b><br>${esc(s.speaker)} · ${esc(niceDate(s.date))}</span><b><button class="link" data-i="${i}">Remove</button></b></div>`).join('') || '<p class="hint">No sermons yet.</p>';
+      $('sl').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => { const l = store.get('sermons', []); l.splice(b.dataset.i, 1); store.set('sermons', l); draw(); }); };
+    el.innerHTML = `<form class="box" id="sf"><h2>Add a sermon or video</h2><p class="hint">Paste the YouTube link after the service. It appears on the Sermons page.</p>
+      <label for="su">YouTube link</label><input id="su" inputmode="url" placeholder="https://www.youtube.com/watch?v=...">
+      <div class="form-grid"><div><label for="st">Title</label><input id="st"></div><div><label for="ssp">Speaker</label><input id="ssp"></div></div>
+      <div class="form-grid"><div><label for="sk">Type</label><select id="sk"><option>Sermon</option><option>Church news</option><option>Live service</option><option>Music</option></select></div><div><label for="sd">Date</label><input id="sd" type="date" value="${lastSabbath()}"></div></div>
+      <p class="err" id="se"></p><button class="btn btn-gold">Add</button> <a class="link" href="sermons.html" target="_blank">See the Sermons page</a></form>
+      <div class="box"><h2>Added by staff</h2><div id="sl"></div></div>`;
+    $('sf').onsubmit = (e) => {
+      e.preventDefault();
+      if (!/(youtu\.be\/|v=|embed\/|live\/)[\w-]{11}/.test($('su').value) || !$('st').value.trim()) { $('se').textContent = 'Paste a YouTube link and add a title.'; return; }
+      store.set('sermons', [{ url: $('su').value.trim(), title: $('st').value.trim(), speaker: $('ssp').value.trim(), kind: $('sk').value, date: $('sd').value }, ...store.get('sermons', [])]);
+      $('sf').reset(); $('se').textContent = ''; draw(); toast('Added');
+    };
+    draw();
+  },
+};
+
+function missingMembers() {
+  const att = store.get('attendance', {});
+  const days = Object.keys(att).sort().reverse();
+  return all.members().map((m) => { let w = 0; for (const d of days) { if (att[d].includes(m.id)) break; w++; } return { ...m, weeks: w }; }).filter((m) => m.weeks >= 3);
+}
+function csv(name, rows) {
+  const text = rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name; a.click();
+}
+
+seed();
+const role = sessionStorage.getItem('lc-role');
+role && ROLES[role] ? show(role, location.hash.slice(1)) : login();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+ "note": "SAMPLE events.",
+ "items": [
+  {
+   "date": "2027-01-03",
+   "end": "2027-01-09",
+   "title": "Week of prayer",
+   "where": "Main church, 18:00 daily"
+  },
+  {
+   "date": "2027-01-09",
+   "title": "Communion Sabbath",
+   "where": "Divine Service, 11:00"
+  },
+  {
+   "date": "2027-01-17",
+   "title": "Community health expo",
+   "where": "Church grounds, 09:00 to 15:00"
+  },
+  {
+   "date": "2027-01-24",
+   "title": "Pathfinder and Adventurer induction",
+   "where": "Afternoon service, 14:30"
+  },
+  {
+   "date": "2027-02-14",
+   "title": "Family life Sabbath",
+   "where": "All day"
+  }
+ ]
+}

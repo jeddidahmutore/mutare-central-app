@@ -75,3 +75,4 @@ footer{background:var(--blue);color:rgba(255,255,255,.75);padding:30px 0;font-si
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 footer strong{color:var(--white)}
 @media print{.nav,footer,.demo,.no-print{display:none!important}body{background:#fff}.head{border-radius:0;padding:20px 0}}
+@media(max-width:600px){.head{padding:26px 0 54px}.head p{font-size:15px}.demo{font-size:13px}}

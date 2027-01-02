@@ -189,6 +189,14 @@ function startPayment(el, opts) {
   // Done: receipt
   function receipt(ref) {
     const cash = s.method === 'Cash on collection';
+    // Demo: keep a copy so the staff pages on this device can show it.
+    try {
+      const rec = { ref, purpose: opts.purpose, fund: opts.fund || opts.purpose, amount: opts.amount, currency: opts.currency, method: s.method, name: s.name, date: new Date().toISOString().slice(0, 10) };
+      const key = opts.items ? 'lc-orders' : 'lc-payments';
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      list.unshift(opts.items ? { ...rec, items: opts.items, status: cash ? 'Unpaid' : 'Paid' } : rec);
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 200)));
+    } catch (e) { /* storage full or blocked: the receipt still shows */ }
     const when = new Date().toLocaleString('en-ZM', { dateStyle: 'medium', timeStyle: 'short' });
     const rows = [['Reference', `<b>${ref}</b>`], ['For', esc(opts.purpose)], ['Amount', money(opts.amount, opts.currency)], ['Paid with', esc(s.method)],
       ...(Church.momo[s.method] ? [['Number', showNumber(s.phone)]] : []),

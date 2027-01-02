@@ -1,0 +1,30 @@
+{
+ "note": "SAMPLE notices. Staff can add more from staff.html (demo saves on that device only).",
+ "items": [
+  {
+   "id": "a1",
+   "title": "Welcome to the new church website",
+   "body": "You can now give, order from the church shop, follow this Sabbath's programme and sing from the hymnal right here.",
+   "date": "2027-01-01",
+   "pin": true
+  },
+  {
+   "id": "a2",
+   "title": "Week of prayer starts Sunday",
+   "body": "Join us every evening at 18:00 in the main church for the week of prayer. Theme: \"Behold, I make all things new.\"",
+   "date": "2027-01-01"
+  },
+  {
+   "id": "a3",
+   "title": "Youth camp meeting registration",
+   "body": "Registration for the April youth camp meeting is open. See the AY leader after Divine Service.",
+   "date": "2026-12-29"
+  },
+  {
+   "id": "a4",
+   "title": "Pathfinder uniforms ready for collection",
+   "body": "Orders placed in December can be collected from the treasury after church next Sabbath.",
+   "date": "2026-12-27"
+  }
+ ]
+}

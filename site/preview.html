@@ -18,16 +18,43 @@
 @media(max-width:900px){.stage{grid-template-columns:1fr}.device{margin:0 auto}}
 @media(max-width:460px){.device{width:100%;height:auto;padding:0;background:none;box-shadow:none;border-radius:0}.device:before{display:none}.device iframe{width:100%;height:78vh;border-radius:24px}}
 </style>
+<link rel="stylesheet" href="assets/chrome.css">
 </head>
 <body><header class="nav"><div class="wrap">
   <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
-  <nav class="nav-links">
+  <nav class="nav-links" aria-label="Main">
+    <a href="./">Home</a>
+    <a href="programme.html">This Sabbath</a>
+    <a href="hymns.html">Hymnal</a>
+    <a href="sermons.html">Sermons</a>
+    <a href="announcements.html">News</a>
     <a href="give.html">Give</a>
     <a href="shop.html">Shop</a>
-    <a href="programme.html">Programme</a>
-    <a href="./#install">Get the app</a>
-    <a class="btn btn-gold" href="preview.html">Open the app</a>
-  </nav></div></header>
+    <details class="more"><summary>More</summary><div class="menu">
+      <a href="bible.html">Bible</a>
+      <a href="lesson.html">Sabbath School lesson</a>
+      <a href="egw.html">Ellen G. White</a>
+      <a href="about.html">Visit us</a>
+      <a href="staff.html">Staff sign in</a>
+    </div></details>
+    <a class="btn btn-gold" href="app.html">Get the app</a>
+  </nav>
+  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu">
+      <a href="./">Home</a>
+      <a href="programme.html">This Sabbath</a>
+      <a href="hymns.html">Hymnal</a>
+      <a href="sermons.html">Sermons</a>
+      <a href="announcements.html">News</a>
+      <a href="give.html">Give</a>
+      <a href="shop.html">Shop</a>
+      <a href="bible.html">Bible</a>
+      <a href="lesson.html">Sabbath School lesson</a>
+      <a href="egw.html">Ellen G. White</a>
+      <a href="about.html">Visit us</a>
+      <a href="staff.html">Staff sign in</a>
+      <a class="btn btn-gold" href="app.html">Get the app</a>
+  </div></details>
+</div></header>
 <main>
   <div class="wrap">
     <div class="stage">
@@ -38,14 +65,19 @@
         <div class="screens" id="screens" role="group" aria-label="Go to a screen"></div>
         <div class="cta">
           <a class="btn btn-gold" href="downloads/lusaka-central.apk" download>Download for Android</a>
-          <a class="btn btn-blue" href="./#install">iPhone and other ways</a>
+          <a class="btn btn-blue" href="app.html#install">iPhone and other ways</a>
         </div>
       </div>
       <div class="device"><iframe id="phone" title="Lusaka Central app preview" src="app/"></iframe></div>
     </div>
   </div>
 </main>
-<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<footer><div class="wrap foot">
+  <div><strong>Lusaka Central SDA Church</strong><br>Seventh-day Adventist Church, Lusaka, Zambia<br><span class="hint-l">Sabbath School 09:00 · Divine Service 11:00</span></div>
+  <div><strong>Worship</strong><br><a href="programme.html">This Sabbath</a><br><a href="hymns.html">Hymnal</a><br><a href="sermons.html">Sermons</a><br><a href="lesson.html">Lesson</a></div>
+  <div><strong>Church</strong><br><a href="announcements.html">News</a><br><a href="give.html">Give</a><br><a href="shop.html">Shop</a><br><a href="about.html">Visit us</a></div>
+  <div><strong>More</strong><br><a href="app.html">Get the app</a><br><a href="staff.html">Staff sign in</a><br><a href="egw.html">Ellen G. White</a></div>
+</div></footer>
 <script>
 // On a phone the screen is already phone-sized: open the app directly.
 if (innerWidth < 600) {

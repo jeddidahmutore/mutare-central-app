@@ -18,16 +18,43 @@
 .cur{background:#FFF6E3!important;border-radius:12px}
 .vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;margin-top:10px;background:#000}
 </style>
+<link rel="stylesheet" href="assets/chrome.css">
 </head>
 <body><header class="nav"><div class="wrap">
   <a class="brand" href="./"><img src="img/icon-192.png" alt="">Lusaka Central</a>
-  <nav class="nav-links">
+  <nav class="nav-links" aria-label="Main">
+    <a href="./">Home</a>
+    <a href="programme.html">This Sabbath</a>
+    <a href="hymns.html">Hymnal</a>
+    <a href="sermons.html">Sermons</a>
+    <a href="announcements.html">News</a>
     <a href="give.html">Give</a>
     <a href="shop.html">Shop</a>
-    <a href="programme.html">Programme</a>
-    <a href="./#install">Get the app</a>
-    <a class="btn btn-gold" href="preview.html">Open the app</a>
-  </nav></div></header>
+    <details class="more"><summary>More</summary><div class="menu">
+      <a href="bible.html">Bible</a>
+      <a href="lesson.html">Sabbath School lesson</a>
+      <a href="egw.html" aria-current="page">Ellen G. White</a>
+      <a href="about.html">Visit us</a>
+      <a href="staff.html">Staff sign in</a>
+    </div></details>
+    <a class="btn btn-gold" href="app.html">Get the app</a>
+  </nav>
+  <details class="burger"><summary aria-label="Menu"><span></span><span></span><span></span></summary><div class="menu">
+      <a href="./">Home</a>
+      <a href="programme.html">This Sabbath</a>
+      <a href="hymns.html">Hymnal</a>
+      <a href="sermons.html">Sermons</a>
+      <a href="announcements.html">News</a>
+      <a href="give.html">Give</a>
+      <a href="shop.html">Shop</a>
+      <a href="bible.html">Bible</a>
+      <a href="lesson.html">Sabbath School lesson</a>
+      <a href="egw.html" aria-current="page">Ellen G. White</a>
+      <a href="about.html">Visit us</a>
+      <a href="staff.html">Staff sign in</a>
+      <a class="btn btn-gold" href="app.html">Get the app</a>
+  </div></details>
+</div></header>
 <main>
   <section class="head"><div class="wrap narrow">
     <div class="kicker">Spirit of Prophecy</div>
@@ -45,7 +72,12 @@
     </div></div>
   </div>
 </main>
-<footer><div class="wrap"><div><strong>Lusaka Central SDA Church</strong> · Lusaka, Zambia</div><div><a href="./">Home</a> · <a href="give.html">Give</a> · <a href="shop.html">Shop</a> · <a href="programme.html">Programme</a></div></div></footer>
+<footer><div class="wrap foot">
+  <div><strong>Lusaka Central SDA Church</strong><br>Seventh-day Adventist Church, Lusaka, Zambia<br><span class="hint-l">Sabbath School 09:00 · Divine Service 11:00</span></div>
+  <div><strong>Worship</strong><br><a href="programme.html">This Sabbath</a><br><a href="hymns.html">Hymnal</a><br><a href="sermons.html">Sermons</a><br><a href="lesson.html">Lesson</a></div>
+  <div><strong>Church</strong><br><a href="announcements.html">News</a><br><a href="give.html">Give</a><br><a href="shop.html">Shop</a><br><a href="about.html">Visit us</a></div>
+  <div><strong>More</strong><br><a href="app.html">Get the app</a><br><a href="staff.html">Staff sign in</a><br><a href="egw.html">Ellen G. White</a></div>
+</div></footer>
 <script>
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 
