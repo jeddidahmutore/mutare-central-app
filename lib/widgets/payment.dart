@@ -140,6 +140,7 @@ Future<void> showPaymentDone(
   required String method,
   required GivingInfo info,
   String? currency,
+  List<(String, String)> lines = const [],
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -176,6 +177,22 @@ Future<void> showPaymentDone(
             const SizedBox(height: 6),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 18),
+            if (lines.isNotEmpty) ...[
+              for (final (label, value) in lines)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(label)),
+                      Text(
+                        value,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 12),
+            ],
             if (method == 'Bank transfer')
               BankDetailsCard(
                 banks: info.banks,
@@ -203,11 +220,13 @@ Future<void> showPaymentDone(
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    if (Church.mobileMoney.contains(method) &&
-                        info.mobileMoneyCode.isNotEmpty) ...[
+                    // The merchant code stays in the system: the payment
+                    // request is sent for the member, who only approves it.
+                    if (Church.mobileMoney.contains(method)) ...[
                       const SizedBox(height: 8),
                       Text(
-                        '$method merchant code: ${info.mobileMoneyCode}',
+                        'Approve the $method prompt on your phone with your '
+                        'PIN. Never type your PIN into an app or website.',
                         textAlign: TextAlign.center,
                       ),
                     ],

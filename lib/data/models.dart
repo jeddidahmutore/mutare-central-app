@@ -296,9 +296,30 @@ class Offering {
     required this.name,
     required this.phone,
     this.church = '',
+    this.split = const {},
   });
 
-  final String fund; // Tithe, Offering, Building fund...
+  /// One gift can cover several funds (e.g. tithe and offering) paid at once.
+  factory Offering.split({
+    required Map<String, double> split,
+    required String currency,
+    required String method,
+    required String name,
+    required String phone,
+    String church = '',
+  }) => Offering(
+    fund: split.keys.join(' + '),
+    amount: split.values.fold(0.0, (a, b) => a + b),
+    currency: currency,
+    method: method,
+    name: name,
+    phone: phone,
+    church: church,
+    split: split,
+  );
+
+  final String fund; // Tithe, Offering, Building fund... or "Tithe + Offering"
+  final Map<String, double> split; // fund -> amount when several funds
   final double amount;
   final String currency; // ZMW | USD (see Church.currencies)
   final String method; // a mobile money service, Bank transfer or Card
@@ -314,6 +335,7 @@ class Offering {
     'name': name,
     'phone': phone,
     'church': church,
+    if (split.isNotEmpty) 'split': split,
     'status': 'pending',
   };
 }

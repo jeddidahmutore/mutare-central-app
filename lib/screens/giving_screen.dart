@@ -24,26 +24,51 @@ class GivingScreen extends StatefulWidget {
 
 class _GivingScreenState extends State<GivingScreen> {
   final _form = GlobalKey<FormState>();
-  final _amount = TextEditingController();
+
+  /// Funds the member ticked, each with its own amount box.
+  final _amounts = <String, TextEditingController>{};
+  bool _started = false;
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _church = TextEditingController();
   late final Future<GivingInfo> _info = context.repo.givingInfo();
-  String? _fund;
   String _currency = Church.currency;
   late String _method = widget.initialMethod;
   bool _busy = false;
 
   static const _methods = [...Church.mobileMoney, 'Bank transfer', 'Card'];
 
+  Map<String, double> get _split => {
+    for (final e in _amounts.entries)
+      if ((double.tryParse(e.value.text) ?? 0) > 0)
+        e.key: double.parse(e.value.text),
+  };
+
+  double get _total => _split.values.fold(0.0, (a, b) => a + b);
+
+  void _toggle(String fund) => setState(() {
+    final c = _amounts.remove(fund);
+    if (c != null) {
+      c.dispose();
+    } else {
+      _amounts[fund] = TextEditingController();
+    }
+  });
+
   Future<void> _submit(GivingInfo info) async {
     if (!_form.currentState!.validate()) return;
+    final split = _split;
+    if (split.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Type an amount for at least one fund')),
+      );
+      return;
+    }
     setState(() => _busy = true);
     try {
       final ref = await context.repo.recordOffering(
-        Offering(
-          fund: _fund ?? info.funds.first,
-          amount: double.parse(_amount.text),
+        Offering.split(
+          split: split,
           currency: _currency,
           method: _method,
           name: _name.text.trim(),
@@ -51,6 +76,7 @@ class _GivingScreenState extends State<GivingScreen> {
           church: _church.text.trim(),
         ),
       );
+      final total = split.values.fold(0.0, (a, b) => a + b);
       if (!mounted) return;
       setState(() => _busy = false);
       await showPaymentDone(
@@ -63,8 +89,19 @@ class _GivingScreenState extends State<GivingScreen> {
         method: _method,
         info: info,
         currency: _currency,
+        lines: [
+          for (final e in split.entries)
+            (e.key, money(e.value, currency: _currency)),
+          if (split.length > 1) ('Total', money(total, currency: _currency)),
+        ],
       );
-      _amount.clear();
+      if (mounted) {
+        setState(() {
+          for (final c in _amounts.values) {
+            c.clear();
+          }
+        });
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -77,7 +114,7 @@ class _GivingScreenState extends State<GivingScreen> {
 
   @override
   void dispose() {
-    for (final c in [_amount, _name, _phone, _church]) {
+    for (final c in [..._amounts.values, _name, _phone, _church]) {
       c.dispose();
     }
     super.dispose();
@@ -109,6 +146,21 @@ class _GivingScreenState extends State<GivingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Tithes & offerings')),
+      bottomNavigationBar: FutureBuilder<GivingInfo>(
+        future: _info,
+        builder: (context, snap) => !snap.hasData
+            ? const SizedBox.shrink()
+            : SafeArea(
+                minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: _TotalBar(
+                  total: money(_total, currency: _currency),
+                  busy: _busy,
+                  onPressed: _total > 0 && !_busy
+                      ? () => _submit(snap.data!)
+                      : null,
+                ),
+              ),
+      ),
       body: FutureBuilder<GivingInfo>(
         future: _info,
         builder: (context, snap) {
@@ -116,6 +168,10 @@ class _GivingScreenState extends State<GivingScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           final info = snap.data!;
+          if (!_started) {
+            _started = true;
+            _amounts[info.funds.first] = TextEditingController();
+          }
           return Form(
             key: _form,
             child: ListView(
@@ -163,68 +219,41 @@ class _GivingScreenState extends State<GivingScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                _label(context, 'Fund'),
-                _chips(
-                  info.funds,
-                  _fund ?? info.funds.first,
-                  (v) => setState(() => _fund = v),
+                _label(context, 'What are you giving?'),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 12),
+                  child: Text(
+                    'Tick each fund and type how much. Pay for all of them at once.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
-                const SizedBox(height: 18),
-                _label(context, 'Amount'),
-                Row(
-                  children: [
-                    SegmentedButton<String>(
-                      segments: [
-                        for (final c in Church.currencies)
-                          ButtonSegment(value: c, label: Text(c)),
-                      ],
-                      selected: {_currency},
-                      showSelectedIcon: false,
-                      style: SegmentedButton.styleFrom(
-                        selectedBackgroundColor: Brand.blue,
-                        selectedForegroundColor: Brand.gold,
-                        minimumSize: const Size(0, 54),
-                        textStyle: const TextStyle(
-                          fontFamily: 'Jakarta',
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      onSelectionChanged: (v) =>
-                          setState(() => _currency = v.first),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _amount,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        ),
-                        decoration: const InputDecoration(hintText: '0.00'),
-                        validator: (v) {
-                          final n = double.tryParse(v ?? '');
-                          return n == null || n <= 0 ? 'Enter an amount' : null;
-                        },
-                      ),
-                    ),
+                SegmentedButton<String>(
+                  segments: [
+                    for (final c in Church.currencies)
+                      ButtonSegment(value: c, label: Text(c)),
                   ],
+                  selected: {_currency},
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    selectedBackgroundColor: Brand.blue,
+                    selectedForegroundColor: Brand.white,
+                    textStyle: const TextStyle(
+                      fontFamily: 'Jakarta',
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  onSelectionChanged: (v) =>
+                      setState(() => _currency = v.first),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final a
-                        in Church.quickAmounts[_currency] ?? const <int>[])
-                      ActionChip(
-                        label: Text(money(a, currency: _currency, decimals: 0)),
-                        onPressed: () => setState(() => _amount.text = '$a'),
-                      ),
-                  ],
-                ),
+                const SizedBox(height: 12),
+                for (final f in info.funds)
+                  _FundTile(
+                    fund: f,
+                    controller: _amounts[f],
+                    currency: _currency,
+                    onToggle: () => _toggle(f),
+                    onChanged: () => setState(() {}),
+                  ),
                 const SizedBox(height: 18),
                 _label(context, 'Pay with'),
                 _chips(_methods, _method, (v) => setState(() => _method = v)),
@@ -265,21 +294,195 @@ class _GivingScreenState extends State<GivingScreen> {
                     labelText: 'Local church (optional)',
                   ),
                 ),
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: _busy ? null : () => _submit(info),
-                  icon: _busy
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.volunteer_activism),
-                  label: const Text('Continue to give'),
-                ),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _FundTile extends StatelessWidget {
+  const _FundTile({
+    required this.fund,
+    required this.controller,
+    required this.currency,
+    required this.onToggle,
+    required this.onChanged,
+  });
+
+  final String fund;
+  final TextEditingController? controller;
+  final String currency;
+  final VoidCallback onToggle;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = controller != null;
+    final amount = double.tryParse(controller?.text ?? '') ?? 0;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: Brand.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: on ? Brand.blue : const Color(0xFFDFE7E2),
+          width: on ? 1.6 : 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: onToggle,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Checkbox(value: on, onChanged: (_) => onToggle()),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      fund,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  if (on && amount > 0)
+                    Text(
+                      money(amount, currency: currency, decimals: 0),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Brand.blue,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: !on
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          key: ValueKey('amount-$fund'),
+                          controller: controller,
+                          autofocus: true,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'How much for $fund?',
+                            prefixText:
+                                '${Church.currencySymbols[currency] ?? ''} ',
+                          ),
+                          onChanged: (_) => onChanged(),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final a
+                                in Church.quickAmounts[currency] ??
+                                    const <int>[])
+                              ActionChip(
+                                label: Text(
+                                  money(a, currency: currency, decimals: 0),
+                                ),
+                                onPressed: () {
+                                  controller!.text = '$a';
+                                  onChanged();
+                                },
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TotalBar extends StatelessWidget {
+  const _TotalBar({
+    required this.total,
+    required this.busy,
+    required this.onPressed,
+  });
+
+  final String total;
+  final bool busy;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: Brand.blue,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Total',
+                  style: TextStyle(
+                    color: Color(0xB3FFFFFF),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  total,
+                  key: const ValueKey('give-total'),
+                  style: const TextStyle(
+                    color: Brand.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Brand.white,
+              foregroundColor: Brand.blue,
+              disabledBackgroundColor: const Color(0x33FFFFFF),
+              disabledForegroundColor: const Color(0xB3FFFFFF),
+            ),
+            onPressed: onPressed,
+            child: busy
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('Give now'),
+          ),
+        ],
       ),
     );
   }

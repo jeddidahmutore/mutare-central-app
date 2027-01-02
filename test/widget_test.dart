@@ -58,7 +58,9 @@ void main() {
     expect(find.textContaining('Search 1170 hymns'), findsOneWidget);
   });
 
-  testWidgets('hymnbook slider switches books by tap and swipe', (tester) async {
+  testWidgets('hymnbook slider switches books by tap and swipe', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.runAsync(() => HymnalService.book('cis'));
     await open(tester, '/hymns');
@@ -147,11 +149,40 @@ void main() {
     await pumpApp(tester);
     await open(tester, '/giving');
     expect(find.text('Bank transfer details'), findsNothing);
-    await tester.ensureVisible(find.text('Bank transfer'));
+    await tester.scrollUntilVisible(
+      find.text('Bank transfer'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bank transfer'));
     await tester.pumpAndSettle();
     expect(find.text('Bank transfer details'), findsOneWidget);
+  });
+
+  testWidgets('tithe and offering are given together with one total', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await open(tester, '/giving');
+    await tester.enterText(find.byKey(const ValueKey('amount-Tithe')), '300');
+    await tester.scrollUntilVisible(
+      find.text('Offering'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Offering'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('amount-Offering')));
+    await tester.enterText(
+      find.byKey(const ValueKey('amount-Offering')),
+      '100',
+    );
+    await tester.pumpAndSettle();
+    final total = tester.widget<Text>(find.byKey(const ValueKey('give-total')));
+    expect(total.data, contains('400'));
+    expect(find.textContaining('merchant code'), findsNothing);
   });
 
   testWidgets('shop order can be placed for next Sabbath', (tester) async {
